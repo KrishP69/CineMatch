@@ -1,0 +1,3 @@
+# Optional local GPU / Neural NCF training dependencies
+# Install locally only: pip install -r requirements-ml.txt
+torch>=2.0.0
