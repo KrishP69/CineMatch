@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import HeroSection from '../components/HeroSection';
 import MovieCarousel from '../components/MovieCarousel';
 import { api } from '../services/api';
-import { Compass, AlertCircle, RefreshCw, Tv } from 'lucide-react';
+import { Compass, AlertCircle, RefreshCw, CalendarClock } from 'lucide-react';
 
 export default function DiscoverPage({
   onSelectMovie,
@@ -16,6 +16,9 @@ export default function DiscoverPage({
   const [becauseWatchedMovies, setBecauseWatchedMovies] = useState(null);
   const [becauseMovieTitle, setBecauseMovieTitle] = useState('');
   const [trendingSeries, setTrendingSeries] = useState([]);
+  const [upcomingMovies, setUpcomingMovies] = useState([]);
+  const [nowPlayingMovies, setNowPlayingMovies] = useState([]);
+  const [syncStatus, setSyncStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -26,9 +29,12 @@ export default function DiscoverPage({
 
     Promise.all([
       api.getFeatured(),
-      api.getTVTrending(1, 14).catch(() => ({ success: false, data: { shows: [] } }))
+      api.getTVTrending(1, 14).catch(() => ({ success: false, data: { shows: [] } })),
+      api.getUpcomingMovies(1, 14).catch(() => ({ success: false, data: { movies: [] } })),
+      api.getNowPlayingMovies(1, 14).catch(() => ({ success: false, data: { movies: [] } })),
+      api.getCatalogSyncStatus().catch(() => ({ success: false, data: null })),
     ])
-      .then(([resFeatured, resTV]) => {
+      .then(([resFeatured, resTV, resUpcoming, resNowPlaying, resSync]) => {
         if (!isMounted) return;
         if (resFeatured && resFeatured.success && resFeatured.data) {
           setFeaturedData(resFeatured.data);
@@ -38,6 +44,15 @@ export default function DiscoverPage({
 
         if (resTV && resTV.success && resTV.data?.shows) {
           setTrendingSeries(resTV.data.shows);
+        }
+        if (resUpcoming && resUpcoming.success && resUpcoming.data?.movies) {
+          setUpcomingMovies(resUpcoming.data.movies);
+        }
+        if (resNowPlaying && resNowPlaying.success && resNowPlaying.data?.movies) {
+          setNowPlayingMovies(resNowPlaying.data.movies);
+        }
+        if (resSync && resSync.success && resSync.data) {
+          setSyncStatus(resSync.data);
         }
       })
       .catch((err) => {
@@ -143,7 +158,7 @@ export default function DiscoverPage({
             Explore by Genre
           </span>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {['Science Fiction', 'Action', 'Drama', 'Comedy', 'Thriller', 'Animation', 'Crime', 'Romance'].map((genre) => (
             <button
               key={genre}
@@ -154,7 +169,47 @@ export default function DiscoverPage({
             </button>
           ))}
         </div>
+
+        <div className="flex items-center gap-1.5 text-[11px] text-[#94a3b8] bg-[#12121a] px-3 py-1.5 rounded-xl border border-[#242436]">
+          <CalendarClock className="w-3.5 h-3.5 text-[#fbbf24] shrink-0" />
+          <span>
+            Auto-sync: <strong className="text-white">Daily 12:00 AM IST</strong>
+            {syncStatus?.last_synced_at && (
+              <> • Updated {new Date(syncStatus.last_synced_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</>
+            )}
+          </span>
+        </div>
       </div>
+
+      {/* "Upcoming Movies (Coming Soon)" Carousel Shelf */}
+      {upcomingMovies && upcomingMovies.length > 0 && (
+        <MovieCarousel
+          title="Upcoming Movies"
+          subtitle="Confirmed upcoming theatrical releases with dates — refreshed daily at 12:00 AM IST"
+          movies={upcomingMovies}
+          onSelectMovie={onSelectMovie}
+          onWatchProviders={onWatchProviders}
+          watchlist={watchlist}
+          onToggleWatchlist={toggleWatchlist}
+          watched={watched}
+          onToggleWatched={toggleWatched}
+        />
+      )}
+
+      {/* "New & Now Playing" Carousel Shelf */}
+      {nowPlayingMovies && nowPlayingMovies.length > 0 && (
+        <MovieCarousel
+          title="New & Now Playing"
+          subtitle="Latest releases currently in theatres & fresh from TMDB"
+          movies={nowPlayingMovies}
+          onSelectMovie={onSelectMovie}
+          onWatchProviders={onWatchProviders}
+          watchlist={watchlist}
+          onToggleWatchlist={toggleWatchlist}
+          watched={watched}
+          onToggleWatched={toggleWatched}
+        />
+      )}
 
       {/* "Trending Web Series" Carousel Shelf */}
       {trendingSeries && trendingSeries.length > 0 && (

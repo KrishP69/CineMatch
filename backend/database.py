@@ -349,6 +349,36 @@ def init_db():
         );
         """)
 
+        # 21. Daily Movie Releases Feed (Upcoming / Now Playing / Trending)
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS movie_releases (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            movie_id INTEGER NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
+            feed_type TEXT NOT NULL CHECK (feed_type IN ('upcoming', 'now_playing', 'trending')),
+            region TEXT NOT NULL DEFAULT 'IN',
+            release_date TEXT,
+            popularity REAL DEFAULT 0.0,
+            synced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(movie_id, feed_type, region)
+        );
+        """)
+
+        # 22. Catalog Sync Log (tracks daily 12:00 AM IST updates)
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS catalog_sync_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            completed_at TIMESTAMP,
+            status TEXT NOT NULL CHECK (status IN ('running', 'success', 'partial', 'failed')),
+            region TEXT DEFAULT 'IN',
+            now_playing_count INTEGER DEFAULT 0,
+            upcoming_count INTEGER DEFAULT 0,
+            trending_count INTEGER DEFAULT 0,
+            movies_upserted INTEGER DEFAULT 0,
+            last_error TEXT
+        );
+        """)
+
         # Indexes for query performance
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_movies_year ON movies(release_year);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_movies_rating ON movies(tmdb_rating);")
@@ -376,6 +406,8 @@ def init_db():
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_tv_watchlist_show ON tv_watchlist(tv_show_id);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_tv_progress_user ON tv_watch_progress(user_id);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_tv_progress_show ON tv_watch_progress(tv_show_id);")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_movie_releases_feed ON movie_releases(feed_type, release_date);")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_movie_releases_movie ON movie_releases(movie_id);")
 
         logger.info("Initialized CineMatch SQLite database schema successfully.")
 

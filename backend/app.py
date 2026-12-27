@@ -123,6 +123,70 @@ def get_movies():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+@app.route("/api/movies/upcoming", methods=["GET"])
+def get_upcoming_movies_endpoint():
+    """Returns upcoming movies sorted by release date (updated daily at 12:00 AM IST)."""
+    try:
+        page = _parse_int(request.args.get("page", 1), 1, min_val=1)
+        per_page = _parse_int(request.args.get("per_page", 20), 20, min_val=1, max_val=100)
+        data = movie_service.get_upcoming_movies(page=page, per_page=per_page)
+        return jsonify({"success": True, "data": data}), 200
+    except Exception as e:
+        logger.error(f"Error in /api/movies/upcoming: {e}", exc_info=True)
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/movies/now-playing", methods=["GET"])
+def get_now_playing_movies_endpoint():
+    """Returns newly released / now playing movies (updated daily at 12:00 AM IST)."""
+    try:
+        page = _parse_int(request.args.get("page", 1), 1, min_val=1)
+        per_page = _parse_int(request.args.get("per_page", 20), 20, min_val=1, max_val=100)
+        data = movie_service.get_now_playing_movies(page=page, per_page=per_page)
+        return jsonify({"success": True, "data": data}), 200
+    except Exception as e:
+        logger.error(f"Error in /api/movies/now-playing: {e}", exc_info=True)
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/catalog/sync-status", methods=["GET"])
+def get_catalog_sync_status_endpoint():
+    """Returns last daily sync timestamp and feed counts."""
+    try:
+        return jsonify({"success": True, "data": movie_service.get_catalog_sync_status()}), 200
+    except Exception as e:
+        logger.error(f"Error in /api/catalog/sync-status: {e}", exc_info=True)
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/admin/sync-daily", methods=["POST"])
+def trigger_daily_sync_endpoint():
+    """Manually triggers a TMDB daily catalog sync (requires X-Sync-Secret or admin JWT)."""
+    import hmac
+    sync_secret = os.getenv("SYNC_SECRET", "").strip()
+    provided_secret = request.headers.get("X-Sync-Secret", "").strip()
+    secret_ok = bool(sync_secret and provided_secret and hmac.compare_digest(provided_secret, sync_secret))
+    admin_ok = False
+    if not secret_ok:
+        payload = get_auth_user()
+        if payload:
+            profile = auth_service.get_user_profile(payload["sub"])
+            admin_ok = bool(profile and profile.get("role") == "admin")
+    if not (secret_ok or admin_ok):
+        return jsonify({"success": False, "error": "Admin authorization required"}), 401
+
+    try:
+        from sync_daily_catalog import sync_daily_catalog
+        result = sync_daily_catalog(region=request.args.get("region", "IN").upper(), pages=2, max_details=30)
+        if result.get("success"):
+            movie_service.load_daily_snapshot()
+        status_code = 200 if result.get("success") else 500
+        return jsonify(result), status_code
+    except Exception as e:
+        logger.error(f"Error in /api/admin/sync-daily: {e}", exc_info=True)
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 @app.route("/api/movies/<int:movie_id>", methods=["GET"])
 def get_movie_detail(movie_id):
     """Returns full metadata for a specific movie."""

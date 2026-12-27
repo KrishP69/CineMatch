@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "movies.json")
 EXPANDED_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "expanded_movies_catalog.json")
+DAILY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "daily_movies.json")
 
 
 class MovieService:
@@ -21,6 +22,10 @@ class MovieService:
         self.movies = []
         self.curated_movies = []
         self.movies_dict = {}
+        self.daily_meta = {}
+        self.upcoming_ids = []
+        self.now_playing_ids = []
+        self.trending_ids = []
         self.load_data()
 
     def load_data(self):
@@ -56,9 +61,117 @@ class MovieService:
             except Exception as e:
                 logger.warning(f"Could not load expanded catalogue: {e}")
 
+        # Merge daily synced upcoming / new / trending movies (fresh dates & ratings)
+        self.load_daily_snapshot()
+
         # Fit TF-IDF on curated movies
         recommender.fit(self.curated_movies)
         logger.info(f"Initialized catalog with {len(self.movies)} total movies ({len(self.curated_movies)} rich curated).")
+
+    def load_daily_snapshot(self):
+        """Loads daily_movies.json if present and merges fresh upcoming/new releases into memory."""
+        if not os.path.exists(DAILY_PATH):
+            return
+        try:
+            with open(DAILY_PATH, "r", encoding="utf-8") as f:
+                snap = json.load(f)
+            self.daily_meta = snap.get("meta") or {}
+            self.upcoming_ids = [int(i) for i in snap.get("upcoming_ids", [])]
+            self.now_playing_ids = [int(i) for i in snap.get("now_playing_ids", [])]
+            self.trending_ids = [int(i) for i in snap.get("trending_ids", [])]
+
+            daily_movies = snap.get("movies") or []
+            added = 0
+            updated = 0
+            for dm in daily_movies:
+                mid = int(dm["id"])
+                if mid in self.movies_dict:
+                    existing = self.movies_dict[mid]
+                    # Refresh dynamic fields while preserving curated watch_providers / tagline
+                    if dm.get("release_date"):
+                        existing["release_date"] = dm["release_date"]
+                    if dm.get("release_year"):
+                        existing["release_year"] = dm["release_year"]
+                    if dm.get("vote_average"):
+                        existing["vote_average"] = dm["vote_average"]
+                    if dm.get("vote_count"):
+                        existing["vote_count"] = dm["vote_count"]
+                    if dm.get("popularity"):
+                        existing["popularity"] = dm["popularity"]
+                    if dm.get("poster_path") and not existing.get("poster_path"):
+                        existing["poster_path"] = dm["poster_path"]
+                    if dm.get("backdrop_path") and not existing.get("backdrop_path"):
+                        existing["backdrop_path"] = dm["backdrop_path"]
+                    updated += 1
+                else:
+                    self.movies.append(dm)
+                    self.movies_dict[mid] = dm
+                    added += 1
+            logger.info(f"Loaded daily snapshot: {added} new movies added, {updated} refreshed (upcoming={len(self.upcoming_ids)}, now_playing={len(self.now_playing_ids)}).")
+        except Exception as e:
+            logger.warning(f"Could not load daily_movies.json: {e}")
+
+    def _get_feed_movies(self, feed_type, page=1, per_page=20, sort_by_date_asc=False):
+        """Returns paginated movies for a daily feed ('upcoming' | 'now_playing' | 'trending')."""
+        import datetime
+        page = max(1, int(page))
+        per_page = max(1, min(100, int(per_page)))
+        today_str = datetime.date.today().isoformat()
+
+        id_list = (
+            self.upcoming_ids if feed_type == "upcoming"
+            else self.now_playing_ids if feed_type == "now_playing"
+            else self.trending_ids
+        )
+
+        items = []
+        seen = set()
+        for mid in id_list:
+            if mid in seen:
+                continue
+            m = self.movies_dict.get(mid)
+            if not m:
+                continue
+            if feed_type == "upcoming" and (m.get("release_date") or "") < today_str:
+                continue
+            seen.add(mid)
+            m_copy = dict(m)
+            m_copy["is_upcoming"] = feed_type == "upcoming" or ((m.get("release_date") or "") > today_str)
+            m_copy["is_new_release"] = feed_type == "now_playing"
+            items.append(m_copy)
+
+        if sort_by_date_asc:
+            items.sort(key=lambda x: (x.get("release_date") or "9999-99-99", -(float(x.get("popularity") or 0))))
+
+        total = len(items)
+        start = (page - 1) * per_page
+        end = start + per_page
+        return {
+            "total": total,
+            "page": page,
+            "per_page": per_page,
+            "total_pages": max(1, (total + per_page - 1) // per_page) if total else 1,
+            "last_synced_at": self.daily_meta.get("last_synced_at"),
+            "movies": items[start:end],
+        }
+
+    def get_upcoming_movies(self, page=1, per_page=20):
+        return self._get_feed_movies("upcoming", page=page, per_page=per_page, sort_by_date_asc=True)
+
+    def get_now_playing_movies(self, page=1, per_page=20):
+        return self._get_feed_movies("now_playing", page=page, per_page=per_page, sort_by_date_asc=False)
+
+    def get_catalog_sync_status(self):
+        return {
+            "schedule": "Daily 12:00 AM IST (18:30 UTC)",
+            "source": self.daily_meta.get("source", "TMDB Official API"),
+            "region": self.daily_meta.get("region", "IN"),
+            "last_synced_at": self.daily_meta.get("last_synced_at"),
+            "upcoming_count": len(self.upcoming_ids),
+            "now_playing_count": len(self.now_playing_ids),
+            "trending_count": len(self.trending_ids),
+            "total_movies_indexed": len(self.movies),
+        }
 
     def get_movie_by_id(self, movie_id):
         """Fetches a single movie record with all metadata."""

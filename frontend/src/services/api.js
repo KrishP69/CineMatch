@@ -66,6 +66,15 @@ export const api = {
   // Detailed movie metadata
   getMovieDetail: (id, country = 'IN') => fetchJSON(`/movies/${id}?country=${encodeURIComponent(country)}`),
 
+  // Daily 12 AM IST Updated Feeds: Upcoming & Now Playing
+  getUpcomingMovies: (page = 1, perPage = 14) =>
+    fetchJSON(`/movies/upcoming?page=${page}&per_page=${perPage}`),
+
+  getNowPlayingMovies: (page = 1, perPage = 14) =>
+    fetchJSON(`/movies/now-playing?page=${page}&per_page=${perPage}`),
+
+  getCatalogSyncStatus: () => fetchJSON('/catalog/sync-status'),
+
   // Instant multi-attribute search
   searchMovies: (query, params = {}) => {
     const qs = new URLSearchParams();

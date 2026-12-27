@@ -19,11 +19,27 @@ export default function MovieCard({
   if (!movie) return null;
 
   const title = movie.title || movie.name || 'Untitled';
-  const rating = movie.vote_average != null ? Number(movie.vote_average).toFixed(1) : (movie.tmdb_rating != null ? Number(movie.tmdb_rating).toFixed(1) : '8.0');
+  const numericRating = movie.vote_average != null ? Number(movie.vote_average) : (movie.tmdb_rating != null ? Number(movie.tmdb_rating) : null);
+  const rating = numericRating != null && numericRating > 0 ? numericRating.toFixed(1) : null;
   const year = movie.release_year || (movie.release_date ? movie.release_date.split('-')[0] : (movie.first_air_date ? movie.first_air_date.split('-')[0] : ''));
   const primaryGenre = Array.isArray(movie.genres) && movie.genres.length > 0 ? (typeof movie.genres[0] === 'object' ? movie.genres[0].name : movie.genres[0]) : '';
   const matchPct = similarityScore ? Math.round(similarityScore * 100) : null;
   const isTV = Boolean(movie.number_of_seasons || movie.first_air_date || (movie.name && !movie.title));
+  const releaseDateStr = movie.release_date || movie.first_air_date || '';
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const isUpcoming = Boolean(movie.is_upcoming || (!isTV && releaseDateStr && releaseDateStr > todayIso));
+  const formattedReleaseDate = (() => {
+    if (!releaseDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(releaseDateStr)) return null;
+    const d = new Date(`${releaseDateStr}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return releaseDateStr;
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  })();
+  const shortReleaseBadge = (() => {
+    if (!releaseDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(releaseDateStr)) return 'SOON';
+    const d = new Date(`${releaseDateStr}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return 'SOON';
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }).toUpperCase();
+  })();
 
   const formatImg = (path, size = 'w500') => {
     if (!path) return null;
@@ -71,13 +87,26 @@ export default function MovieCard({
 
         {/* Top Floating Badges */}
         <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 z-10 pointer-events-none">
-          {/* Rating Badge */}
-          <div className="flex items-center gap-1 bg-black/75 backdrop-blur-md px-2 py-0.8 rounded-lg text-xs font-bold text-white border border-white/10 shadow-sm">
-            <Star className="w-3 h-3 fill-[#fbbf24] text-[#fbbf24]" />
-            <span>{rating}</span>
-          </div>
+          {/* Rating Badge (show 'NEW' / 'NR' instead of ★ 0.0 for unreleased titles) */}
+          {rating ? (
+            <div className="flex items-center gap-1 bg-black/75 backdrop-blur-md px-2 py-0.8 rounded-lg text-xs font-bold text-white border border-white/10 shadow-sm">
+              <Star className="w-3 h-3 fill-[#fbbf24] text-[#fbbf24]" />
+              <span>{rating}</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1 bg-black/75 backdrop-blur-md px-2 py-0.8 rounded-lg text-[10px] font-bold text-[#cbd5e1] border border-white/10 shadow-sm uppercase tracking-wider">
+              <span>{isUpcoming ? 'Soon' : 'NR'}</span>
+            </div>
+          )}
 
           <div className="flex items-center gap-1">
+            {/* Upcoming Badge */}
+            {isUpcoming && (
+              <div className="bg-[#f59e0b] text-[#101014] text-[9px] font-extrabold px-1.5 py-0.6 rounded-md shadow-md tracking-wider">
+                {shortReleaseBadge}
+              </div>
+            )}
+
             {/* TV Badge */}
             {isTV && (
               <div className="bg-[#6366f1]/90 text-white text-[9px] font-extrabold px-1.5 py-0.6 rounded-md shadow-md tracking-wider flex items-center gap-1">
@@ -176,10 +205,16 @@ export default function MovieCard({
           </h3>
 
           <div className="flex items-center gap-2 mt-1 text-[11px] text-[#94a3b8]">
-            {year && <span>{year}</span>}
-            {year && primaryGenre && <span>•</span>}
-            {primaryGenre && <span className="line-clamp-1">{primaryGenre}</span>}
-            {movie.number_of_seasons && <span>• {movie.number_of_seasons} Season{movie.number_of_seasons > 1 ? 's' : ''}</span>}
+            {isUpcoming && formattedReleaseDate ? (
+              <span className="text-[#fbbf24] font-semibold">{formattedReleaseDate}</span>
+            ) : (
+              <>
+                {year && <span>{year}</span>}
+                {year && primaryGenre && <span>•</span>}
+                {primaryGenre && <span className="line-clamp-1">{primaryGenre}</span>}
+                {movie.number_of_seasons && <span>• {movie.number_of_seasons} Season{movie.number_of_seasons > 1 ? 's' : ''}</span>}
+              </>
+            )}
           </div>
         </div>
 
