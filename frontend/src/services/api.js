@@ -64,7 +64,7 @@ export const api = {
   },
 
   // Detailed movie metadata
-  getMovieDetail: (id, country = 'IN') => fetchJSON(`/movies/${id}?country=${country}`),
+  getMovieDetail: (id, country = 'IN') => fetchJSON(`/movies/${id}?country=${encodeURIComponent(country)}`),
 
   // Instant multi-attribute search
   searchMovies: (query, params = {}) => {
@@ -117,7 +117,8 @@ export const api = {
     }),
 
   // Legal OTT watch providers (Subscription, Rent, Buy)
-  getWatchProviders: (id, country = 'IN') => fetchJSON(`/watch-providers/${id}?country=${country}`),
+  getWatchProviders: (id, country = 'IN', mediaType = 'movie') =>
+    fetchJSON(`/watch-providers/${id}?country=${encodeURIComponent(country)}&type=${encodeURIComponent(mediaType)}`),
 
   // Deep Neural Collaborative Filtering & Hardware Telemetry
   getModelStatus: () => fetchJSON('/model/status'),
@@ -260,7 +261,7 @@ export const api = {
   },
 
   getTVDetail: (tmdbId, country = 'IN') =>
-    fetchJSON(`/tv/${tmdbId}?country=${country}`),
+    fetchJSON(`/tv/${tmdbId}?country=${encodeURIComponent(country)}`),
 
   getTVSeasons: (tmdbId) =>
     fetchJSON(`/tv/${tmdbId}/seasons`),

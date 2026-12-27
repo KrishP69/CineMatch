@@ -1,13 +1,14 @@
 """
 CineMatch Neural & Collaborative Recommender Service
 Provides local GPU-accelerated recommendation inferences using the Neural Collaborative
-Filtering (NeuMF) PyTorch model trained on MovieLens 100k, with SVD Matrix Factorization fallback.
+Filtering (NeuMF) PyTorch model trained on MovieLens, with graceful TF-IDF fallback.
+IMPORTANT: Avoids importing PyTorch when checkpoint weights are absent (e.g., Render free tier
+with 512 MB RAM) to prevent OOM kills and slow cold starts.
 """
 
 import os
 import json
 import logging
-import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -15,10 +16,11 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 WEIGHTS_PATH = os.path.join(DATA_DIR, "cinematch_neural_weights.pt")
 META_PATH = os.path.join(DATA_DIR, "cinematch_neural_meta.json")
 
+
 class NeuralRecommenderService:
     def __init__(self):
         self.device = "cpu"
-        self.gpu_name = None
+        self.gpu_name = "CPU (TF-IDF Vector Fallback)"
         self.model = None
         self.meta = {}
         self.tmdb_to_idx = {}
@@ -26,31 +28,38 @@ class NeuralRecommenderService:
         self.init_environment()
 
     def init_environment(self):
-        """Checks for PyTorch, CUDA (RTX 5060), and pre-trained checkpoint."""
+        """Checks for pre-trained checkpoint BEFORE importing PyTorch to save RAM."""
+        if not (os.path.exists(WEIGHTS_PATH) and os.path.exists(META_PATH)):
+            self.device = "cpu"
+            self.gpu_name = "CPU (TF-IDF Vector Fallback — weights not deployed)"
+            logger.info("Neural weights not found. Skipping PyTorch import to preserve RAM; using TF-IDF recommender.")
+            return
+
         try:
             import torch
             if torch.cuda.is_available():
                 try:
-                    # Probe kernel execution on device
-                    test = torch.randn(2, 2, device="cuda") @ torch.randn(2, 2, device="cuda")
+                    _ = torch.randn(2, 2, device="cuda") @ torch.randn(2, 2, device="cuda")
                     self.device = "cuda:0"
                     self.gpu_name = f"{torch.cuda.get_device_name(0)} (CUDA {torch.version.cuda})"
                 except Exception:
                     self.device = "cpu"
-                    self.gpu_name = f"{torch.cuda.get_device_name(0)} (Blackwell sm_120 - PyTorch CPU runtime)"
+                    self.gpu_name = f"{torch.cuda.get_device_name(0)} (CPU runtime)"
             else:
                 self.device = "cpu"
                 self.gpu_name = "CPU (Multi-Core)"
 
-            if os.path.exists(WEIGHTS_PATH) and os.path.exists(META_PATH):
-                self.load_model()
-            else:
-                logger.info("Neural weights not found yet. Model training required via train_gpu_model.py.")
+            self.load_model()
         except ImportError:
-            logger.info("PyTorch is still installing or not available.")
+            self.gpu_name = "CPU (PyTorch not installed)"
+            logger.info("PyTorch is not available; using TF-IDF recommender.")
 
     def load_model(self):
         """Loads trained checkpoint onto GPU / CPU."""
+        if not (os.path.exists(WEIGHTS_PATH) and os.path.exists(META_PATH)):
+            self.is_loaded = False
+            return
+
         try:
             import torch
             import torch.nn as nn
@@ -63,7 +72,6 @@ class NeuralRecommenderService:
             num_movies = self.meta.get("total_movies_indexed") or self.meta.get("num_movies", 33007)
             latent_dim = self.meta.get("latent_dim", 64)
 
-            # Define architecture matching train_rtx5060_ml32m.py
             class NeuralNCF(nn.Module):
                 def __init__(self, n_users, n_items, latent_dim=64):
                     super().__init__()
@@ -105,9 +113,8 @@ class NeuralRecommenderService:
 
     def predict_user_catalog_affinities(self, liked_tmdb_ids, candidate_movies, exclude_ids=None):
         """
-        Uses the trained neural item embeddings on the GPU to score all candidate movies.
-        Synthesizes a virtual user latent representation from the average embedding of liked movies,
-        then computes batch cosine/affinity in parallel tensor space on the GPU.
+        Uses the trained neural item embeddings to score all candidate movies.
+        Returns None cleanly when model weights are not loaded so caller falls back to TF-IDF.
         """
         exclude_set = set(exclude_ids or [])
 
@@ -117,26 +124,19 @@ class NeuralRecommenderService:
         try:
             import torch
             with torch.no_grad():
-                # Extract item embeddings from trained model
-                # GMF Item embeddings: shape (num_movies, 64)
                 item_embeds = self.model.item_embed_gmf.weight.data
-
-                # Identify indices of liked movies
                 liked_indices = [self.tmdb_to_idx[mid] for mid in liked_tmdb_ids if mid in self.tmdb_to_idx]
 
                 if liked_indices:
                     liked_tensor = torch.tensor(liked_indices, device=self.device)
                     liked_vectors = item_embeds[liked_tensor]
-                    user_synth = liked_vectors.mean(dim=0, keepdim=True) # shape (1, 64)
+                    user_synth = liked_vectors.mean(dim=0, keepdim=True)
                 else:
-                    # Generic average embedding across top popular items
                     user_synth = item_embeds[:50].mean(dim=0, keepdim=True)
 
-                # Normalize vectors for cosine similarity in neural latent space
                 user_norm = user_synth / (torch.norm(user_synth, dim=-1, keepdim=True) + 1e-8)
                 item_norm = item_embeds / (torch.norm(item_embeds, dim=-1, keepdim=True) + 1e-8)
 
-                # Batch dot product on GPU
                 neural_scores = torch.mm(user_norm, item_norm.t()).squeeze(0).cpu().numpy()
 
                 scored_candidates = []
@@ -145,22 +145,19 @@ class NeuralRecommenderService:
                     if mid in exclude_set:
                         continue
 
-                    raw_score = 0.5
                     if mid in self.tmdb_to_idx:
                         m_idx = self.tmdb_to_idx[mid]
                         raw_score = float(neural_scores[m_idx])
                     else:
-                        # Fallback for unindexed recent blockbuster
-                        raw_score = float(movie.get("vote_average", 7.5)) / 10.0 * 0.85
+                        raw_score = float(movie.get("vote_average") or 7.5) / 10.0 * 0.85
 
-                    # Scale to 70% - 98%
                     display_match = min(0.98, max(0.70, 0.65 + raw_score * 0.33))
 
                     m_copy = dict(movie)
                     m_copy["neural_score"] = round(float(raw_score), 4)
                     m_copy["similarity_score"] = round(display_match, 4)
                     m_copy["recommendation_reason"] = (
-                        f"Neural Deep Dual-Tower prediction ({int(display_match * 100)}% Match) on RTX 5060"
+                        f"Neural Deep Dual-Tower prediction ({int(display_match * 100)}% Match)"
                     )
                     scored_candidates.append(m_copy)
 
@@ -171,17 +168,18 @@ class NeuralRecommenderService:
             return None
 
     def get_status(self):
-        """Returns hardware and training telemetry."""
+        """Returns hardware and training telemetry without importing PyTorch unnecessarily."""
         vram_mb = 0.0
-        try:
-            import torch
-            if torch.cuda.is_available():
-                vram_mb = torch.cuda.memory_allocated() / (1024 ** 2)
-        except:
-            pass
+        if self.is_loaded:
+            try:
+                import torch
+                if torch.cuda.is_available():
+                    vram_mb = torch.cuda.memory_allocated() / (1024 ** 2)
+            except Exception:
+                pass
 
         return {
-            "gpu_device": self.gpu_name or "NVIDIA GeForce RTX 5060",
+            "gpu_device": self.gpu_name,
             "device": self.device,
             "model_loaded": self.is_loaded,
             "weights_exist": os.path.exists(WEIGHTS_PATH),
@@ -189,6 +187,6 @@ class NeuralRecommenderService:
             "meta": self.meta
         }
 
+
 # Singleton instance
 neural_service = NeuralRecommenderService()
-

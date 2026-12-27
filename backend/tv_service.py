@@ -26,13 +26,13 @@ analyzer = SentimentIntensityAnalyzer()
 
 class TVService:
     def __init__(self):
-        self.api_key = os.getenv("TMDB_API_KEY", "").strip() or "a07e22bc18f5cb106bfe4cc1f83ad8ed"
+        self.api_key = os.getenv("TMDB_API_KEY", "").strip()
         self.base_url = "https://api.themoviedb.org/3"
         self._cache: Dict[str, Any] = {}
 
     def _get_api_key(self) -> str:
         if not self.api_key:
-            self.api_key = os.getenv("TMDB_API_KEY", "").strip() or "a07e22bc18f5cb106bfe4cc1f83ad8ed"
+            self.api_key = os.getenv("TMDB_API_KEY", "").strip()
         return self.api_key
 
     def _classify_sentiment(self, text: str):
@@ -76,7 +76,8 @@ class TVService:
                 logger.warning(f"TMDB /tv/{tmdb_id} returned status {resp.status_code}")
                 return None
         except Exception as e:
-            logger.error(f"Error fetching TV details for TMDB {tmdb_id}: {e}")
+            err_msg = str(e).replace(api_key, "***") if api_key else str(e)
+            logger.error(f"Error fetching TV details for TMDB {tmdb_id}: {err_msg}")
             return None
 
     def fetch_tmdb_season_details(self, tmdb_id: int, season_number: int) -> Optional[Dict[str, Any]]:
@@ -105,7 +106,8 @@ class TVService:
                 logger.warning(f"TMDB /tv/{tmdb_id}/season/{season_number} returned status {resp.status_code}")
                 return None
         except Exception as e:
-            logger.error(f"Error fetching season {season_number} for TV {tmdb_id}: {e}")
+            err_msg = str(e).replace(api_key, "***") if api_key else str(e)
+            logger.error(f"Error fetching season {season_number} for TV {tmdb_id}: {err_msg}")
             return None
 
     def upsert_tv_show(self, data: Dict[str, Any], conn=None) -> int:
@@ -375,6 +377,8 @@ class TVService:
         Lists or filters TV shows persistently stored in cinematch.db.
         category: 'trending', 'popular', 'top_rated', or None
         """
+        page = max(1, int(page))
+        per_page = max(1, min(100, int(per_page)))
         with get_db() as conn:
             cursor = conn.cursor()
             conditions = []
@@ -422,6 +426,8 @@ class TVService:
 
     def search_tv(self, query: str, page: int = 1, per_page: int = 20) -> Dict[str, Any]:
         """Efficient full text / keyword search on name, original_name, overview, genres."""
+        page = max(1, int(page))
+        per_page = max(1, min(100, int(per_page)))
         query = query.strip()
         if not query:
             return self.get_shows(page=page, per_page=per_page)
@@ -536,11 +542,14 @@ class TVService:
         row = cursor.execute("SELECT id FROM tv_shows WHERE tmdb_id = ?", (tmdb_id,)).fetchone()
         if row:
             return row["id"]
-        # Try fetching & inserting from TMDB
-        show = self.sync_full_tv_show(tmdb_id)
-        if show:
-            return show["id"]
-        # Fallback dummy placeholder if offline
+        # Fetch from TMDB and upsert directly on the EXISTING connection (no nested write lock!)
+        details = self.fetch_tmdb_tv_details(tmdb_id)
+        if details:
+            tv_show_id = self.upsert_tv_show(details, conn=conn)
+            for s in details.get("seasons", []):
+                self.upsert_tv_season(tv_show_id, s, conn=conn)
+            return tv_show_id
+        # Fallback placeholder if offline / TMDB unavailable
         cursor.execute("INSERT OR IGNORE INTO tv_shows (tmdb_id, name) VALUES (?, ?)", (tmdb_id, f"TV Show {tmdb_id}"))
         row = cursor.execute("SELECT id FROM tv_shows WHERE tmdb_id = ?", (tmdb_id,)).fetchone()
         return row["id"]
@@ -711,6 +720,7 @@ class TVService:
             reviews = []
             for r in rows:
                 rev = dict(r)
+                rev["contains_spoilers"] = bool(rev.get("contains_spoilers"))
                 rev["user_vote"] = 0
                 if current_user_id:
                     v_row = cursor.execute("SELECT vote_type FROM tv_review_votes WHERE review_id = ? AND user_id = ?", (rev["id"], current_user_id)).fetchone()
@@ -738,11 +748,24 @@ class TVService:
             if rev["user_id"] == user_id:
                 return {"success": False, "error": "You cannot vote on your own review"}
 
-            cursor.execute("""
-            INSERT INTO tv_review_votes (review_id, user_id, vote_type)
-            VALUES (?, ?, ?)
-            ON CONFLICT(review_id, user_id) DO UPDATE SET vote_type = excluded.vote_type
-            """, (review_id, user_id, vote_type))
+            existing = cursor.execute(
+                "SELECT vote_type FROM tv_review_votes WHERE review_id = ? AND user_id = ?",
+                (review_id, user_id)
+            ).fetchone()
+
+            if existing:
+                if existing["vote_type"] == vote_type:
+                    cursor.execute("DELETE FROM tv_review_votes WHERE review_id = ? AND user_id = ?", (review_id, user_id))
+                    new_vote = 0
+                else:
+                    cursor.execute("UPDATE tv_review_votes SET vote_type = ? WHERE review_id = ? AND user_id = ?", (vote_type, review_id, user_id))
+                    new_vote = vote_type
+            else:
+                cursor.execute(
+                    "INSERT INTO tv_review_votes (review_id, user_id, vote_type) VALUES (?, ?, ?)",
+                    (review_id, user_id, vote_type)
+                )
+                new_vote = vote_type
 
             # Recalculate helpful & unhelpful counts
             counts = cursor.execute("""
@@ -762,16 +785,20 @@ class TVService:
                 "success": True,
                 "helpful_count": counts["helpful"] or 0,
                 "unhelpful_count": counts["unhelpful"] or 0,
-                "user_vote": vote_type
+                "user_vote": new_vote
             }
 
     def report_tv_review(self, review_id: int, user_id: int, reason: str) -> Dict[str, Any]:
+        clean_reason = str(reason or "").strip() or "Inappropriate content"
         with get_db() as conn:
             cursor = conn.cursor()
+            exists = cursor.execute("SELECT id FROM tv_user_reviews WHERE id = ?", (review_id,)).fetchone()
+            if not exists:
+                return {"success": False, "error": "Review not found"}
             cursor.execute("""
             INSERT INTO tv_review_reports (review_id, user_id, reason)
             VALUES (?, ?, ?)
-            """, (review_id, user_id, reason.strip()))
+            """, (review_id, user_id, clean_reason[:500]))
             return {"success": True, "message": "Thank you. The TV review has been reported for moderation."}
 
     # -------------------------------------------------------------

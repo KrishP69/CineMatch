@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Bookmark, Eye, Trash2, Clock, Film, Sparkles, Tv, Check, Zap } from 'lucide-react';
 import MovieCard from '../components/MovieCard';
-import { api } from '../services/api';
+import { api, getAuthToken } from '../services/api';
 
 export default function WatchlistPage({
   onSelectMovie,
@@ -10,6 +10,7 @@ export default function WatchlistPage({
   onNavigateDiscover,
 }) {
   const {
+    user,
     watchlist,
     toggleWatchlist,
     removeFromWatchlist,
@@ -18,9 +19,10 @@ export default function WatchlistPage({
     removeFromWatched,
   } = watchlistState;
 
-  const [activeTab, setActiveTab] = useState('watchlist'); // 'watchlist' or 'history'
+  const [activeTab, setActiveTab] = useState('watchlist'); // 'watchlist' | 'history' | 'series'
   const [filterGenre, setFilterGenre] = useState('All');
   const [catalogMovies, setCatalogMovies] = useState([]);
+  const [savedSeries, setSavedSeries] = useState([]);
 
   useEffect(() => {
     api.getMovies({ per_page: 100 })
@@ -31,6 +33,49 @@ export default function WatchlistPage({
       })
       .catch(() => {});
   }, []);
+
+  // Fetch details for any watched movie IDs not in top 100 catalog
+  useEffect(() => {
+    if (!watched || watched.length === 0) return;
+    const knownIds = new Set([
+      ...watchlist.map((m) => m.id),
+      ...catalogMovies.map((m) => m.id),
+    ]);
+    const missing = watched.filter((id) => !knownIds.has(id)).slice(0, 20);
+    if (missing.length === 0) return;
+
+    let cancelled = false;
+    Promise.all(
+      missing.map((id) =>
+        api.getMovieDetail(id).then((r) => (r.success ? r.movie : null)).catch(() => null)
+      )
+    ).then((fetched) => {
+      if (cancelled) return;
+      const valid = fetched.filter(Boolean);
+      if (valid.length > 0) {
+        setCatalogMovies((prev) => {
+          const existing = new Set(prev.map((m) => m.id));
+          return [...prev, ...valid.filter((m) => !existing.has(m.id))];
+        });
+      }
+    });
+    return () => { cancelled = true; };
+  }, [watched, watchlist, catalogMovies]);
+
+  // Fetch saved TV series when authenticated
+  useEffect(() => {
+    if (!user?.isLoggedIn || user?.isGuest || !getAuthToken()) {
+      setSavedSeries([]);
+      return;
+    }
+    api.getUserTVWatchlist()
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) {
+          setSavedSeries(res.data);
+        }
+      })
+      .catch(() => {});
+  }, [user]);
 
   // Compute stats
   const totalRuntimeMin = watchlist.reduce((acc, m) => acc + (m.runtime || 120), 0);
@@ -50,6 +95,8 @@ export default function WatchlistPage({
 
   const displayedMovies = activeTab === 'watchlist'
     ? watchlist.filter(m => filterGenre === 'All' || (m.genres || []).includes(filterGenre))
+    : activeTab === 'series'
+    ? savedSeries
     : watchedMoviesList;
 
   return (
@@ -112,6 +159,18 @@ export default function WatchlistPage({
           <span>Already Watched ({watched.length})</span>
         </button>
 
+        <button
+          onClick={() => setActiveTab('series')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'series'
+              ? 'bg-[#6366f1]/20 border border-[#6366f1] text-white shadow-sm'
+              : 'text-[#94a3b8] hover:text-white hover:bg-[#181824]'
+          }`}
+        >
+          <Tv className="w-4 h-4 text-[#6366f1]" />
+          <span>Saved Series ({savedSeries.length})</span>
+        </button>
+
         {/* Genre Filter if multiple genres in watchlist */}
         {activeTab === 'watchlist' && watchlistGenres.length > 1 && (
           <div className="ml-auto flex items-center gap-2">
@@ -149,9 +208,10 @@ export default function WatchlistPage({
       {displayedMovies.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
           {displayedMovies.map((movie) => (
-            <div key={movie.id} className="relative group/item flex flex-col">
+            <div key={movie.tmdb_id || movie.id} className="relative group/item flex flex-col">
               <MovieCard
                 movie={movie}
+                fullWidth
                 onSelect={onSelectMovie}
                 onWatchProviders={onWatchProviders}
                 inWatchlist={watchlist.some(m => m.id === movie.id)}
@@ -160,6 +220,7 @@ export default function WatchlistPage({
                 onToggleWatched={toggleWatched}
               />
               {/* Extra Actions bar */}
+              {activeTab !== 'series' && (
               <div className="flex items-center justify-between pt-2 px-1 text-xs">
                 <button
                   onClick={() => toggleWatched(movie.id)}
@@ -189,6 +250,7 @@ export default function WatchlistPage({
                   </button>
                 )}
               </div>
+              )}
             </div>
           ))}
         </div>
@@ -198,16 +260,26 @@ export default function WatchlistPage({
           <div className="w-16 h-16 rounded-2xl bg-[#a855f7]/15 border border-[#a855f7]/30 flex items-center justify-center mx-auto mb-4">
             {activeTab === 'watchlist' ? (
               <Bookmark className="w-8 h-8 text-[#a855f7]" />
+            ) : activeTab === 'series' ? (
+              <Tv className="w-8 h-8 text-[#6366f1]" />
             ) : (
               <Eye className="w-8 h-8 text-[#3b82f6]" />
             )}
           </div>
           <h3 className="text-lg font-bold text-white mb-2">
-            {activeTab === 'watchlist' ? 'Your Watchlist is Empty' : 'No Watched Films Marked Yet'}
+            {activeTab === 'watchlist'
+              ? 'Your Watchlist is Empty'
+              : activeTab === 'series'
+              ? 'No Saved Web Series Yet'
+              : 'No Watched Films Marked Yet'}
           </h3>
           <p className="text-xs sm:text-sm text-[#94a3b8] max-w-sm mx-auto mb-6">
             {activeTab === 'watchlist'
               ? 'Save films you discover to track them and get instant notifications on where to watch them legally.'
+              : activeTab === 'series'
+              ? (user?.isLoggedIn && !user?.isGuest
+                ? 'Open any web series and click Add to Watchlist to track it here across devices.'
+                : 'Sign in with a CineMatch account to save and track web series progress.')
               : 'Mark films as seen from movie cards while browsing to train your continuous learning recommendation profile.'}
           </p>
           <button

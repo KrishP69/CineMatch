@@ -23,6 +23,7 @@ export default function SeriesPage({
   const [activeCategory, setActiveCategory] = useState('trending'); // 'trending' | 'popular' | 'top_rated'
   const [activeGenre, setActiveGenre] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [shows, setShows] = useState([]);
   const [spotlightShow, setSpotlightShow] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -31,14 +32,13 @@ export default function SeriesPage({
   const [totalPages, setTotalPages] = useState(1);
 
   // Load TV Catalog
-  const loadShows = (resetPage = false) => {
+  const loadShows = (targetPage = page) => {
     setLoading(true);
     setError(null);
-    const targetPage = resetPage ? 1 : page;
 
     let fetchPromise;
-    if (searchQuery.trim()) {
-      fetchPromise = api.searchTV(searchQuery.trim(), targetPage, 24);
+    if (debouncedQuery.trim()) {
+      fetchPromise = api.searchTV(debouncedQuery.trim(), targetPage, 24);
     } else if (activeGenre !== 'All') {
       fetchPromise = api.getTVShows({ genre: activeGenre, page: targetPage, per_page: 24 });
     } else if (activeCategory === 'top_rated') {
@@ -55,7 +55,6 @@ export default function SeriesPage({
           const fetchedShows = res.data.shows || [];
           setShows(fetchedShows);
           setTotalPages(res.data.total_pages || 1);
-          if (resetPage) setPage(1);
           if (!spotlightShow && fetchedShows.length > 0) {
             setSpotlightShow(fetchedShows[0]);
           }
@@ -73,14 +72,16 @@ export default function SeriesPage({
   };
 
   useEffect(() => {
-    loadShows(true);
-  }, [activeCategory, activeGenre, searchQuery]);
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   useEffect(() => {
-    if (page > 1) {
-      loadShows(false);
-    }
-  }, [page]);
+    loadShows(page);
+  }, [activeCategory, activeGenre, debouncedQuery, page]);
 
   const formatImg = (path) => {
     if (!path) return 'https://image.tmdb.org/t/p/original/xJHokMbljvjADYdit5fK5VQsXEG.jpg';
@@ -185,6 +186,7 @@ export default function SeriesPage({
                   onClick={() => {
                     setActiveCategory(cat.id);
                     setActiveGenre('All');
+                    setPage(1);
                   }}
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex-shrink-0 ${
                     activeCategory === cat.id && activeGenre === 'All'
@@ -202,7 +204,10 @@ export default function SeriesPage({
               {GENRE_PILLS.map((genre) => (
                 <button
                   key={genre}
-                  onClick={() => setActiveGenre(genre)}
+                  onClick={() => {
+                    setActiveGenre(genre);
+                    setPage(1);
+                  }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer flex-shrink-0 ${
                     activeGenre === genre
                       ? 'bg-[#6366f1]/20 text-[#818cf8] border border-[#6366f1]/40 font-bold'
@@ -230,7 +235,7 @@ export default function SeriesPage({
           <h3 className="text-lg font-bold text-white">Unable to Load Series</h3>
           <p className="text-xs text-[#94a3b8]">{error}</p>
           <button
-            onClick={() => loadShows(true)}
+            onClick={() => loadShows(page)}
             className="px-5 py-2.5 bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer inline-flex items-center gap-2 shadow"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -244,6 +249,7 @@ export default function SeriesPage({
               <MovieCard
                 key={show.id || show.tmdb_id}
                 movie={show}
+                fullWidth
                 onSelect={() => onSelectSeries(show)}
                 onWatchProviders={onWatchProviders}
                 inWatchlist={watchlist ? watchlist.some(m => m.id === show.id || m.tmdb_id === show.tmdb_id) : false}

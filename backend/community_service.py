@@ -3,6 +3,7 @@ CineMatch Community Service: User Ratings, Explainable Reviews with VADER Sentim
 Voting, Moderation, Watchlist, and Watch History.
 """
 
+import json
 import logging
 from database import get_db
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
@@ -43,6 +44,15 @@ class CommunityService:
                 m = None
 
             if m:
+                raw_date = m.get("release_date") or ""
+                try:
+                    rel_year = int(m.get("release_year") or (raw_date[:4] if len(raw_date) >= 4 else 2000))
+                except (ValueError, TypeError):
+                    rel_year = 2000
+                try:
+                    runtime_val = int(m.get("runtime") or 120)
+                except (ValueError, TypeError):
+                    runtime_val = 120
                 cursor.execute("""
                 INSERT OR IGNORE INTO movies (
                     id, title, original_title, overview, genres, release_date, release_year,
@@ -51,12 +61,12 @@ class CommunityService:
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     int(m["id"]), m.get("title", f"Movie {movie_id}"), m.get("original_title", ""),
-                    m.get("overview", ""), json.dumps(m.get("genres", [])),
-                    m.get("release_date", ""), int(m.get("release_year") or 2000),
-                    int(m.get("runtime", 120)), m.get("poster_path", ""), m.get("backdrop_path", ""),
-                    float(m.get("vote_average", 7.0)), int(m.get("vote_count", 100)),
-                    float(m.get("popularity", 10.0)), json.dumps(m.get("keywords", [])),
-                    m.get("director", ""), json.dumps(m.get("cast", []))
+                    m.get("overview", ""), json.dumps(m.get("genres") or []),
+                    raw_date, rel_year,
+                    runtime_val, m.get("poster_path", ""), m.get("backdrop_path", ""),
+                    float(m.get("vote_average") or 7.0), int(m.get("vote_count") or 100),
+                    float(m.get("popularity") or 10.0), json.dumps(m.get("keywords") or []),
+                    m.get("director", ""), json.dumps(m.get("cast") or [])
                 ))
             else:
                 cursor.execute("""
@@ -206,6 +216,15 @@ class CommunityService:
             }
 
     def edit_review(self, review_id: int, user_id: int, title: str, content: str, rating: int, contains_spoilers: bool):
+        title = str(title or "").strip()
+        content = str(content or "").strip()
+        if len(title) < 3:
+            return {"success": False, "error": "Review title must be at least 3 characters"}
+        if len(content) < 10:
+            return {"success": False, "error": "Review description must be at least 10 characters"}
+        if not (1 <= rating <= 10):
+            return {"success": False, "error": "Rating must be between 1 and 10"}
+
         sentiment, compound, _ = self.classify_sentiment(f"{title}. {content}")
         with get_db() as conn:
             cursor = conn.cursor()
@@ -348,13 +367,34 @@ class CommunityService:
             }
 
     def report_review(self, review_id: int, user_id: int, reason: str):
+        clean_reason = str(reason or "").strip() or "Inappropriate content"
         with get_db() as conn:
             cursor = conn.cursor()
+            exists = cursor.execute("SELECT id FROM user_reviews WHERE id = ?", (review_id,)).fetchone()
+            if not exists:
+                return {"success": False, "error": "Review not found"}
             cursor.execute("""
             INSERT INTO review_reports (review_id, user_id, reason)
             VALUES (?, ?, ?)
-            """, (review_id, user_id, reason.strip()))
+            """, (review_id, user_id, clean_reason[:500]))
             return {"success": True, "message": "Thank you. The review has been reported for moderation."}
+
+    def _format_movie_row(self, row):
+        d = dict(row)
+        for key in ("genres", "keywords"):
+            if isinstance(d.get(key), str):
+                try:
+                    d[key] = json.loads(d[key])
+                except Exception:
+                    d[key] = []
+        if isinstance(d.get("cast_json"), str):
+            try:
+                d["cast"] = json.loads(d["cast_json"])
+            except Exception:
+                d["cast"] = []
+        if "vote_average" not in d and d.get("tmdb_rating") is not None:
+            d["vote_average"] = d["tmdb_rating"]
+        return d
 
     # -------------------------------------------------------------
     # 3. WATCHLIST & WATCH HISTORY (Already Watched)
@@ -403,7 +443,7 @@ class CommunityService:
             WHERE w.user_id = ?
             ORDER BY w.added_at DESC
             """, (user_id,)).fetchall()
-            return [dict(r) for r in rows]
+            return [self._format_movie_row(r) for r in rows]
 
     def get_user_watch_history(self, user_id: int):
         with get_db() as conn:
@@ -415,7 +455,7 @@ class CommunityService:
             WHERE wh.user_id = ?
             ORDER BY wh.watched_at DESC
             """, (user_id,)).fetchall()
-            return [dict(r) for r in rows]
+            return [self._format_movie_row(r) for r in rows]
 
     def get_user_ratings_history(self, user_id: int):
         with get_db() as conn:
@@ -427,7 +467,7 @@ class CommunityService:
             WHERE ur.user_id = ?
             ORDER BY ur.updated_at DESC
             """, (user_id,)).fetchall()
-            return [dict(r) for r in rows]
+            return [self._format_movie_row(r) for r in rows]
 
 community_service = CommunityService()
 

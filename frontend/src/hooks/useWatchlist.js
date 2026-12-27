@@ -229,15 +229,24 @@ export function useWatchlist() {
     }
   }, []);
 
-  // Auth methods
-  const login = (name, email, avatar = '🍿') => {
-    const updated = {
-      name: name || 'Movie Buff',
-      username: name || 'Movie Buff',
-      email: email || 'buff@cinematch.ai',
-      avatar,
-      isLoggedIn: true,
-    };
+  // Auth methods (accepts either user object or positional args for backward compatibility)
+  const login = (userOrName, email, avatar = '🍿') => {
+    const updated = typeof userOrName === 'object' && userOrName !== null
+      ? {
+          ...userOrName,
+          name: userOrName.username || userOrName.name || 'Movie Buff',
+          username: userOrName.username || userOrName.name || 'Movie Buff',
+          email: userOrName.email || 'buff@cinematch.ai',
+          avatar: userOrName.avatar || '🍿',
+          isLoggedIn: true,
+        }
+      : {
+          name: userOrName || 'Movie Buff',
+          username: userOrName || 'Movie Buff',
+          email: email || 'buff@cinematch.ai',
+          avatar,
+          isLoggedIn: true,
+        };
     setUser(updated);
     return updated;
   };

@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   SlidersHorizontal, ArrowUpDown, Film, Sparkles, Filter,
-  RotateCcw, Tv, Globe, Clock, Star, Flame, Check
+  RotateCcw, Tv, Star, Flame, Check, AlertCircle, RefreshCw
 } from 'lucide-react';
 import MovieCard from '../components/MovieCard';
 import { api } from '../services/api';
@@ -72,6 +72,8 @@ export default function GenresPage({
   const [movies, setMovies] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const requestIdRef = useRef(0);
 
   // Sync initialGenre
   useEffect(() => {
@@ -100,7 +102,9 @@ export default function GenresPage({
   };
 
   const fetchDiscoveryMovies = async () => {
+    const reqId = ++requestIdRef.current;
     setLoading(true);
+    setError(null);
     try {
       const res = await api.discoverMovies({
         genres: selectedGenres,
@@ -116,19 +120,29 @@ export default function GenresPage({
         per_page: 24,
       });
 
+      if (reqId !== requestIdRef.current) return;
       if (res.success && res.data) {
         setMovies(res.data.movies || []);
         setTotalCount(res.data.total || 0);
+      } else {
+        setError(res.error || 'Could not load discovery recommendations.');
       }
     } catch (err) {
+      if (reqId !== requestIdRef.current) return;
       console.error('Failed to run discovery recommendations:', err);
+      setError(err.message || 'Unable to connect to the discovery service.');
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    fetchDiscoveryMovies();
+    const timer = setTimeout(() => {
+      fetchDiscoveryMovies();
+    }, 200);
+    return () => clearTimeout(timer);
   }, [selectedGenres, selectedMoods, selectedThemes, minRating, yearMin, yearMax, streamingPlatform, sortBy, watched]);
 
   return (
@@ -377,12 +391,26 @@ export default function GenresPage({
             <div key={i} className="aspect-[2/3] skeleton rounded-2xl" />
           ))}
         </div>
+      ) : error ? (
+        <div className="py-16 text-center bg-[#14141e] rounded-3xl border border-[#ef4444]/30 p-8 space-y-3">
+          <AlertCircle className="w-10 h-10 text-[#F04452] mx-auto" />
+          <h3 className="text-base font-bold text-white">Discovery Lab Temporarily Unavailable</h3>
+          <p className="text-xs text-[#94a3b8] max-w-md mx-auto">{error}</p>
+          <button
+            onClick={fetchDiscoveryMovies}
+            className="px-5 py-2.5 rounded-xl bg-[#F04452] hover:bg-[#d63340] text-white text-xs font-bold shadow-md cursor-pointer inline-flex items-center gap-2"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Retry
+          </button>
+        </div>
       ) : movies.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
           {movies.map((movie) => (
             <MovieCard
               key={movie.id}
               movie={movie}
+              fullWidth
               onSelect={onSelectMovie}
               onWatchProviders={onWatchProviders}
               inWatchlist={watchlist.some((m) => m.id === movie.id)}

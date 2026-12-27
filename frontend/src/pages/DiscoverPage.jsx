@@ -56,7 +56,8 @@ export default function DiscoverPage({
   };
 
   useEffect(() => {
-    loadFeaturedContent();
+    const cleanup = loadFeaturedContent();
+    return cleanup;
   }, []);
 
   // Fetch "Because You Watched..." based on most recently liked or watched movie

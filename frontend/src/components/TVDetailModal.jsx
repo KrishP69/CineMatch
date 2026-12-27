@@ -5,7 +5,7 @@ import {
   ThumbsUp, ThumbsDown, Flag, MessageSquare,
   CheckCircle2, Play, Bookmark, Eye, ListFilter
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, getAuthToken } from '../services/api';
 
 const COUNTRIES = [
   { code: 'IN', name: 'India', flag: '🇮🇳' },
@@ -19,10 +19,12 @@ export default function TVDetailModal({
   tvId,
   onClose,
   country = 'IN',
-  setCountry = () => {},
   user = null,
   onOpenAuth = () => {},
+  onWatchProviders = null,
 }) {
+  const isAuthenticated = Boolean(user?.isLoggedIn && !user?.isGuest && getAuthToken());
+  const [revealedSpoilers, setRevealedSpoilers] = useState(() => new Set());
   const [show, setShow] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -97,9 +99,21 @@ export default function TVDetailModal({
     return () => { isMounted = false; };
   }, [tvId, country]);
 
-  // Check if saved in watchlist if user logged in
+  // Close on Escape key
   useEffect(() => {
-    if (!user || !tvId) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  // Check if saved in watchlist if user has a real authenticated session
+  useEffect(() => {
+    if (!isAuthenticated || !tvId) {
+      setIsSavedInWatchlist(false);
+      return;
+    }
     api.getUserTVWatchlist()
       .then((res) => {
         if (res.success && Array.isArray(res.data)) {
@@ -107,7 +121,7 @@ export default function TVDetailModal({
         }
       })
       .catch(() => {});
-  }, [user, tvId]);
+  }, [isAuthenticated, tvId]);
 
   // Load Episodes for Active Season
   useEffect(() => {
@@ -154,7 +168,7 @@ export default function TVDetailModal({
 
   // Toggle Watchlist
   const handleToggleWatchlist = async () => {
-    if (!user) {
+    if (!isAuthenticated) {
       onOpenAuth();
       return;
     }
@@ -170,7 +184,7 @@ export default function TVDetailModal({
 
   // Submit Rating
   const handleRate = async (score) => {
-    if (!user) {
+    if (!isAuthenticated) {
       onOpenAuth();
       return;
     }
@@ -186,7 +200,7 @@ export default function TVDetailModal({
 
   // Update Watch Progress
   const handleUpdateProgress = async (newStatus, season = watchProgress.watched_season, episode = watchProgress.watched_episode, lastEpName = null) => {
-    if (!user) {
+    if (!isAuthenticated) {
       onOpenAuth();
       return;
     }
@@ -212,7 +226,7 @@ export default function TVDetailModal({
   // Submit Review
   const handleSubmitReview = async (e) => {
     e.preventDefault();
-    if (!user) {
+    if (!isAuthenticated) {
       onOpenAuth();
       return;
     }
@@ -241,6 +255,52 @@ export default function TVDetailModal({
     } finally {
       setSubmittingReview(false);
     }
+  };
+
+  const handleVoteReview = async (reviewId, voteType) => {
+    if (!isAuthenticated) {
+      onOpenAuth();
+      return;
+    }
+    try {
+      const res = await api.voteTVReview(reviewId, voteType);
+      if (res.success) {
+        setReviewsData((prev) => ({
+          ...prev,
+          reviews: (prev.reviews || []).map((r) =>
+            r.id === reviewId
+              ? { ...r, helpful_count: res.helpful_count, unhelpful_count: res.unhelpful_count, user_vote: res.user_vote }
+              : r
+          ),
+        }));
+      }
+    } catch (err) {
+      console.error('Failed to vote on TV review:', err);
+    }
+  };
+
+  const handleReportReview = async (reviewId) => {
+    if (!isAuthenticated) {
+      onOpenAuth();
+      return;
+    }
+    try {
+      const res = await api.reportTVReview(reviewId, 'Inappropriate content');
+      if (res.success) {
+        setReviewMsg({ type: 'success', text: res.message || 'Review reported.' });
+      }
+    } catch (err) {
+      console.error('Failed to report TV review:', err);
+    }
+  };
+
+  const toggleSpoiler = (revId) => {
+    setRevealedSpoilers((prev) => {
+      const next = new Set(prev);
+      if (next.has(revId)) next.delete(revId);
+      else next.add(revId);
+      return next;
+    });
   };
 
   if (loading) {
@@ -295,7 +355,10 @@ export default function TVDetailModal({
   const avgRating = ratingsSummary?.community?.average_rating || (show.tmdb_rating ? Number(show.tmdb_rating).toFixed(1) : '8.5');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
       <div className="relative w-full max-w-5xl bg-[#14141e] border border-[#28283c] rounded-3xl overflow-hidden shadow-2xl my-auto text-[#f8fafc] max-h-[92vh] flex flex-col">
         
         {/* Floating Close Button */}
@@ -389,6 +452,16 @@ export default function TVDetailModal({
                   {isSavedInWatchlist ? <Check className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
                   <span>{isSavedInWatchlist ? 'In Watchlist' : 'Add to Watchlist'}</span>
                 </button>
+
+                {onWatchProviders && (
+                  <button
+                    onClick={() => onWatchProviders(show)}
+                    className="px-4 py-2.5 rounded-xl bg-[#262638] hover:bg-[#32324a] text-white border border-white/10 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <Tv className="w-4 h-4 text-[#F04452]" />
+                    <span>Where to Watch</span>
+                  </button>
+                )}
 
                 <button
                   onClick={() => {
@@ -615,19 +688,34 @@ export default function TVDetailModal({
                 </div>
               </div>
 
-              {/* Review Write Button */}
-              {!isWritingReview ? (
-                <button
-                  onClick={() => {
-                    if (!user) onOpenAuth();
-                    else setIsWritingReview(true);
-                  }}
-                  className="px-5 py-2.5 bg-[#F04452] hover:bg-[#d93442] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer flex items-center gap-2 shadow"
+              {/* Review Write Button & Sort */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {!isWritingReview ? (
+                  <button
+                    onClick={() => {
+                      if (!isAuthenticated) onOpenAuth();
+                      else setIsWritingReview(true);
+                    }}
+                    className="px-5 py-2.5 bg-[#F04452] hover:bg-[#d93442] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer flex items-center gap-2 shadow"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    Write a Review
+                  </button>
+                ) : <div />}
+
+                <select
+                  value={reviewSort}
+                  onChange={(e) => setReviewSort(e.target.value)}
+                  className="bg-[#1a1a28] border border-[#2c2c42] text-xs font-semibold text-white px-3 py-2 rounded-xl focus:outline-none cursor-pointer"
                 >
-                  <MessageSquare className="w-4 h-4" />
-                  Write a Review
-                </button>
-              ) : (
+                  <option value="most_helpful">Most Helpful</option>
+                  <option value="newest">Newest</option>
+                  <option value="highest_rated">Highest Rated</option>
+                  <option value="lowest_rated">Lowest Rated</option>
+                </select>
+              </div>
+
+              {isWritingReview && (
                 <form onSubmit={handleSubmitReview} className="p-5 rounded-2xl bg-[#181826] border border-[#2a2a40] space-y-4">
                   <h4 className="text-sm font-bold text-white">Write Your Review</h4>
                   {reviewMsg && (
@@ -635,6 +723,23 @@ export default function TVDetailModal({
                       {reviewMsg.text}
                     </div>
                   )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-[#cbd5e1]">Score:</span>
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => setFormRating(num)}
+                        className={`w-7 h-7 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                          formRating === num
+                            ? 'bg-[#fbbf24] text-[#101014]'
+                            : 'bg-[#222234] text-[#cbd5e1] hover:bg-[#2d2d44]'
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                  </div>
                   <input
                     type="text"
                     placeholder="Headline or summary (e.g., Mindblowing plot twist!)"
@@ -691,35 +796,77 @@ export default function TVDetailModal({
                     ))}
                   </div>
                 ) : reviewsData.reviews && reviewsData.reviews.length > 0 ? (
-                  reviewsData.reviews.map((rev) => (
-                    <div key={rev.id} className="p-4 rounded-2xl bg-[#161622] border border-[#242436] space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <span className="text-xl">{rev.avatar || '🍿'}</span>
-                          <div>
-                            <span className="text-xs font-bold text-white">{rev.username}</span>
-                            <div className="flex items-center gap-2 text-[10px] text-[#94a3b8]">
-                              <span>★ {rev.rating}/10</span>
-                              {rev.sentiment && (
-                                <span className={`px-1.5 py-0.2 rounded font-bold uppercase ${
-                                  rev.sentiment === 'positive'
-                                    ? 'bg-green-500/10 text-green-400'
-                                    : rev.sentiment === 'negative'
-                                    ? 'bg-red-500/10 text-red-400'
-                                    : 'bg-yellow-500/10 text-yellow-400'
-                                }`}>
-                                  {rev.sentiment}
-                                </span>
-                              )}
+                  reviewsData.reviews.map((rev) => {
+                    const isMasked = Boolean(rev.contains_spoilers) && !revealedSpoilers.has(rev.id);
+                    return (
+                      <div key={rev.id} className="p-4 rounded-2xl bg-[#161622] border border-[#242436] space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2.5">
+                            <span className="text-xl">{rev.avatar || '🍿'}</span>
+                            <div>
+                              <span className="text-xs font-bold text-white">{rev.username}</span>
+                              <div className="flex items-center gap-2 text-[10px] text-[#94a3b8]">
+                                <span>★ {rev.rating}/10</span>
+                                {rev.sentiment && (
+                                  <span className={`px-1.5 py-0.2 rounded font-bold uppercase ${
+                                    rev.sentiment === 'positive'
+                                      ? 'bg-green-500/10 text-green-400'
+                                      : rev.sentiment === 'negative'
+                                      ? 'bg-red-500/10 text-red-400'
+                                      : 'bg-yellow-500/10 text-yellow-400'
+                                  }`}>
+                                    {rev.sentiment}
+                                  </span>
+                                )}
+                                {rev.contains_spoilers && (
+                                  <span className="px-1.5 py-0.2 rounded font-bold uppercase bg-[#f59e0b]/15 text-[#fbbf24]">
+                                    Spoiler
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
+
+                          <button
+                            onClick={() => handleReportReview(rev.id)}
+                            className="text-[#64748b] hover:text-[#ef4444] p-1 cursor-pointer"
+                            title="Report review"
+                          >
+                            <Flag className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <h4 className="text-sm font-bold text-white">{rev.title}</h4>
+                        {isMasked ? (
+                          <button
+                            onClick={() => toggleSpoiler(rev.id)}
+                            className="text-xs text-[#fbbf24] bg-[#fbbf24]/10 border border-[#fbbf24]/30 px-3 py-1.5 rounded-lg font-semibold cursor-pointer"
+                          >
+                            Contains spoilers — Click to reveal
+                          </button>
+                        ) : (
+                          <p className="text-xs text-[#cbd5e1] leading-relaxed">{rev.content}</p>
+                        )}
+
+                        <div className="flex items-center gap-3 pt-1 text-[11px] text-[#94a3b8]">
+                          <button
+                            onClick={() => handleVoteReview(rev.id, 1)}
+                            className={`flex items-center gap-1 cursor-pointer hover:text-white ${rev.user_vote === 1 ? 'text-[#10b981] font-bold' : ''}`}
+                          >
+                            <ThumbsUp className="w-3.5 h-3.5" />
+                            <span>{rev.helpful_count || 0}</span>
+                          </button>
+                          <button
+                            onClick={() => handleVoteReview(rev.id, -1)}
+                            className={`flex items-center gap-1 cursor-pointer hover:text-white ${rev.user_vote === -1 ? 'text-[#ef4444] font-bold' : ''}`}
+                          >
+                            <ThumbsDown className="w-3.5 h-3.5" />
+                            <span>{rev.unhelpful_count || 0}</span>
+                          </button>
                         </div>
                       </div>
-
-                      <h4 className="text-sm font-bold text-white">{rev.title}</h4>
-                      <p className="text-xs text-[#cbd5e1] leading-relaxed">{rev.content}</p>
-                    </div>
-                  ))
+                    );
+                  })
                 ) : (
                   <p className="text-xs text-[#94a3b8] italic p-4 bg-[#181824] rounded-xl text-center">
                     No community reviews yet. Be the first to share your thoughts!

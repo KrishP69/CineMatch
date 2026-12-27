@@ -141,12 +141,19 @@ class OTTService:
             "is_direct": bool(fallback_url and "http" in fallback_url)
         }
 
-    def fetch_live_tmdb_providers(self, tmdb_id, country="IN"):
+    def _get_api_key(self):
+        if not self.tmdb_api_key:
+            self.tmdb_api_key = os.getenv("TMDB_API_KEY", "").strip()
+        return self.tmdb_api_key
+
+    def fetch_live_tmdb_providers(self, tmdb_id, country="IN", media_type="movie"):
         """Fetches live watch provider availability from TMDB API if key is present."""
-        if not self.tmdb_api_key or not tmdb_id:
+        api_key = self._get_api_key()
+        if not api_key or not tmdb_id:
             return None
 
-        cache_key = f"{tmdb_id}_{country}"
+        mtype = "tv" if str(media_type).lower() == "tv" else "movie"
+        cache_key = f"{mtype}_{tmdb_id}_{country}"
         now = time.time()
         if cache_key in _PROVIDER_CACHE:
             entry_time, data = _PROVIDER_CACHE[cache_key]
@@ -154,9 +161,9 @@ class OTTService:
                 return data
 
         try:
-            url = f"https://api.themoviedb.org/3/movie/{tmdb_id}/watch/providers"
+            url = f"https://api.themoviedb.org/3/{mtype}/{tmdb_id}/watch/providers"
             headers = {"accept": "application/json"}
-            resp = requests.get(url, params={"api_key": self.tmdb_api_key}, headers=headers, timeout=2.0)
+            resp = requests.get(url, params={"api_key": api_key}, headers=headers, timeout=3.0)
             if resp.status_code == 200:
                 payload = resp.json()
                 results = payload.get("results", {})
@@ -166,14 +173,17 @@ class OTTService:
             else:
                 _PROVIDER_CACHE[cache_key] = (now, None)
         except Exception as e:
-            logger.warning(f"Error fetching TMDB watch providers for {tmdb_id}: {e}")
+            err_msg = str(e)
+            if api_key:
+                err_msg = err_msg.replace(api_key, "***")
+            logger.warning(f"Error fetching TMDB watch providers for {mtype}/{tmdb_id}: {err_msg}")
             _PROVIDER_CACHE[cache_key] = (now, None)
 
         return None
 
-    def get_watch_providers(self, movie, country="IN", title=None):
+    def get_watch_providers(self, movie, country="IN", title=None, media_type="movie"):
         """
-        Retrieves accurate OTT availability for a given movie and country.
+        Retrieves accurate OTT availability for a given movie or TV show and country.
         Defaults to 'IN' (India).
         Returns structured lists for 'flatrate' (Subscription), 'rent', and 'buy'.
         Supports movie as dict or integer (tmdb_id).
@@ -183,10 +193,12 @@ class OTTService:
             movie_title = title or f"Title {tmdb_id}"
             movie = {"id": tmdb_id, "title": movie_title}
         elif isinstance(movie, dict):
-            movie_title = movie.get("title") or movie.get("name") or title or "Movie"
-            tmdb_id = movie.get("id") or movie.get("tmdb_id")
+            movie_title = movie.get("title") or movie.get("name") or title or "Title"
+            tmdb_id = movie.get("tmdb_id") or movie.get("id")
+            if movie.get("number_of_seasons") or movie.get("first_air_date") or (movie.get("name") and not movie.get("title")):
+                media_type = "tv"
         else:
-            movie_title = title or "Movie"
+            movie_title = title or "Title"
             tmdb_id = None
 
         country = (country or "IN").strip().upper()
@@ -201,7 +213,7 @@ class OTTService:
         justwatch_direct_url = None
 
         # 1. Check live TMDB API if key available
-        tmdb_data = self.fetch_live_tmdb_providers(tmdb_id, country)
+        tmdb_data = self.fetch_live_tmdb_providers(tmdb_id, country, media_type=media_type)
         if tmdb_data:
             justwatch_direct_url = tmdb_data.get("link")
             

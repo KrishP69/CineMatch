@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  X, User, Sparkles, Check, LogOut, Film, Heart, Eye,
+  X, User, Sparkles, LogOut, Heart, Eye,
   Bookmark, ShieldCheck, Cpu, KeyRound, Mail, AlertCircle, ArrowRight
 } from 'lucide-react';
 import { api, setAuthToken } from '../services/api';
@@ -24,6 +24,15 @@ export default function AuthModal({
   const [avatar, setAvatar] = useState('🎬');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -143,9 +152,9 @@ export default function AuthModal({
               <div className="pt-2 border-t border-[#262638] flex items-center justify-between text-[11px] text-[#94a3b8]">
                 <span className="flex items-center gap-1 text-[#38bdf8]">
                   <Cpu className="w-3.5 h-3.5" />
-                  RTX 5060 Neural Acceleration
+                  Hybrid Recommendation Engine
                 </span>
-                <span className="text-white font-mono">1.35M weights</span>
+                <span className="text-white font-mono">TF-IDF + NCF</span>
               </div>
             </div>
 

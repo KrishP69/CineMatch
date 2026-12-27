@@ -13,7 +13,7 @@ import WhereToWatchModal from './components/WhereToWatchModal';
 import PersonalizationQuizModal from './components/PersonalizationQuizModal';
 import AuthModal from './components/AuthModal';
 import { useWatchlist } from './hooks/useWatchlist';
-import { Zap, Sparkles } from 'lucide-react';
+import { Zap } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('discover'); // 'discover' | 'series' | 'foryou' | 'genres' | 'watchlist' | 'search'
@@ -23,7 +23,6 @@ export default function App() {
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [activeGenreFilter, setActiveGenreFilter] = useState('All');
-  const [initialSearchQuery, setInitialSearchQuery] = useState('');
 
   const watchlistState = useWatchlist();
   const {
@@ -154,7 +153,6 @@ export default function App() {
 
         {activeTab === 'search' && (
           <SearchPage
-            initialQuery={initialSearchQuery}
             onSelectMovie={handleSelectMovie}
             onWatchProviders={handleWatchProviders}
             watchlistState={watchlistState}
@@ -190,6 +188,7 @@ export default function App() {
           setCountry={setCountry}
           user={user}
           onOpenAuth={() => setAuthModalOpen(true)}
+          onWatchProviders={handleWatchProviders}
         />
       )}
 
@@ -208,7 +207,7 @@ export default function App() {
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
         user={user}
-        onLoginSuccess={(userData) => login(userData.username, userData.email, userData.avatar)}
+        onLoginSuccess={(userData) => login(userData)}
         onLogout={logout}
         onOpenMCQ={() => setOnboardingOpen(true)}
         stats={{

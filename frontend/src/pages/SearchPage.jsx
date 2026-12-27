@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, X, SlidersHorizontal, Star, Film, Sparkles } from 'lucide-react';
+import { Search, X, Film, Tv, AlertCircle, RefreshCw } from 'lucide-react';
 import MovieCard from '../components/MovieCard';
 import { api } from '../services/api';
 
@@ -10,6 +10,7 @@ export default function SearchPage({
   watchlistState,
 }) {
   const { watchlist, toggleWatchlist, watched, toggleWatched } = watchlistState;
+  const [mediaTab, setMediaTab] = useState('movies'); // 'movies' | 'series'
   const [query, setQuery] = useState(initialQuery);
   const [selectedGenre, setSelectedGenre] = useState('');
   const [minRating, setMinRating] = useState('');
@@ -17,6 +18,7 @@ export default function SearchPage({
   const [genres, setGenres] = useState([]);
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   const inputRef = useRef(null);
 
   // Focus input on load
@@ -36,31 +38,43 @@ export default function SearchPage({
     if (initialQuery !== undefined) setQuery(initialQuery);
   }, [initialQuery]);
 
-  // Debounced search
+  // Debounced search (supports Movies and Web Series)
+  const runSearch = () => {
+    setLoading(true);
+    setError(null);
+    const req = mediaTab === 'series'
+      ? api.searchTV(query, 1, 30)
+      : api.searchMovies(query, {
+          genre: selectedGenre,
+          min_rating: minRating,
+          sort_by: sortBy,
+          limit: 30,
+        });
+
+    req
+      .then((res) => {
+        if (res.success && res.data) {
+          setResults(mediaTab === 'series' ? (res.data.shows || []) : (res.data.movies || []));
+        } else {
+          setError(res.error || 'Search failed.');
+        }
+      })
+      .catch((err) => {
+        console.error('Search error:', err);
+        setError(err.message || 'Unable to reach search service.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+
   useEffect(() => {
     const handler = setTimeout(() => {
-      setLoading(true);
-      api.searchMovies(query, {
-        genre: selectedGenre,
-        min_rating: minRating,
-        sort_by: sortBy,
-        limit: 30,
-      })
-        .then((res) => {
-          if (res.success) {
-            setResults(res.data.movies || []);
-          }
-        })
-        .catch((err) => {
-          console.error('Search error:', err);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+      runSearch();
     }, 250);
 
     return () => clearTimeout(handler);
-  }, [query, selectedGenre, minRating, sortBy]);
+  }, [mediaTab, query, selectedGenre, minRating, sortBy]);
 
   const clearQuery = () => {
     setQuery('');
@@ -107,11 +121,32 @@ export default function SearchPage({
         </div>
       </div>
 
-      {/* Filter Bar */}
+      {/* Media Type Switcher & Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#14141e] border border-[#242434] mb-8">
-        
-        {/* Left: Filters */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-1.5 bg-[#1a1a26] p-1 rounded-xl border border-[#2a2a3c]">
+          <button
+            onClick={() => setMediaTab('movies')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+              mediaTab === 'movies' ? 'bg-[#F04452] text-white' : 'text-[#94a3b8] hover:text-white'
+            }`}
+          >
+            <Film className="w-3.5 h-3.5" />
+            Movies
+          </button>
+          <button
+            onClick={() => setMediaTab('series')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+              mediaTab === 'series' ? 'bg-[#6366f1] text-white' : 'text-[#94a3b8] hover:text-white'
+            }`}
+          >
+            <Tv className="w-3.5 h-3.5" />
+            Web Series
+          </button>
+        </div>
+
+        {/* Left: Filters (Movies) */}
+        {mediaTab === 'movies' && (
+          <div className="flex flex-wrap items-center gap-3">
           {/* Genre Filter */}
           <div className="flex items-center gap-1.5 text-xs text-[#cbd5e1]">
             <span className="text-[#94a3b8]">Genre:</span>
@@ -142,8 +177,10 @@ export default function SearchPage({
             </select>
           </div>
         </div>
+        )}
 
         {/* Right: Sort */}
+        {mediaTab === 'movies' && (
         <div className="flex items-center gap-1.5 text-xs text-[#cbd5e1]">
           <span className="text-[#94a3b8]">Sort By:</span>
           <select
@@ -156,6 +193,7 @@ export default function SearchPage({
             <option value="year">Release Date</option>
           </select>
         </div>
+        )}
 
       </div>
 
@@ -165,7 +203,7 @@ export default function SearchPage({
           {query ? (
             <span>Search Results for "<span className="text-[#F04452]">{query}</span>"</span>
           ) : (
-            <span>Browse All Movies</span>
+            <span>{mediaTab === 'series' ? 'Browse All Web Series' : 'Browse All Movies'}</span>
           )}
           <span className="text-xs text-[#94a3b8] font-normal">
             ({results.length} found)
@@ -180,12 +218,26 @@ export default function SearchPage({
             <div key={i} className="aspect-[2/3] skeleton rounded-2xl" />
           ))}
         </div>
+      ) : error ? (
+        <div className="py-16 text-center bg-[#14141e] rounded-3xl border border-[#ef4444]/30 p-8 max-w-md mx-auto my-6 space-y-3">
+          <AlertCircle className="w-10 h-10 text-[#F04452] mx-auto" />
+          <h3 className="text-base font-bold text-white">Search Unavailable</h3>
+          <p className="text-xs text-[#94a3b8]">{error}</p>
+          <button
+            onClick={runSearch}
+            className="px-4 py-2 rounded-xl bg-[#F04452] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-2"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Retry
+          </button>
+        </div>
       ) : results.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
           {results.map((movie) => (
             <MovieCard
-              key={movie.id}
+              key={movie.tmdb_id || movie.id}
               movie={movie}
+              fullWidth
               onSelect={onSelectMovie}
               onWatchProviders={onWatchProviders}
               inWatchlist={watchlist.some(m => m.id === movie.id)}

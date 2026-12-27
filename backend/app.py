@@ -40,14 +40,35 @@ else:
     app = Flask(__name__)
     logger.info("Running in API-only mode (frontend dist not found).")
 
-# Enable CORS for all routes (supports development & production)
+# Enable CORS for all routes (supports development & production; Bearer token auth, no cookies)
 CORS(
     app,
     resources={r"/api/*": {"origins": "*"}},
     allow_headers=["Content-Type", "Authorization"],
     methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    supports_credentials=True
+    supports_credentials=False
 )
+
+
+def _parse_int(value, default=1, min_val=None, max_val=None):
+    """Safely parses an integer parameter with optional clamping."""
+    try:
+        num = int(value)
+    except (ValueError, TypeError):
+        num = default
+    if min_val is not None:
+        num = max(min_val, num)
+    if max_val is not None:
+        num = min(max_val, num)
+    return num
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 @app.route("/api/health", methods=["GET"])
@@ -57,7 +78,7 @@ def health_check():
     return jsonify({
         "status": "healthy",
         "app": "CineMatch API",
-        "version": "1.0.1-perf",
+        "version": "1.1.0",
         "movies_indexed": len(movie_service.movies),
         "recommender_ready": recommender.tfidf_matrix is not None,
         "neural_model_ready": neural_service.is_loaded,
@@ -85,8 +106,8 @@ def get_movies():
         year = request.args.get("year")
         min_rating = request.args.get("min_rating")
         sort_by = request.args.get("sort_by", "popularity")
-        page = int(request.args.get("page", 1))
-        per_page = int(request.args.get("per_page", 24))
+        page = _parse_int(request.args.get("page", 1), 1, min_val=1)
+        per_page = _parse_int(request.args.get("per_page", 24), 24, min_val=1, max_val=100)
 
         results = movie_service.get_all_movies(
             genre=genre,
@@ -136,7 +157,7 @@ def search_movies():
         genre = request.args.get("genre")
         min_rating = request.args.get("min_rating")
         sort_by = request.args.get("sort_by", "relevance")
-        limit = int(request.args.get("limit", 24))
+        limit = _parse_int(request.args.get("limit", 24), 24, min_val=1, max_val=100)
 
         results = movie_service.search_movies(
             query=q,
@@ -166,10 +187,10 @@ def get_genres():
 def recommend_similar(movie_id):
     """
     ML Content-Based Similarity Endpoint:
-    Returns 10 similar movies based on TF-IDF cosine similarity.
+    Returns similar movies based on TF-IDF cosine similarity.
     """
     try:
-        count = int(request.args.get("count", 10))
+        count = _parse_int(request.args.get("count", 10), 10, min_val=1, max_val=50)
         recommendations = recommender.recommend_similar_by_id(movie_id, top_n=count)
         return jsonify({
             "success": True,
@@ -191,11 +212,11 @@ def recommend_personalized():
     Aggregates profile vector and calculates cosine similarity.
     """
     try:
-        body = request.get_json() or {}
+        body = request.get_json(silent=True) or {}
         liked_ids = body.get("liked_movie_ids", [])
         watched_ids = body.get("watched_movie_ids", [])
         favorite_genres = body.get("favorite_genres", [])
-        count = int(body.get("count", 12))
+        count = _parse_int(body.get("count", 12), 12, min_val=1, max_val=50)
 
         recommendations = recommender.recommend_personalized(
             liked_ids=liked_ids,
@@ -229,7 +250,7 @@ def retrain_model_route():
     Returns updated recommendations and training telemetry.
     """
     try:
-        body = request.get_json() or {}
+        body = request.get_json(silent=True) or {}
         liked_ids = body.get("liked_movie_ids", [])
         watched_ids = body.get("watched_movie_ids", [])
         disliked_ids = body.get("disliked_movie_ids", [])
@@ -237,7 +258,7 @@ def retrain_model_route():
         favorite_genres = body.get("favorite_genres", [])
         mood = body.get("mood")
         era = body.get("era")
-        count = int(body.get("count", 12))
+        count = _parse_int(body.get("count", 12), 12, min_val=1, max_val=50)
 
         result = recommender.retrain_user_model(
             liked_ids=liked_ids,
@@ -269,13 +290,13 @@ def onboarding_mcq_route():
     and computes initial Next to Watch personalized recommendations.
     """
     try:
-        body = request.get_json() or {}
+        body = request.get_json(silent=True) or {}
         last_watched = body.get("last_watched", "")
         genres = body.get("genres", [])
         mood = body.get("mood", "")
         era_pacing = body.get("era_pacing", "")
         already_watched_ids = body.get("already_watched_ids", [])
-        count = int(body.get("count", 10))
+        count = _parse_int(body.get("count", 10), 10, min_val=1, max_val=50)
 
         result = recommender.recommend_onboarding_mcq(
             last_watched=last_watched,
@@ -303,12 +324,12 @@ def ai_describe_match_route():
     and returns top 10 recommended movies with human-readable AI justification and OTT availability.
     """
     try:
-        body = request.get_json() or {}
-        description = body.get("description", "").strip()
+        body = request.get_json(silent=True) or {}
+        description = str(body.get("description", "")).strip()
         preferred_genres = body.get("preferred_genres", [])
         mood = body.get("mood", "")
         exclude_ids = body.get("exclude_ids", [])
-        count = int(body.get("count", 10))
+        count = _parse_int(body.get("count", 10), 10, min_val=1, max_val=50)
 
         if not description and not preferred_genres:
             return jsonify({
@@ -342,16 +363,22 @@ def ai_describe_match_route():
 @app.route("/api/watch-providers/<int:movie_id>", methods=["GET"])
 def get_watch_providers_route(movie_id):
     """
-    Returns legal OTT streaming, rent, and buy providers for a movie in a specific country.
-    Country defaults to India ('IN').
+    Returns legal OTT streaming, rent, and buy providers for a movie or TV show in a specific country.
+    Country defaults to India ('IN'). Pass ?type=tv for web series.
     """
     try:
         country = request.args.get("country", "IN").upper()
-        movie = movie_service.get_movie_by_id(movie_id)
-        if not movie:
-            return jsonify({"success": False, "error": f"Movie with ID {movie_id} not found"}), 404
-
-        provider_data = ott_service.get_watch_providers(movie, country=country)
+        media_type = request.args.get("type", "movie").lower()
+        if media_type == "tv":
+            show = tv_service.get_tv_by_tmdb_id(movie_id)
+            if not show:
+                return jsonify({"success": False, "error": f"TV show with TMDB ID {movie_id} not found"}), 404
+            provider_data = ott_service.get_watch_providers(show, country=country, title=show.get("name"), media_type="tv")
+        else:
+            movie = movie_service.get_movie_by_id(movie_id)
+            if not movie:
+                return jsonify({"success": False, "error": f"Movie with ID {movie_id} not found"}), 404
+            provider_data = ott_service.get_watch_providers(movie, country=country, media_type="movie")
         return jsonify({
             "success": True,
             "data": provider_data
@@ -374,7 +401,17 @@ def get_model_status():
 
 @app.route("/api/model/train", methods=["POST"])
 def retrain_neural_model():
-    """Triggers local training of the PyTorch Neural Collaborative Filtering model."""
+    """Triggers local training of the PyTorch Neural Collaborative Filtering model (authenticated local only)."""
+    payload = get_auth_user()
+    if not payload:
+        return jsonify({"success": False, "error": "Authentication required to trigger model training."}), 401
+
+    if os.getenv("RENDER") or os.getenv("ENV") == "production" or os.getenv("FLASK_ENV") == "production":
+        return jsonify({
+            "success": False,
+            "error": "On-demand GPU training is disabled on cloud hosting. Train locally and deploy weights."
+        }), 403
+
     try:
         from train_gpu_model import train_neural_model
         meta = train_neural_model()
@@ -393,14 +430,15 @@ def retrain_neural_model():
 def get_neural_recommendations():
     """
     Computes high-dimensional neural embedding recommendations using the trained
-    Neural Collaborative Filtering (NeuMF) dual-tower PyTorch model on the local GPU.
+    Neural Collaborative Filtering (NeuMF) dual-tower PyTorch model, with graceful
+    fallback to the TF-IDF content-based recommender when weights are not loaded.
     """
     try:
-        body = request.get_json() or {}
+        body = request.get_json(silent=True) or {}
         liked_ids = [int(i) for i in body.get("liked_ids", []) if str(i).isdigit()]
         watched_ids = [int(i) for i in body.get("watched_ids", []) if str(i).isdigit()]
         exclude_ids = [int(i) for i in body.get("exclude_ids", []) if str(i).isdigit()]
-        top_n = int(body.get("top_n", 12))
+        top_n = _parse_int(body.get("top_n", 12), 12, min_val=1, max_val=50)
 
         all_input_liked = list(set(liked_ids + watched_ids))
         all_excludes = list(set(exclude_ids + watched_ids))
@@ -413,11 +451,11 @@ def get_neural_recommendations():
         )
 
         if not recs:
-            # Fallback to TF-IDF recommender if neural model is not yet loaded
-            recs = recommender.recommend_for_user(
-                liked_movie_ids=all_input_liked,
-                disliked_movie_ids=[],
-                watched_movie_ids=all_excludes,
+            # Graceful fallback to TF-IDF recommender if neural model weights are not loaded
+            recs = recommender.recommend_personalized(
+                liked_ids=all_input_liked,
+                watched_ids=all_excludes,
+                favorite_genres=body.get("favorite_genres", []),
                 top_n=top_n
             )
             model_type = "hybrid_tfidf_fallback"
@@ -439,11 +477,11 @@ def get_neural_recommendations():
 
 def get_auth_user():
     """Extracts and verifies JWT token from Authorization header."""
-    auth_header = request.headers.get("Authorization")
-    if not auth_header or not auth_header.startswith("Bearer "):
+    auth_header = request.headers.get("Authorization", "")
+    parts = auth_header.split()
+    if len(parts) != 2 or parts[0].lower() != "bearer":
         return None
-    token = auth_header.split(" ")[1]
-    return auth_service.decode_token(token)
+    return auth_service.decode_token(parts[1])
 
 
 # -----------------------------------------------------------------
@@ -451,7 +489,7 @@ def get_auth_user():
 # -----------------------------------------------------------------
 @app.route("/api/auth/register", methods=["POST"])
 def auth_register():
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     username = data.get("username", "")
     email = data.get("email", "")
     password = data.get("password", "")
@@ -464,7 +502,7 @@ def auth_register():
 
 @app.route("/api/auth/login", methods=["POST"])
 def auth_login():
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     username_or_email = data.get("username_or_email", "")
     password = data.get("password", "")
 
@@ -503,9 +541,9 @@ def submit_movie_rating(movie_id):
     if not payload:
         return jsonify({"success": False, "error": "Authentication required to submit rating"}), 401
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     rating = data.get("rating")
-    if rating is None or not isinstance(rating, int):
+    if isinstance(rating, bool) or not isinstance(rating, int) or not (1 <= rating <= 10):
         return jsonify({"success": False, "error": "Rating must be an integer between 1 and 10"}), 400
 
     result = community_service.rate_movie(payload["sub"], movie_id, rating)
@@ -550,21 +588,25 @@ def submit_movie_review_endpoint(movie_id):
     if not payload:
         return jsonify({"success": False, "error": "Authentication required to post a review"}), 401
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     title = data.get("title", "")
     content = data.get("content", "")
     rating = data.get("rating")
     contains_spoilers = bool(data.get("contains_spoilers", False))
 
-    if rating is None:
+    if rating is None or isinstance(rating, bool):
         return jsonify({"success": False, "error": "Rating (1-10) is required for review"}), 400
+    try:
+        rating_int = int(rating)
+    except (ValueError, TypeError):
+        return jsonify({"success": False, "error": "Rating must be an integer between 1 and 10"}), 400
 
     result = community_service.create_review(
         user_id=payload["sub"],
         movie_id=movie_id,
         title=title,
         content=content,
-        rating=int(rating),
+        rating=rating_int,
         contains_spoilers=contains_spoilers
     )
     status_code = 201 if result.get("success") else 400
@@ -577,13 +619,17 @@ def edit_movie_review_endpoint(review_id):
     if not payload:
         return jsonify({"success": False, "error": "Authentication required"}), 401
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
+    try:
+        rating_int = int(data.get("rating", 7))
+    except (ValueError, TypeError):
+        return jsonify({"success": False, "error": "Rating must be an integer between 1 and 10"}), 400
     result = community_service.edit_review(
         review_id=review_id,
         user_id=payload["sub"],
         title=data.get("title", ""),
         content=data.get("content", ""),
-        rating=int(data.get("rating", 7)),
+        rating=rating_int,
         contains_spoilers=bool(data.get("contains_spoilers", False))
     )
     status_code = 200 if result.get("success") else 400
@@ -683,18 +729,18 @@ def discovery_recommend():
         genres = body.get("genres", [])
         moods = body.get("moods", [])
         themes = body.get("themes", [])
-        min_rating = float(body.get("min_rating", 0.0))
-        release_year_min = int(body.get("release_year_min", 1900))
-        release_year_max = int(body.get("release_year_max", 2030))
-        min_runtime = int(body.get("min_runtime", 0)) if body.get("min_runtime") else None
-        max_runtime = int(body.get("max_runtime", 300)) if body.get("max_runtime") else None
+        min_rating = float(body.get("min_rating") or 0.0)
+        release_year_min = _parse_int(body.get("release_year_min", 1900), 1900, min_val=1900, max_val=2030)
+        release_year_max = _parse_int(body.get("release_year_max", 2030), 2030, min_val=1900, max_val=2030)
+        min_runtime = _parse_int(body.get("min_runtime"), None, min_val=1) if body.get("min_runtime") else None
+        max_runtime = _parse_int(body.get("max_runtime"), None, min_val=1) if body.get("max_runtime") else None
         language = body.get("language", "Any")
         streaming_platform = body.get("streaming_platform", None)
         exclude_ids = body.get("exclude_ids", [])
         liked_ids = body.get("liked_ids", [])
         sort_by = body.get("sort_by", "relevance")
-        page = int(body.get("page", 1))
-        per_page = int(body.get("per_page", 18))
+        page = _parse_int(body.get("page", 1), 1, min_val=1)
+        per_page = _parse_int(body.get("per_page", 18), 18, min_val=1, max_val=100)
 
         results = discovery_service.discover_movies(
             genres=genres,
@@ -811,10 +857,10 @@ def get_tv_detail_endpoint(tmdb_id):
         if not show:
             return jsonify({"success": False, "error": f"TV Show with TMDB ID {tmdb_id} not found"}), 404
 
-        # Include OTT providers if available
+        # Include OTT providers if available (media_type="tv" hits /3/tv/<id>/watch/providers!)
         country = request.args.get("country", "IN")
         try:
-            ott_info = ott_service.get_watch_providers(tmdb_id, country=country, title=show["name"])
+            ott_info = ott_service.get_watch_providers(show, country=country, title=show["name"], media_type="tv")
         except Exception:
             ott_info = None
         show["watch_providers"] = ott_info
@@ -864,9 +910,9 @@ def rate_tv_endpoint(tmdb_id):
     if not payload:
         return jsonify({"success": False, "error": "Authentication required to submit rating"}), 401
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     rating = data.get("rating")
-    if rating is None or not isinstance(rating, int):
+    if isinstance(rating, bool) or not isinstance(rating, int) or not (1 <= rating <= 10):
         return jsonify({"success": False, "error": "Rating must be an integer between 1 and 10"}), 400
 
     result = tv_service.rate_tv(payload["sub"], tmdb_id, rating)
@@ -892,21 +938,25 @@ def submit_tv_review_endpoint(tmdb_id):
     if not payload:
         return jsonify({"success": False, "error": "Authentication required to post a review"}), 401
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     title = data.get("title", "")
     content = data.get("content", "")
     rating = data.get("rating")
     contains_spoilers = bool(data.get("contains_spoilers", False))
 
-    if rating is None:
+    if rating is None or isinstance(rating, bool):
         return jsonify({"success": False, "error": "Rating (1-10) is required for review"}), 400
+    try:
+        rating_int = int(rating)
+    except (ValueError, TypeError):
+        return jsonify({"success": False, "error": "Rating must be an integer between 1 and 10"}), 400
 
     result = tv_service.create_tv_review(
         user_id=payload["sub"],
         tmdb_id=tmdb_id,
         title=title,
         content=content,
-        rating=int(rating),
+        rating=rating_int,
         contains_spoilers=contains_spoilers
     )
     status_code = 201 if result.get("success") else 400
@@ -1014,13 +1064,24 @@ def get_user_tv_progress_endpoint():
     return jsonify({"success": True, "data": items}), 200
 
 
-# Catch-all route to serve React Single Page Application
+@app.errorhandler(404)
+def handle_404(e):
+    if request.path.startswith("/api/") or request.path == "/api":
+        return jsonify({"success": False, "error": "API endpoint not found"}), 404
+    if os.path.exists(DIST_DIR):
+        return send_from_directory(DIST_DIR, "index.html")
+    return jsonify({"success": False, "error": "Not found"}), 404
+
+
+# Catch-all route to serve React Single Page Application (JSON 404 for unknown /api routes)
 @app.route("/", defaults={"path": ""})
 @app.route("/<path:path>")
 def serve_frontend(path):
+    if path.startswith("api/") or path == "api":
+        return jsonify({"success": False, "error": "API endpoint not found"}), 404
     if os.path.exists(DIST_DIR):
         file_path = os.path.join(DIST_DIR, path)
-        if path != "" and os.path.exists(file_path):
+        if path != "" and os.path.isfile(file_path):
             return send_from_directory(DIST_DIR, path)
         return send_from_directory(DIST_DIR, "index.html")
     return jsonify({

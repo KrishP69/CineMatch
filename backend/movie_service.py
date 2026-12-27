@@ -39,12 +39,18 @@ class MovieService:
             try:
                 with open(EXPANDED_PATH, "r", encoding="utf-8") as f:
                     expanded = json.load(f)
+                seen_title_years = {
+                    (str(m.get("title") or "").strip().lower(), str(m.get("release_year") or ""))
+                    for m in self.curated_movies
+                }
                 added = 0
                 for em in expanded:
                     eid = int(em["id"])
-                    if eid not in self.movies_dict:
+                    ty_key = (str(em.get("title") or "").strip().lower(), str(em.get("release_year") or ""))
+                    if eid not in self.movies_dict and ty_key not in seen_title_years:
                         self.movies.append(em)
                         self.movies_dict[eid] = em
+                        seen_title_years.add(ty_key)
                         added += 1
                 logger.info(f"Loaded {added} expanded model-mapped movies into serving catalogue (total: {len(self.movies)}).")
             except Exception as e:
@@ -62,13 +68,23 @@ class MovieService:
         except (ValueError, TypeError):
             return None
 
+    def _matches_genre(self, movie_genres, g_target: str) -> bool:
+        aliases = {
+            "sci-fi": ("sci-fi", "science fiction"),
+            "science fiction": ("science fiction", "sci-fi"),
+        }
+        targets = aliases.get(g_target, (g_target,))
+        return any(any(t in str(g).lower() for t in targets) for g in (movie_genres or []))
+
     def get_all_movies(self, genre=None, year=None, min_rating=None, sort_by="popularity", page=1, per_page=24):
         """Filters, sorts and paginates movies."""
+        page = max(1, int(page))
+        per_page = max(1, min(100, int(per_page)))
         filtered = list(self.movies)
 
         if genre and genre.lower() != "all":
-            g_target = genre.lower()
-            filtered = [m for m in filtered if any(g_target in g.lower() for g in m.get("genres", []))]
+            g_target = genre.lower().strip()
+            filtered = [m for m in filtered if self._matches_genre(m.get("genres", []), g_target)]
 
         if year:
             try:
@@ -80,19 +96,19 @@ class MovieService:
         if min_rating is not None:
             try:
                 mr = float(min_rating)
-                filtered = [m for m in filtered if float(m.get("vote_average", 0)) >= mr]
+                filtered = [m for m in filtered if float(m.get("vote_average") or 0) >= mr]
             except ValueError:
                 pass
 
         # Sorting
         if sort_by == "rating":
-            filtered.sort(key=lambda m: float(m.get("vote_average", 0)), reverse=True)
+            filtered.sort(key=lambda m: float(m.get("vote_average") or 0), reverse=True)
         elif sort_by == "release_date" or sort_by == "year":
-            filtered.sort(key=lambda m: str(m.get("release_date", "")), reverse=True)
+            filtered.sort(key=lambda m: str(m.get("release_date") or ""), reverse=True)
         elif sort_by == "title":
-            filtered.sort(key=lambda m: str(m.get("title", "")).lower())
+            filtered.sort(key=lambda m: str(m.get("title") or "").lower())
         else:  # default popularity
-            filtered.sort(key=lambda m: float(m.get("popularity", 0)), reverse=True)
+            filtered.sort(key=lambda m: float(m.get("popularity") or 0), reverse=True)
 
         total = len(filtered)
         start = (page - 1) * per_page
@@ -111,6 +127,7 @@ class MovieService:
         """
         Multi-attribute instant search matching title, actor, director, and keywords.
         """
+        limit = max(1, min(100, int(limit)))
         if not query or not query.strip():
             return self.get_all_movies(genre=genre, min_rating=min_rating, sort_by=sort_by, page=1, per_page=limit)
 
@@ -120,13 +137,13 @@ class MovieService:
         for m in self.movies:
             # Apply filters first
             if genre and genre.lower() != "all":
-                g_target = genre.lower()
-                if not any(g_target in g.lower() for g in m.get("genres", [])):
+                g_target = genre.lower().strip()
+                if not self._matches_genre(m.get("genres", []), g_target):
                     continue
 
             if min_rating:
                 try:
-                    if float(m.get("vote_average", 0)) < float(min_rating):
+                    if float(m.get("vote_average") or 0) < float(min_rating):
                         continue
                 except ValueError:
                     pass

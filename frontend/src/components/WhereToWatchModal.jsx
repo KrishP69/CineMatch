@@ -18,21 +18,52 @@ export default function WhereToWatchModal({
 }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    if (!movie) return;
+  const isTV = Boolean(movie && (movie.number_of_seasons || movie.first_air_date || (movie.name && !movie.title)));
+  const itemId = movie ? (isTV ? (movie.tmdb_id || movie.id) : (movie.id || movie.tmdb_id)) : null;
+  const itemTitle = movie ? (movie.title || movie.name || 'Title') : '';
 
-    let isMounted = true;
+  const loadProviders = () => {
+    if (!movie || !itemId) return;
     setLoading(true);
+    setError(null);
 
-    api.getWatchProviders(movie.id, country)
+    api.getWatchProviders(itemId, country, isTV ? 'tv' : 'movie')
       .then((res) => {
-        if (isMounted && res.success) {
+        if (res.success) {
           setData(res.data);
+        } else {
+          setError(res.error || 'Could not load streaming options.');
         }
       })
       .catch((err) => {
         console.error('Failed to load OTT data:', err);
+        setError(err.message || 'Unable to reach streaming availability service.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+
+  useEffect(() => {
+    if (!movie || !itemId) return;
+    let isMounted = true;
+    setLoading(true);
+    setError(null);
+
+    api.getWatchProviders(itemId, country, isTV ? 'tv' : 'movie')
+      .then((res) => {
+        if (!isMounted) return;
+        if (res.success) {
+          setData(res.data);
+        } else {
+          setError(res.error || 'Could not load streaming options.');
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load OTT data:', err);
+        if (isMounted) setError(err.message || 'Unable to reach streaming availability service.');
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -41,7 +72,15 @@ export default function WhereToWatchModal({
     return () => {
       isMounted = false;
     };
-  }, [movie, country]);
+  }, [movie, itemId, country, isTV]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   if (!movie) return null;
 
@@ -63,7 +102,7 @@ export default function WhereToWatchModal({
             </div>
             <div>
               <h3 className="text-base font-bold text-white line-clamp-1">
-                Where to Watch {movie.title}
+                Where to Watch {itemTitle}
               </h3>
               <p className="text-xs text-[#94a3b8]">
                 Official legal viewing options
@@ -104,6 +143,17 @@ export default function WhereToWatchModal({
           <div className="py-12 flex flex-col items-center justify-center">
             <div className="w-8 h-8 border-2 border-[#F04452] border-t-transparent rounded-full animate-spin mb-3" />
             <p className="text-xs text-[#94a3b8]">Checking streaming platforms...</p>
+          </div>
+        ) : error ? (
+          <div className="py-8 px-4 text-center rounded-xl bg-[#1c1c28] border border-[#ef4444]/30 space-y-3">
+            <AlertCircle className="w-8 h-8 text-[#ef4444] mx-auto" />
+            <p className="text-xs text-[#fca5a5]">{error}</p>
+            <button
+              onClick={loadProviders}
+              className="px-4 py-2 rounded-lg bg-[#F04452] hover:bg-[#d63340] text-white text-xs font-bold cursor-pointer"
+            >
+              Try Again
+            </button>
           </div>
         ) : data ? (
           <div className="space-y-4">

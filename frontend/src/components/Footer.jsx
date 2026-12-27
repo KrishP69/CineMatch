@@ -19,8 +19,8 @@ export default function Footer({ onOpenOnboarding }) {
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[#94a3b8] max-w-md leading-relaxed mb-4">
-              AI-powered movie recommendation platform built with genuine Machine Learning.
-              Combines TF-IDF vectorization and cosine similarity on weighted metadata with direct legal OTT streaming links.
+              AI-powered movie and web series discovery platform built with genuine Machine Learning.
+              Combines TF-IDF vectorization, cosine similarity, persistent episode tracking, and direct legal OTT streaming links.
             </p>
             <div className="flex items-center gap-2 text-xs text-[#cbd5e1]">
               <span className="inline-flex items-center gap-1 bg-[#161622] px-2.5 py-1 rounded-md border border-[#262634]">

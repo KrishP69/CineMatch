@@ -237,9 +237,10 @@ export default function ForYouAIAgent({
                     className="relative w-24 sm:w-28 aspect-[2/3] rounded-xl overflow-hidden bg-[#1c1c28] flex-shrink-0 cursor-pointer"
                   >
                     <img
-                      src={movie.poster_path}
+                      src={movie.poster_path && movie.poster_path.startsWith('http') ? movie.poster_path : movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path.startsWith('/') ? '' : '/'}${movie.poster_path}` : 'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg'}
                       alt={movie.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
                     />
                     <div className="absolute top-1.5 left-1.5 w-6 h-6 rounded-lg bg-black/80 backdrop-blur-md text-[11px] font-black text-white flex items-center justify-center border border-white/10 shadow">
                       #{idx + 1}
@@ -325,6 +326,13 @@ export default function ForYouAIAgent({
             })}
           </div>
 
+        </div>
+      )}
+
+      {hasQueried && !loading && !errorMsg && recommendations.length === 0 && (
+        <div className="relative z-10 mt-8 p-8 rounded-2xl bg-[#141420] border border-[#28283c] text-center">
+          <p className="text-sm font-bold text-white mb-1">No matching movies found</p>
+          <p className="text-xs text-[#94a3b8]">Try broadening your prompt or selecting fewer genres.</p>
         </div>
       )}
 

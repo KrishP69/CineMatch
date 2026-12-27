@@ -11,6 +11,7 @@ export default function MovieCard({
   onToggleWatched,
   similarityScore,
   recommendationReason,
+  fullWidth = false,
 }) {
   const [imgError, setImgError] = useState(false);
   const [useBackdropFallback, setUseBackdropFallback] = useState(false);
@@ -43,7 +44,7 @@ export default function MovieCard({
   };
 
   return (
-    <div className="group relative flex-shrink-0 w-[170px] sm:w-[200px] md:w-[220px] rounded-2xl bg-[#161620] border border-[#242432] hover:border-[#F04452]/60 transition-all duration-300 hover:shadow-xl hover:shadow-[#F04452]/10 hover:-translate-y-1.5 flex flex-col overflow-hidden cursor-pointer select-none">
+    <div className={`group relative rounded-2xl bg-[#161620] border border-[#242432] hover:border-[#F04452]/60 transition-all duration-300 hover:shadow-xl hover:shadow-[#F04452]/10 hover:-translate-y-1.5 flex flex-col overflow-hidden cursor-pointer select-none ${fullWidth ? 'w-full' : 'flex-shrink-0 w-[170px] sm:w-[200px] md:w-[220px]'}`}>
       
       {/* Poster Image Container */}
       <div

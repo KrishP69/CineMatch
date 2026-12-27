@@ -56,6 +56,15 @@ export default function MovieDetailModal({
   // Unblurred spoilers set
   const [revealedSpoilers, setRevealedSpoilers] = useState(new Set());
 
+  // Close on Escape key
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   // Load Movie Details & Ratings
   const fetchMovieData = async () => {
     if (!movieId) return;
