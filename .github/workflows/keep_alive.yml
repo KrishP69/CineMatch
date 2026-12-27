@@ -2,22 +2,48 @@ name: CineMatch 24x7 Keep-Alive Bot
 
 on:
   schedule:
-    # Triggers every 12 minutes to prevent Render free tier from sleeping (sleeps at 15m)
+    # Note: GitHub Actions cron can be delayed under load (often 1-6+ hours).
+    # For guaranteed <15 min pings on Render free tier, pair with cron-job.org or UptimeRobot.
     - cron: '*/12 * * * *'
   workflow_dispatch: # Allows manual trigger from GitHub Actions tab
 
 jobs:
   ping-server:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Ping CineMatch Production Server
         run: |
-          echo "Sending keep-alive heartbeat to CineMatch on Render..."
-          STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 https://cinematch-e7sr.onrender.com/api/health)
-          echo "Render Health Endpoint Response: HTTP $STATUS_CODE"
-          if [ "$STATUS_CODE" -eq 200 ]; then
-            echo "Success: Server is active, responsive, and awake! 🚀"
-          else
-            echo "Notice: Server response code was $STATUS_CODE."
+          URL="https://cinematch-e7sr.onrender.com/api/health"
+          MAX_ATTEMPTS=2
+
+          for attempt in $(seq 1 $MAX_ATTEMPTS); do
+            echo "Attempt $attempt/$MAX_ATTEMPTS: pinging $URL ..."
+            CURL_EXIT=0
+            HTTP_CODE=$(curl -sS -o /tmp/health_resp.txt -w "%{http_code}" --connect-timeout 15 --max-time 90 "$URL") || CURL_EXIT=$?
+
+            if [ "$CURL_EXIT" -eq 0 ] && [ "$HTTP_CODE" = "200" ]; then
+              echo "Success: HTTP 200 — Server is active, responsive, and awake!"
+              cat /tmp/health_resp.txt
+              exit 0
+            elif [ "$HTTP_CODE" = "429" ]; then
+              echo "::warning::HTTP 429 (rate-limited by Render/Cloudflare on shared GitHub runner IP). Skipping failure email; consider cron-job.org or UptimeRobot for reliable pings."
+              exit 0
+            else
+              echo "Attempt $attempt did not return 200 (curl exit: $CURL_EXIT, HTTP: ${HTTP_CODE:-000})."
+              if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+                echo "Waiting 20s for Render cold start to finish before retry..."
+                sleep 20
+              fi
+            fi
+          done
+
+          # Final non-blocking warning if cold start timed out; fail only on real HTTP errors (e.g. 404/5xx).
+          if [ "$CURL_EXIT" -eq 28 ] || [ "$HTTP_CODE" = "000" ] || [ "$HTTP_CODE" = "502" ] || [ "$HTTP_CODE" = "503" ]; then
+            echo "::warning::Render appears to still be waking from sleep (curl exit: $CURL_EXIT, HTTP: ${HTTP_CODE:-000}). Not failing workflow to avoid email spam."
+            exit 0
           fi
 
+          echo "::error::Unexpected health check failure (curl exit: $CURL_EXIT, HTTP: ${HTTP_CODE:-000})."
+          cat /tmp/health_resp.txt 2>/dev/null || true
+          exit 1
