@@ -17,8 +17,7 @@ export default function MovieCarousel({
 
   const scroll = (direction) => {
     if (scrollRef.current) {
-      const scrollAmount = direction === 'left' ? -680 : 680;
-      scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      scrollRef.current.scrollBy({ left: direction === 'left' ? -680 : 680, behavior: 'smooth' });
     }
   };
 
@@ -26,12 +25,11 @@ export default function MovieCarousel({
 
   return (
     <section className="mb-10 relative group">
-      {/* Section Header */}
       <div className="flex items-end justify-between mb-2 px-1">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-1.5 h-6 rounded-full bg-gradient-to-b from-[#f43f5e] to-[#f97316] shadow-[0_4px_12px_rgba(244,63,94,0.45)]" />
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0f172a] tracking-tight">
+            <div className="w-1.5 h-6 rounded-full bg-gradient-to-b from-[#2563eb] to-[#0d9488] shadow-[0_4px_12px_rgba(37,99,235,0.4)]" />
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0b1220] tracking-[-0.02em]">
               {title}
             </h2>
           </div>
@@ -42,18 +40,17 @@ export default function MovieCarousel({
           )}
         </div>
 
-        {/* Clean Elevated Circular Scroll Controls */}
         <div className="flex items-center gap-2">
           <button
             onClick={() => scroll('left')}
-            className="w-9 h-9 rounded-full bg-white hover:bg-[#f43f5e] border border-slate-200 hover:border-[#f43f5e] text-[#0f172a] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-sm hover:shadow-md hover:scale-105 active:scale-95"
+            className="w-9 h-9 rounded-xl bg-white hover:bg-[#0b1220] border border-slate-200 hover:border-[#0b1220] text-[#0b1220] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-xs hover:shadow-md active:scale-95"
             aria-label="Scroll left"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={() => scroll('right')}
-            className="w-9 h-9 rounded-full bg-white hover:bg-[#f43f5e] border border-slate-200 hover:border-[#f43f5e] text-[#0f172a] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-sm hover:shadow-md hover:scale-105 active:scale-95"
+            className="w-9 h-9 rounded-xl bg-white hover:bg-[#0b1220] border border-slate-200 hover:border-[#0b1220] text-[#0b1220] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-xs hover:shadow-md active:scale-95"
             aria-label="Scroll right"
           >
             <ChevronRight className="w-4 h-4" />
@@ -61,7 +58,6 @@ export default function MovieCarousel({
         </div>
       </div>
 
-      {/* Horizontal 3D Scroll Track */}
       <div
         ref={scrollRef}
         className="carousel-mask flex items-stretch gap-4 sm:gap-5 overflow-x-auto no-scrollbar py-5 px-2 scroll-smooth"

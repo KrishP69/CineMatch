@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Film, Search, Bookmark, Compass, Sparkles, SlidersHorizontal, Globe, Tv } from 'lucide-react';
+import { Search, Bookmark, Compass, Sparkles, SlidersHorizontal, Globe, Tv, Layers } from 'lucide-react';
 
 const COUNTRIES = [
   { code: 'IN', name: 'India', flag: '🇮🇳' },
@@ -35,145 +35,38 @@ export default function Navbar({
   const selectedCountry = COUNTRIES.find(c => c.code === country) || COUNTRIES[0];
 
   const navItems = [
-    { id: 'discover', label: 'Discover', icon: Compass, color: 'text-[#f43f5e]' },
-    { id: 'series', label: 'Web Series', icon: Tv, color: 'text-[#6366f1]' },
-    { id: 'foryou', label: 'For You', icon: Sparkles, color: 'text-[#d97706]', badge: 'AI' },
-    { id: 'genres', label: 'Genres', icon: SlidersHorizontal, color: 'text-[#0284c7]' },
-    { id: 'watchlist', label: 'Watchlist', icon: Bookmark, color: 'text-[#9333ea]', count: watchlistCount },
+    { id: 'discover', label: 'Explore', icon: Compass },
+    { id: 'series', label: 'Series', icon: Tv },
+    { id: 'foryou', label: 'AI Picks', icon: Sparkles, badge: 'AI' },
+    { id: 'genres', label: 'Lab', icon: SlidersHorizontal },
+    { id: 'watchlist', label: 'Library', icon: Bookmark, count: watchlistCount },
   ];
 
   return (
-    <header className="sticky top-0 z-40 px-3 sm:px-6 lg:px-8 pt-3 pb-1 pointer-events-none">
-      <nav className="max-w-7xl mx-auto cinema-nav-shell rounded-2xl pointer-events-auto transition-all">
-        <div className="px-3 sm:px-5">
-          <div className="flex items-center justify-between h-[64px] gap-2">
+    <header className="sticky top-0 z-40 bg-white/82 backdrop-blur-2xl border-b border-slate-200/80 shadow-[0_6px_28px_-18px_rgba(11,18,32,0.18)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-[68px] gap-4">
 
-            {/* Brand Logo */}
-            <button
-              onClick={() => setActiveTab('discover')}
-              className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none shrink-0"
-            >
-              <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-[#f43f5e] via-[#fb7185] to-[#f59e0b] flex items-center justify-center shadow-[0_10px_22px_-6px_rgba(244,63,94,0.55)] ring-1 ring-inset ring-white/50 group-hover:scale-105 group-hover:-rotate-6 transition-all duration-300 shrink-0">
-                <Film className="w-4.5 h-4.5 text-white drop-shadow" />
-              </div>
-              <div className="whitespace-nowrap">
-                <span className="font-display text-lg font-bold tracking-tight text-[#0f172a] flex items-center leading-none">
-                  Cine<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#f43f5e] to-[#f97316]">Match</span>
-                </span>
-                <span className="text-[9px] uppercase tracking-[0.18em] text-[#64748b] font-bold block mt-0.5">
-                  Cinema AI · 3D
-                </span>
-              </div>
-            </button>
-
-            {/* Desktop Segmented Navigation Capsule */}
-            <div className="hidden md:flex items-center gap-0.5 p-1 rounded-xl bg-slate-900/[0.045] border border-slate-900/[0.06] shrink-0">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveTab(item.id)}
-                    className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-white text-[#0f172a] shadow-[0_4px_14px_-4px_rgba(15,23,42,0.16),0_0_0_1px_rgba(15,23,42,0.05)]'
-                        : 'text-[#475569] hover:text-[#0f172a] hover:bg-white/60 border border-transparent'
-                    }`}
-                  >
-                    <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? item.color : 'opacity-70'}`} />
-                    <span>{item.label}</span>
-                    {item.badge && (
-                      <span className="bg-gradient-to-r from-[#f43f5e] to-[#f97316] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full uppercase leading-none shadow-sm">
-                        {item.badge}
-                      </span>
-                    )}
-                    {item.count > 0 && (
-                      <span className="bg-[#f43f5e] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full leading-tight">
-                        {item.count}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+          {/* Brand Prism Mark */}
+          <button
+            onClick={() => setActiveTab('discover')}
+            className="flex items-center gap-3 text-left group cursor-pointer focus:outline-none shrink-0"
+          >
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563eb] via-[#4f46e5] to-[#0d9488] flex items-center justify-center shadow-[0_10px_22px_-8px_rgba(37,99,235,0.65)] ring-1 ring-inset ring-white/40 group-hover:rotate-6 transition-transform duration-300 shrink-0">
+              <Layers className="w-4.5 h-4.5 text-white" />
             </div>
-
-            {/* Right Action Controls */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={onOpenSearch}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/[0.045] hover:bg-white border border-slate-900/[0.08] text-xs text-[#475569] hover:text-[#0f172a] transition-all cursor-pointer group whitespace-nowrap shrink-0 shadow-sm"
-                title="Search movies, actors, directors (Ctrl+K)"
-              >
-                <Search className="w-3.5 h-3.5 text-[#64748b] group-hover:text-[#f43f5e] transition-colors shrink-0" />
-                <span className="hidden lg:inline font-medium">Search...</span>
-                <kbd className="hidden xl:inline-block text-[10px] bg-white text-[#64748b] px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap font-semibold">
-                  Ctrl K
-                </kbd>
-              </button>
-
-              {/* Country Selector */}
-              <div className="relative shrink-0" ref={countryMenuRef}>
-                <button
-                  onClick={() => setShowCountryMenu((prev) => !prev)}
-                  className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-900/[0.045] hover:bg-white border border-slate-900/[0.08] text-xs font-semibold text-[#0f172a] transition-all cursor-pointer whitespace-nowrap shadow-sm"
-                  title={`OTT Region: ${selectedCountry.name}`}
-                >
-                  <Globe className="w-3.5 h-3.5 text-[#0284c7] shrink-0" />
-                  <span>{selectedCountry.code}</span>
-                </button>
-
-                {showCountryMenu && (
-                  <div className="absolute right-0 mt-2.5 w-48 rounded-2xl bg-white/95 backdrop-blur-2xl border border-slate-200/80 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.22)] py-2 z-50">
-                    <div className="px-3.5 py-1.5 border-b border-slate-100 mb-1">
-                      <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-wider flex items-center gap-1.5">
-                        <Globe className="w-3 h-3 text-[#f43f5e]" />
-                        OTT Region
-                      </p>
-                    </div>
-                    {COUNTRIES.map(c => (
-                      <button
-                        key={c.code}
-                        onClick={() => {
-                          setCountry(c.code);
-                          setShowCountryMenu(false);
-                        }}
-                        className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                          country === c.code
-                            ? 'bg-[#f43f5e]/10 text-[#e11d48] font-bold'
-                            : 'text-[#334155] hover:bg-slate-50 font-medium'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <span>{c.flag}</span>
-                          <span>{c.name}</span>
-                        </span>
-                        {country === c.code && <span className="text-[10px] text-[#e11d48]">Active</span>}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Profile / Login Trigger */}
-              <button
-                onClick={onOpenAuth}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white hover:bg-[#fff5f6] border border-slate-200 hover:border-[#f43f5e]/50 text-[#0f172a] transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0"
-                title={user?.isLoggedIn ? `Profile: ${user.name}` : 'Sign In & Personalize'}
-              >
-                <span className="text-base leading-none">{user?.avatar || '🍿'}</span>
-                <span className="text-xs font-bold hidden sm:inline max-w-[88px] truncate">
-                  {user?.isLoggedIn ? user.name : 'Sign In'}
-                </span>
-                {!user?.isLoggedIn && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#f43f5e] animate-pulse" />
-                )}
-              </button>
+            <div className="whitespace-nowrap leading-none">
+              <span className="font-display text-[19px] font-bold tracking-[-0.03em] text-[#0b1220]">
+                cine<span className="text-[#2563eb]">match</span>
+              </span>
+              <span className="block text-[9px] uppercase tracking-[0.22em] text-[#64748b] font-bold mt-0.5">
+                AI Cinema Studio
+              </span>
             </div>
-          </div>
+          </button>
 
-          {/* Mobile Navigation Bar */}
-          <div className="flex md:hidden items-center justify-around py-2 border-t border-slate-200/70 gap-1">
+          {/* Center Minimal Navigation */}
+          <nav className="hidden md:flex items-center gap-1 shrink-0">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -181,19 +74,125 @@ export default function Navbar({
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`text-[11px] font-semibold py-1 px-2 rounded-lg flex items-center gap-1 whitespace-nowrap ${
-                    active ? 'bg-white shadow-sm text-[#0f172a]' : 'text-[#64748b]'
+                  className={`px-3.5 py-2 rounded-full text-[13px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-[#0b1220] text-white shadow-[0_8px_20px_-8px_rgba(11,18,32,0.5)]'
+                      : 'text-[#475569] hover:text-[#0b1220] hover:bg-slate-900/[0.05]'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${active ? item.color : ''}`} />
-                  <span>{item.id === 'series' ? 'Series' : item.label}</span>
-                  {item.count > 0 && <span className="text-[#f43f5e] font-bold">({item.count})</span>}
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#5eead4]' : 'opacity-70'}`} />
+                  <span>{item.label}</span>
+                  {item.badge && (
+                    <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-full leading-none uppercase ${
+                      active ? 'bg-[#2563eb] text-white' : 'bg-[#dbeafe] text-[#1d4ed8]'
+                    }`}>
+                      {item.badge}
+                    </span>
+                  )}
+                  {item.count > 0 && (
+                    <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full leading-tight ${
+                      active ? 'bg-[#0d9488] text-white' : 'bg-[#0b1220] text-white'
+                    }`}>
+                      {item.count}
+                    </span>
+                  )}
                 </button>
               );
             })}
+          </nav>
+
+          {/* Right Utilities */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={onOpenSearch}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100/90 hover:bg-white border border-slate-200 hover:border-[#2563eb]/40 text-xs text-[#475569] hover:text-[#0b1220] transition-all cursor-pointer group whitespace-nowrap shrink-0"
+              title="Search movies, cast, directors (Ctrl+K)"
+            >
+              <Search className="w-3.5 h-3.5 text-[#64748b] group-hover:text-[#2563eb] transition-colors shrink-0" />
+              <span className="hidden lg:inline font-medium">Search titles…</span>
+              <kbd className="hidden xl:inline-block text-[10px] bg-white text-[#64748b] px-1.5 py-0.5 rounded border border-slate-200 font-semibold">
+                ⌘K
+              </kbd>
+            </button>
+
+            <div className="relative shrink-0" ref={countryMenuRef}>
+              <button
+                onClick={() => setShowCountryMenu((prev) => !prev)}
+                className="flex items-center gap-1.5 px-2.5 py-2 rounded-full bg-slate-100/90 hover:bg-white border border-slate-200 text-xs font-semibold text-[#0b1220] transition-all cursor-pointer whitespace-nowrap"
+                title={`OTT Region: ${selectedCountry.name}`}
+              >
+                <Globe className="w-3.5 h-3.5 text-[#2563eb] shrink-0" />
+                <span>{selectedCountry.code}</span>
+              </button>
+
+              {showCountryMenu && (
+                <div className="absolute right-0 mt-2.5 w-48 rounded-2xl bg-white/98 backdrop-blur-2xl border border-slate-200 shadow-[0_24px_56px_-14px_rgba(11,18,32,0.22)] py-2 z-50">
+                  <div className="px-3.5 py-1.5 border-b border-slate-100 mb-1">
+                    <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-wider flex items-center gap-1.5">
+                      <Globe className="w-3 h-3 text-[#2563eb]" />
+                      Streaming Region
+                    </p>
+                  </div>
+                  {COUNTRIES.map(c => (
+                    <button
+                      key={c.code}
+                      onClick={() => {
+                        setCountry(c.code);
+                        setShowCountryMenu(false);
+                      }}
+                      className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                        country === c.code
+                          ? 'bg-[#eff6ff] text-[#1d4ed8] font-bold'
+                          : 'text-[#334155] hover:bg-slate-50 font-medium'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>{c.flag}</span>
+                        <span>{c.name}</span>
+                      </span>
+                      {country === c.code && <span className="text-[10px] text-[#2563eb]">Active</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={onOpenAuth}
+              className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full bg-white hover:bg-[#eff6ff] border border-slate-200 hover:border-[#2563eb]/45 text-[#0b1220] transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0"
+              title={user?.isLoggedIn ? `Profile: ${user.name}` : 'Sign In'}
+            >
+              <span className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-sm leading-none">
+                {user?.avatar || '🎬'}
+              </span>
+              <span className="text-xs font-bold hidden sm:inline max-w-[84px] truncate">
+                {user?.isLoggedIn ? user.name : 'Sign In'}
+              </span>
+            </button>
           </div>
         </div>
-      </nav>
+
+        {/* Mobile Nav Strip */}
+        <div className="flex md:hidden items-center justify-around py-2 border-t border-slate-200/70 gap-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`text-[11px] font-semibold py-1.5 px-2.5 rounded-full flex items-center gap-1 whitespace-nowrap ${
+                  active ? 'bg-[#0b1220] text-white' : 'text-[#64748b]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{item.label}</span>
+                {item.count > 0 && <span className="opacity-80">({item.count})</span>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </header>
   );
 }

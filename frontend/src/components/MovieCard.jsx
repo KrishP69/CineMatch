@@ -82,9 +82,7 @@ export default function MovieCard({
   };
 
   return (
-    <div
-      className={`perspective-1200 ${fullWidth ? 'w-full' : 'flex-shrink-0 w-[176px] sm:w-[202px] md:w-[222px]'}`}
-    >
+    <div className={`perspective-1200 ${fullWidth ? 'w-full' : 'flex-shrink-0 w-[178px] sm:w-[202px] md:w-[222px]'}`}>
       <div
         ref={cardRef}
         onPointerMove={handlePointerMove}
@@ -97,13 +95,13 @@ export default function MovieCard({
             ? 'transform 110ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease, border-color 220ms ease'
             : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease, border-color 300ms ease',
         }}
-        className={`group relative preserve-3d rounded-[22px] bg-white/95 backdrop-blur-md border flex flex-col overflow-hidden cursor-pointer select-none h-full ${
+        className={`group relative preserve-3d rounded-[20px] bg-white border flex flex-col overflow-hidden cursor-pointer select-none h-full ${
           tilt.hovering
-            ? 'border-[#f43f5e]/45 shadow-[0_28px_52px_-16px_rgba(15,23,42,0.24),0_12px_30px_-10px_rgba(244,63,94,0.28)] z-20'
-            : 'border-white shadow-[0_14px_30px_-14px_rgba(15,23,42,0.14),0_0_0_1px_rgba(15,23,42,0.05)]'
+            ? 'border-[#2563eb]/45 shadow-[0_28px_50px_-16px_rgba(11,18,32,0.22),0_12px_28px_-12px_rgba(37,99,235,0.3)] z-20'
+            : 'border-slate-200/80 shadow-[0_12px_28px_-14px_rgba(11,18,32,0.12)]'
         }`}
       >
-        {/* Poster Image Container */}
+        {/* Poster Container */}
         <div
           className="relative w-full aspect-[2/3] overflow-hidden bg-slate-100"
           onClick={() => onSelect(movie)}
@@ -117,66 +115,65 @@ export default function MovieCard({
               onError={handleImageError}
             />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-rose-50 via-indigo-50 to-amber-50 text-center">
+            <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-sky-50 via-indigo-50 to-teal-50 text-center">
               <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center mb-2.5">
-                {isTV ? <Tv className="w-6 h-6 text-[#6366f1]" /> : <Film className="w-6 h-6 text-[#f43f5e]" />}
+                {isTV ? <Tv className="w-6 h-6 text-[#4f46e5]" /> : <Film className="w-6 h-6 text-[#2563eb]" />}
               </div>
-              <p className="text-xs font-bold text-[#1e293b] line-clamp-3">{title}</p>
+              <p className="text-xs font-bold text-[#0b1220] line-clamp-3">{title}</p>
             </div>
           )}
 
-          {/* Holographic 3D Specular Glare Sweep */}
+          {/* 3D Cursor Specular Glare */}
           <div
             className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-200"
             style={{
               opacity: tilt.hovering ? 0.48 : 0,
-              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.55), rgba(251,113,133,0.12) 40%, transparent 66%)`,
+              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.58), rgba(56,189,248,0.12) 40%, transparent 66%)`,
               mixBlendMode: 'screen',
             }}
           />
 
-          {/* Subtle bottom image feather into crisp white footer */}
-          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/25 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/22 to-transparent pointer-events-none" />
 
-          {/* Top Floating Glass Badges */}
+          {/* Floating Badges */}
           <div
             className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 z-20 pointer-events-none"
             style={{ transform: tilt.hovering ? 'translateZ(20px)' : 'translateZ(0px)', transition: 'transform 220ms ease' }}
           >
             {rating ? (
-              <div className="flex items-center gap-1 bg-white/92 backdrop-blur-xl px-2 py-0.5 rounded-lg text-[11px] font-bold text-[#0f172a] border border-white shadow-md">
+              <div className="flex items-center gap-1 bg-white/94 backdrop-blur-xl px-2 py-0.5 rounded-lg text-[11px] font-bold text-[#0b1220] border border-white shadow-md">
                 <Star className="w-3 h-3 fill-[#f59e0b] text-[#f59e0b]" />
                 <span>{rating}</span>
               </div>
             ) : (
-              <div className="flex items-center gap-1 bg-white/92 backdrop-blur-xl px-2 py-0.5 rounded-lg text-[10px] font-bold text-[#334155] border border-white shadow-md uppercase tracking-wider">
+              <div className="flex items-center gap-1 bg-white/94 backdrop-blur-xl px-2 py-0.5 rounded-lg text-[10px] font-bold text-[#0f766e] border border-white shadow-md uppercase tracking-wider">
                 <span>{isUpcoming ? 'Soon' : 'NR'}</span>
               </div>
             )}
 
             <div className="flex items-center gap-1">
               {isUpcoming && (
-                <div className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] text-[#0f172a] text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider">
+                <div className="bg-[#0d9488] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider keep-white">
                   {shortReleaseBadge}
                 </div>
               )}
 
               {isTV && (
-                <div className="bg-[#6366f1] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider flex items-center gap-1 keep-white">
+                <div className="bg-[#4f46e5] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider flex items-center gap-1 keep-white">
                   <Tv className="w-2.5 h-2.5" />
                   SERIES
                 </div>
               )}
 
               {isWatched && (
-                <div className="bg-[#2563eb] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider flex items-center gap-1 keep-white">
+                <div className="bg-[#0b1220] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider flex items-center gap-1 keep-white">
                   <Eye className="w-2.5 h-2.5" />
                   SEEN
                 </div>
               )}
 
               {matchPct !== null && (
-                <div className="bg-gradient-to-r from-[#f43f5e] to-[#f97316] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider keep-white">
+                <div className="bg-gradient-to-r from-[#2563eb] to-[#0d9488] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider keep-white">
                   {matchPct}%
                 </div>
               )}
@@ -184,13 +181,13 @@ export default function MovieCard({
           </div>
 
           {/* Hover Quick Action Tray */}
-          <div className="absolute inset-0 z-30 flex flex-col items-center justify-end gap-1.5 bg-gradient-to-t from-slate-900/85 via-slate-900/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-220 p-3">
+          <div className="absolute inset-0 z-30 flex flex-col items-center justify-end gap-1.5 bg-gradient-to-t from-[#0b1220]/88 via-[#0b1220]/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-220 p-3">
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 onSelect(movie);
               }}
-              className="w-full py-2 px-2.5 rounded-xl bg-white text-[#0f172a] text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-slate-100 transition-colors shadow-lg cursor-pointer"
+              className="w-full py-2 px-2.5 rounded-xl bg-white text-[#0b1220] text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-slate-100 transition-colors shadow-lg cursor-pointer"
             >
               <Info className="w-3.5 h-3.5" />
               View Details
@@ -201,10 +198,10 @@ export default function MovieCard({
                 e.stopPropagation();
                 onWatchProviders(movie);
               }}
-              className="btn-cinema-primary w-full py-2 px-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer keep-white"
+              className="btn-cobalt w-full py-2 px-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer keep-white"
             >
               <Tv className="w-3.5 h-3.5" />
-              Where to Watch
+              Stream Now
             </button>
 
             <div className="grid grid-cols-2 gap-1.5 w-full">
@@ -215,10 +212,10 @@ export default function MovieCard({
                 }}
                 className={`py-1.5 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 transition-colors backdrop-blur-md cursor-pointer ${
                   inWatchlist
-                    ? 'bg-[#10b981] border-[#10b981] text-white keep-white'
-                    : 'bg-white/90 border-white text-[#0f172a] hover:bg-white'
+                    ? 'bg-[#0d9488] border-[#0d9488] text-white keep-white'
+                    : 'bg-white/92 border-white text-[#0b1220] hover:bg-white'
                 }`}
-                title={inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}
+                title={inWatchlist ? 'In Library' : 'Add to Library'}
               >
                 {inWatchlist ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
                 <span>{inWatchlist ? 'Saved' : 'Save'}</span>
@@ -232,9 +229,9 @@ export default function MovieCard({
                 className={`py-1.5 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 transition-colors backdrop-blur-md cursor-pointer ${
                   isWatched
                     ? 'bg-[#2563eb] border-[#2563eb] text-white keep-white'
-                    : 'bg-white/90 border-white text-[#0f172a] hover:bg-white'
+                    : 'bg-white/92 border-white text-[#0b1220] hover:bg-white'
                 }`}
-                title={isWatched ? 'Marked as Watched' : 'Mark as Already Watched'}
+                title={isWatched ? 'Marked as Watched' : 'Mark as Watched'}
               >
                 <Eye className="w-3 h-3" />
                 <span>{isWatched ? 'Seen' : 'Seen?'}</span>
@@ -243,12 +240,12 @@ export default function MovieCard({
           </div>
         </div>
 
-        {/* Crisp Porcelain White Card Footer */}
+        {/* Crisp Footer */}
         <div className="p-3.5 flex flex-col flex-grow justify-between bg-white">
           <div>
             <h3
               onClick={() => onSelect(movie)}
-              className="font-display text-[13.5px] font-bold text-[#0f172a] tracking-tight line-clamp-1 group-hover:text-[#e11d48] transition-colors"
+              className="font-display text-[13.5px] font-bold text-[#0b1220] tracking-tight line-clamp-1 group-hover:text-[#2563eb] transition-colors"
               title={title}
             >
               {title}
@@ -256,7 +253,7 @@ export default function MovieCard({
 
             <div className="flex items-center gap-1.5 mt-1 text-[11px] text-[#64748b] font-medium">
               {isUpcoming && formattedReleaseDate ? (
-                <span className="text-[#d97706] font-bold">{formattedReleaseDate}</span>
+                <span className="text-[#0f766e] font-bold">{formattedReleaseDate}</span>
               ) : (
                 <>
                   {year && <span className="font-semibold text-[#334155]">{year}</span>}
@@ -269,7 +266,7 @@ export default function MovieCard({
           </div>
 
           {recommendationReason && (
-            <div className="mt-2 text-[10px] font-semibold text-[#0369a1] bg-[#e0f2fe] border border-[#bae6fd] px-2 py-0.5 rounded-md line-clamp-1">
+            <div className="mt-2 text-[10px] font-semibold text-[#1d4ed8] bg-[#eff6ff] border border-[#bfdbfe] px-2 py-0.5 rounded-md line-clamp-1">
               {recommendationReason}
             </div>
           )}

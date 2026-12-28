@@ -1,9 +1,13 @@
 import React, { useState, useRef } from 'react';
-import { Star, Plus, Check, Info, Tv, Clock, Calendar, Eye, Sparkles } from 'lucide-react';
+import {
+  Star, Plus, Check, ArrowUpRight, Tv, Clock, Calendar,
+  Eye, Sparkles, Compass, Radio
+} from 'lucide-react';
 
 export default function HeroSection({
   movie,
   sidePosters = [],
+  syncStatus = null,
   onExplore,
   onWatchProviders,
   inWatchlist,
@@ -11,12 +15,15 @@ export default function HeroSection({
   isWatched,
   onToggleWatched,
 }) {
-  const stageRef = useRef(null);
-  const [tilt, setTilt] = useState({ rx: 2, ry: -6, gx: 50, gy: 35, active: false });
+  const posterRef = useRef(null);
+  const [tilt, setTilt] = useState({ rx: 2, ry: -8, gx: 45, gy: 30, active: false });
 
   if (!movie) {
     return (
-      <div className="w-full h-[500px] skeleton rounded-[32px] mx-auto my-6 max-w-7xl" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 my-6">
+        <div className="lg:col-span-8 h-[460px] skeleton rounded-[28px]" />
+        <div className="lg:col-span-4 h-[460px] skeleton rounded-[28px]" />
+      </div>
     );
   }
 
@@ -36,283 +43,285 @@ export default function HeroSection({
     ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m`
     : (movie.number_of_seasons ? `${movie.number_of_seasons} Season${movie.number_of_seasons > 1 ? 's' : ''}` : null);
 
-  const leftFlank = sidePosters[0] || null;
-  const rightFlank = sidePosters[1] || null;
-
-  const handlePointerMove = (e) => {
-    const el = stageRef.current;
+  const handleMove = (e) => {
+    const el = posterRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const px = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const py = (e.clientY - rect.top) / Math.max(rect.height, 1);
-    const ry = (px - 0.5) * 18;
-    const rx = -(py - 0.5) * 12;
     setTilt({
-      rx: Number(rx.toFixed(2)),
-      ry: Number(ry.toFixed(2)),
+      rx: Number((-(py - 0.5) * 14).toFixed(2)),
+      ry: Number(((px - 0.5) * 16).toFixed(2)),
       gx: Math.round(px * 100),
       gy: Math.round(py * 100),
       active: true,
     });
   };
 
-  const handlePointerLeave = () => {
-    setTilt({ rx: 2, ry: -6, gx: 50, gy: 35, active: false });
+  const handleLeave = () => {
+    setTilt({ rx: 2, ry: -8, gx: 45, gy: 30, active: false });
   };
 
   return (
-    <section
-      ref={stageRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="relative w-full rounded-[30px] md:rounded-[36px] overflow-hidden bg-white/80 border border-white/95 shadow-[0_32px_80px_-24px_rgba(15,23,42,0.18),0_0_0_1px_rgba(15,23,42,0.05)] mb-12 group perspective-1600"
-    >
-      {/* Background Backdrop Softly Veiled in Sunlit Frosted White Glass */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
-        <img
-          src={backdropUrl}
-          alt={title}
-          className="w-full h-full object-cover object-center filter brightness-[1.08] saturate-[1.18] contrast-[0.98] scale-[1.04] transition-transform duration-700 ease-out"
-          style={{
-            transform: `scale(1.07) translate3d(${(tilt.ry * -0.55).toFixed(1)}px, ${(tilt.rx * 0.45).toFixed(1)}px, 0)`,
-          }}
-          onError={(e) => {
-            e.currentTarget.src = 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80';
-          }}
-        />
-        {/* Airy Bright Gradient Veils so Text Pops Crisp & Poster Color Shines Through */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#ffffff]/96 via-[#fafaff]/90 to-[#ffffff]/38" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#f8f9fe]/92 via-transparent to-[#ffffff]/35" />
-        {/* Pastel Volumetric Glows */}
-        <div className="orb-drift-1 absolute -top-24 left-1/4 w-[420px] h-[420px] rounded-full bg-[#fb7185]/22 blur-[100px] pointer-events-none" />
-        <div className="orb-drift-2 absolute -bottom-24 right-1/6 w-[440px] h-[440px] rounded-full bg-[#818cf8]/24 blur-[110px] pointer-events-none" />
-      </div>
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-3 mb-10">
 
-      {/* Content Grid: Left Editorial + Right Interactive 3D Poster Sculpture */}
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 px-6 sm:px-10 lg:px-12 py-12 md:py-16 lg:py-20 min-h-[480px] md:min-h-[560px]">
+      {/* MAIN BENTO PANEL (8 cols): Fresh Editorial Split + Interactive 3D Framed Poster */}
+      <div
+        ref={posterRef}
+        onPointerMove={handleMove}
+        onPointerLeave={handleLeave}
+        className="lg:col-span-8 relative rounded-[28px] overflow-hidden bg-white border border-white shadow-[0_24px_60px_-24px_rgba(11,18,32,0.18),0_0_0_1px_rgba(11,18,32,0.06)] min-h-[450px] flex items-center"
+      >
+        {/* Airy Backdrop Tint */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <img
+            src={backdropUrl}
+            alt={title}
+            className="w-full h-full object-cover object-center opacity-22 saturate-[1.2] contrast-[1.02] scale-105 transition-transform duration-700"
+            style={{
+              transform: `scale(1.07) translate3d(${(tilt.ry * -0.4).toFixed(1)}px, ${(tilt.rx * 0.35).toFixed(1)}px, 0)`,
+            }}
+            onError={(e) => {
+              e.currentTarget.src = 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80';
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/95 via-[#f6f9ff]/88 to-[#ecfeff]/70" />
+          <div className="orb-drift-1 absolute -top-24 -left-16 w-72 h-72 rounded-full bg-[#38bdf8]/22 blur-[85px] pointer-events-none" />
+          <div className="orb-drift-2 absolute -bottom-24 right-1/4 w-80 h-80 rounded-full bg-[#2dd4bf]/20 blur-[95px] pointer-events-none" />
+        </div>
 
-        {/* LEFT COLUMN */}
-        <div className="lg:col-span-7 flex flex-col justify-center">
-          {/* Meta Badges */}
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.12em] uppercase text-white bg-gradient-to-r from-[#f43f5e] to-[#f97316] shadow-[0_8px_20px_-6px_rgba(244,63,94,0.6)]">
-              <Sparkles className="w-3 h-3" />
-              Spotlight Feature
-            </span>
+        {/* Content Grid */}
+        <div className="relative z-10 w-full grid grid-cols-1 md:grid-cols-12 items-center gap-7 p-6 sm:p-9">
 
-            <div className="flex items-center gap-1.5 bg-white/85 backdrop-blur-xl px-2.5 py-1 rounded-full border border-slate-200/90 text-xs font-bold text-[#0f172a] shadow-sm">
-              <Star className="w-3.5 h-3.5 fill-[#f59e0b] text-[#f59e0b]" />
-              <span>{rating}</span>
-              <span className="text-[10px] text-[#64748b] font-semibold">TMDB</span>
-            </div>
-
-            <div className="flex items-center gap-1 text-xs font-semibold text-[#334155] bg-white/80 backdrop-blur-xl px-2.5 py-1 rounded-full border border-slate-200/80 shadow-sm">
-              <Calendar className="w-3.5 h-3.5 text-[#64748b]" />
-              <span>{year}</span>
-            </div>
-
-            {runtime && (
-              <div className="flex items-center gap-1 text-xs font-semibold text-[#334155] bg-white/80 backdrop-blur-xl px-2.5 py-1 rounded-full border border-slate-200/80 shadow-sm">
-                <Clock className="w-3.5 h-3.5 text-[#64748b]" />
-                <span>{runtime}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Display Title */}
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.7rem] font-bold text-[#0f172a] tracking-[-0.03em] leading-[1.03] mb-3">
-            {title}
-          </h1>
-
-          {/* Tagline */}
-          {movie.tagline && (
-            <p className="text-sm sm:text-base font-semibold text-[#e11d48] italic mb-3.5 tracking-wide">
-              “{movie.tagline}”
-            </p>
-          )}
-
-          {/* Genres */}
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {(movie.genres || []).slice(0, 4).map((genre) => (
-              <span
-                key={genre}
-                className="text-xs font-semibold bg-white/85 text-[#334155] px-3 py-1 rounded-full border border-slate-200/90 shadow-sm"
-              >
-                {genre}
+          {/* Editorial Copy */}
+          <div className="md:col-span-7 flex flex-col justify-center">
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold tracking-[0.14em] uppercase text-white bg-gradient-to-r from-[#2563eb] to-[#0d9488] shadow-[0_6px_18px_-6px_rgba(37,99,235,0.6)]">
+                <Sparkles className="w-3 h-3" />
+                Feature Pick
               </span>
-            ))}
-          </div>
+              <span className="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-full border border-slate-200/90 text-xs font-bold text-[#0b1220] shadow-xs">
+                <Star className="w-3 h-3 fill-[#f59e0b] text-[#f59e0b]" />
+                {rating}
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569]">
+                <Calendar className="w-3 h-3 text-[#64748b]" />
+                {year}
+              </span>
+              {runtime && (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569]">
+                  <Clock className="w-3 h-3 text-[#64748b]" />
+                  {runtime}
+                </span>
+              )}
+            </div>
 
-          {/* Overview */}
-          <p className="text-sm sm:text-[15px] text-[#334155] line-clamp-3 mb-7 max-w-2xl leading-relaxed font-medium">
-            {movie.overview}
-          </p>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#0b1220] tracking-[-0.04em] leading-[1.02] mb-3">
+              {title}
+            </h1>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              onClick={() => onExplore(movie)}
-              className="btn-cinema-primary flex items-center gap-2 px-5 py-3 rounded-2xl text-white font-bold text-sm transition-all cursor-pointer hover:scale-[1.03] active:scale-[0.98] whitespace-nowrap"
-            >
-              <Info className="w-4 h-4" />
-              Explore Movie
-            </button>
-
-            <button
-              onClick={() => onToggleWatchlist(movie)}
-              className={`flex items-center gap-2 px-4 py-3 rounded-2xl border text-sm font-bold backdrop-blur-xl transition-all cursor-pointer hover:scale-[1.03] active:scale-[0.98] whitespace-nowrap shadow-sm ${
-                inWatchlist
-                  ? 'bg-[#ecfdf5] border-[#10b981]/60 text-[#047857]'
-                  : 'bg-white/90 hover:bg-white border-slate-200 text-[#0f172a]'
-              }`}
-            >
-              {inWatchlist ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-              {inWatchlist ? 'In Watchlist' : 'Watchlist'}
-            </button>
-
-            <button
-              onClick={() => onToggleWatched && onToggleWatched(movie.id)}
-              className={`flex items-center gap-2 px-4 py-3 rounded-2xl border text-sm font-bold backdrop-blur-xl transition-all cursor-pointer hover:scale-[1.03] active:scale-[0.98] whitespace-nowrap shadow-sm ${
-                isWatched
-                  ? 'bg-[#eff6ff] border-[#3b82f6]/60 text-[#1d4ed8]'
-                  : 'bg-white/90 hover:bg-white border-slate-200 text-[#0f172a]'
-              }`}
-            >
-              <Eye className={`w-4 h-4 ${isWatched ? 'text-[#2563eb]' : 'text-[#64748b]'}`} />
-              {isWatched ? 'Watched' : 'Mark Seen'}
-            </button>
-
-            <button
-              onClick={() => onWatchProviders(movie)}
-              className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/90 hover:bg-[#fff5f6] border border-slate-200 hover:border-[#f43f5e]/50 text-[#0f172a] text-sm font-bold backdrop-blur-xl transition-all cursor-pointer hover:scale-[1.03] active:scale-[0.98] whitespace-nowrap shadow-sm"
-            >
-              <Tv className="w-4 h-4 text-[#f43f5e]" />
-              Where to Watch
-            </button>
-          </div>
-        </div>
-
-        {/* RIGHT COLUMN: Real Interactive 3D Floating Poster Sculpture */}
-        <div className="hidden lg:flex lg:col-span-5 items-center justify-center relative h-[430px] perspective-1200">
-          {/* Colorful Diffused Backlight Aura */}
-          <div
-            className="absolute w-72 h-80 rounded-full blur-[68px] opacity-55 pointer-events-none transition-transform duration-300"
-            style={{
-              background: 'radial-gradient(circle, rgba(244,63,94,0.45) 0%, rgba(99,102,241,0.42) 55%, rgba(251,191,36,0.28) 100%)',
-              transform: `translate3d(${(tilt.ry * -0.9).toFixed(1)}px, ${(tilt.rx * 0.7).toFixed(1)}px, 0)`,
-            }}
-          />
-
-          {/* 3D Orbital Halo Ring */}
-          <div
-            className="pointer-events-none absolute w-[370px] h-[370px] rounded-full border-2 border-indigo-400/25 transition-transform duration-200 ease-out"
-            style={{
-              transform: `rotateX(68deg) rotateZ(${(tilt.ry * 1.4).toFixed(1)}deg) translateZ(-60px)`,
-              boxShadow: 'inset 0 0 36px rgba(244,63,94,0.16), 0 0 46px rgba(99,102,241,0.18)',
-            }}
-          />
-
-          {/* Interactive 3D Tilting Stage */}
-          <div
-            className="relative w-[330px] h-[390px] flex items-center justify-center preserve-3d ease-out"
-            style={{
-              transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-              transition: tilt.active ? 'transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1)' : 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)',
-            }}
-          >
-            {/* Left Flanking Depth Poster */}
-            {leftFlank && (
-              <div
-                onClick={() => onExplore(leftFlank)}
-                title={leftFlank.title || leftFlank.name}
-                className="absolute left-0 w-[165px] aspect-[2/3] rounded-2xl overflow-hidden border-2 border-white shadow-[0_24px_44px_-12px_rgba(15,23,42,0.34)] opacity-90 hover:opacity-100 cursor-pointer transition-opacity duration-300"
-                style={{
-                  transform: 'translateX(-34px) translateY(16px) translateZ(-55px) rotateY(22deg) rotateZ(-6deg)',
-                }}
-              >
-                <img
-                  src={formatImg(leftFlank.poster_path || leftFlank.backdrop_path, 'w500')}
-                  alt={leftFlank.title || leftFlank.name}
-                  className="w-full h-full object-cover"
-                />
+            {movie.tagline && (
+              <div className="flex items-start gap-2.5 mb-4">
+                <span className="w-0.5 self-stretch rounded-full bg-gradient-to-b from-[#2563eb] to-[#0d9488] shrink-0" />
+                <p className="font-editorial italic text-xl sm:text-[22px] text-[#334155] leading-snug">
+                  “{movie.tagline}”
+                </p>
               </div>
             )}
 
-            {/* Right Flanking Depth Poster */}
-            {rightFlank && (
-              <div
-                onClick={() => onExplore(rightFlank)}
-                title={rightFlank.title || rightFlank.name}
-                className="absolute right-0 w-[165px] aspect-[2/3] rounded-2xl overflow-hidden border-2 border-white shadow-[0_24px_44px_-12px_rgba(15,23,42,0.34)] opacity-90 hover:opacity-100 cursor-pointer transition-opacity duration-300"
-                style={{
-                  transform: 'translateX(34px) translateY(20px) translateZ(-65px) rotateY(-22deg) rotateZ(6deg)',
-                }}
+            <div className="flex flex-wrap gap-1.5 mb-4">
+              {(movie.genres || []).slice(0, 4).map((genre) => (
+                <span
+                  key={genre}
+                  className="text-[11px] font-semibold text-[#1e3a8a] bg-[#eff6ff] border border-[#bfdbfe] px-2.5 py-0.5 rounded-full"
+                >
+                  {genre}
+                </span>
+              ))}
+            </div>
+
+            <p className="text-[13.5px] sm:text-sm text-[#475569] line-clamp-3 leading-relaxed mb-6 max-w-lg font-medium">
+              {movie.overview}
+            </p>
+
+            {/* Clean Action Row */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => onExplore(movie)}
+                className="btn-ink flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-transform whitespace-nowrap"
               >
-                <img
-                  src={formatImg(rightFlank.poster_path || rightFlank.backdrop_path, 'w500')}
-                  alt={rightFlank.title || rightFlank.name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
+                <span>Open Feature</span>
+                <ArrowUpRight className="w-4 h-4 text-[#5eead4]" />
+              </button>
 
-            {/* Centerpiece Main 3D Floating Poster */}
-            <div
-              onClick={() => onExplore(movie)}
-              className="float-3d relative w-[240px] aspect-[2/3] rounded-[24px] overflow-hidden border-[3px] border-white shadow-[0_34px_65px_-18px_rgba(15,23,42,0.42),0_14px_38px_-14px_rgba(244,63,94,0.38)] cursor-pointer preserve-3d"
-            >
-              <img
-                src={mainPosterUrl}
-                alt={title}
-                className="w-full h-full object-cover"
-              />
-              {/* Holographic Cursor Glare Sweep */}
-              <div
-                className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                style={{
-                  opacity: tilt.active ? 0.52 : 0.18,
-                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.55), rgba(255,255,255,0.08) 38%, transparent 65%)`,
-                }}
-              />
-            </div>
+              <button
+                onClick={() => onWatchProviders(movie)}
+                className="btn-cobalt flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-bold cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-transform whitespace-nowrap"
+              >
+                <Tv className="w-3.5 h-3.5" />
+                <span>Stream</span>
+              </button>
 
-            {/* 3D Floating White Glass Rating Chip */}
-            <div
-              className="pointer-events-none absolute -top-2 right-1 px-3 py-1.5 rounded-2xl bg-white/92 backdrop-blur-xl border border-white shadow-[0_16px_32px_-8px_rgba(15,23,42,0.22)] flex items-center gap-1.5"
-              style={{ transform: 'translateZ(68px)' }}
-            >
-              <Star className="w-3.5 h-3.5 fill-[#f59e0b] text-[#f59e0b]" />
-              <span className="text-sm font-bold text-[#0f172a]">{rating}</span>
-              <span className="text-[10px] text-[#64748b] font-semibold">/ 10</span>
-            </div>
+              <button
+                onClick={() => onToggleWatchlist(movie)}
+                className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border text-xs font-bold cursor-pointer transition-all whitespace-nowrap ${
+                  inWatchlist
+                    ? 'bg-[#ecfdf5] border-[#10b981]/60 text-[#047857]'
+                    : 'bg-white/95 hover:bg-slate-50 border-slate-200 text-[#0b1220]'
+                }`}
+              >
+                {inWatchlist ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                <span>{inWatchlist ? 'Saved' : 'Save'}</span>
+              </button>
 
-            {/* 3D Floating AI Badge */}
-            <div
-              className="pointer-events-none absolute bottom-4 -left-4 px-3.5 py-2 rounded-2xl bg-white/92 backdrop-blur-xl border border-white shadow-[0_18px_36px_-10px_rgba(15,23,42,0.25)] flex items-center gap-2"
-              style={{ transform: 'translateZ(78px)' }}
-            >
-              <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-[#f43f5e] to-[#f97316] flex items-center justify-center shadow-sm">
-                <Sparkles className="w-3.5 h-3.5 text-white" />
-              </div>
-              <div className="leading-tight">
-                <span className="text-[10px] uppercase tracking-wider text-[#e11d48] font-bold block">
-                  AI Ranked
-                </span>
-                <span className="text-[11px] font-bold text-[#0f172a]">
-                  MovieLens 32M
-                </span>
-              </div>
+              <button
+                onClick={() => onToggleWatched && onToggleWatched(movie.id)}
+                className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border text-xs font-bold cursor-pointer transition-all whitespace-nowrap ${
+                  isWatched
+                    ? 'bg-[#eff6ff] border-[#2563eb]/50 text-[#1d4ed8]'
+                    : 'bg-white/95 hover:bg-slate-50 border-slate-200 text-[#0b1220]'
+                }`}
+                title="Mark Watched"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>{isWatched ? 'Seen' : 'Seen?'}</span>
+              </button>
             </div>
           </div>
 
-          {/* Soft Grounded Studio Shadow */}
-          <div
-            className="pointer-events-none absolute bottom-0 w-56 h-7 rounded-full blur-xl opacity-55"
-            style={{ background: 'radial-gradient(ellipse, rgba(244,63,94,0.32), rgba(99,102,241,0.28) 55%, transparent 100%)' }}
-          />
-        </div>
+          {/* 3D Floating Poster Frame */}
+          <div className="hidden md:flex md:col-span-5 items-center justify-center relative perspective-1200 py-2">
+            {/* Soft Cobalt-Teal Aura */}
+            <div
+              className="absolute w-52 h-72 rounded-full blur-[54px] opacity-50 pointer-events-none"
+              style={{
+                background: 'radial-gradient(circle, rgba(37,99,235,0.42), rgba(13,148,136,0.35), transparent 72%)',
+              }}
+            />
+            <div
+              className="relative preserve-3d ease-out"
+              style={{
+                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                transition: tilt.active ? 'transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1)' : 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            >
+              {/* Back Glass Accent Slab (true 3D depth) */}
+              <div
+                className="absolute -inset-2.5 rounded-[24px] bg-gradient-to-br from-[#2563eb]/20 via-white/70 to-[#0d9488]/22 border border-white/90 shadow-lg"
+                style={{ transform: 'translateZ(-24px) rotateZ(-3deg)' }}
+              />
+              {/* Main Poster */}
+              <div
+                onClick={() => onExplore(movie)}
+                className="float-3d relative w-[205px] lg:w-[218px] aspect-[2/3] rounded-[20px] overflow-hidden border-[3px] border-white shadow-[0_30px_55px_-16px_rgba(11,18,32,0.4)] cursor-pointer"
+              >
+                <img
+                  src={mainPosterUrl}
+                  alt={title}
+                  className="w-full h-full object-cover"
+                />
+                <div
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    opacity: tilt.active ? 0.45 : 0.16,
+                    background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.55), transparent 62%)`,
+                  }}
+                />
+              </div>
 
+              {/* Crisp Corner Badge */}
+              <div
+                className="pointer-events-none absolute -bottom-3 -right-3 px-3 py-1.5 rounded-2xl bg-[#0b1220] text-white shadow-[0_14px_28px_-8px_rgba(11,18,32,0.45)] flex items-center gap-1.5"
+                style={{ transform: 'translateZ(50px)' }}
+              >
+                <Compass className="w-3.5 h-3.5 text-[#5eead4]" />
+                <span className="text-[10px] font-bold tracking-wider uppercase">3D Stage</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* RIGHT BENTO PANEL (4 cols): Brand-new "On the Radar" Live Mini-Deck */}
+      <aside className="lg:col-span-4 rounded-[28px] glass-panel p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-[#eff6ff] border border-[#bfdbfe] flex items-center justify-center">
+                <Radio className="w-3.5 h-3.5 text-[#2563eb]" />
+              </div>
+              <div>
+                <h2 className="font-display text-sm font-bold text-[#0b1220] leading-none">
+                  On The Radar
+                </h2>
+                <span className="text-[10px] text-[#64748b] font-medium">
+                  Fresh from TMDB daily feed
+                </span>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0f766e] bg-[#ccfbf1] px-2 py-0.5 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0d9488] animate-pulse" />
+              LIVE
+            </span>
+          </div>
+
+          <div className="space-y-2.5">
+            {sidePosters.slice(0, 3).map((item, idx) => {
+              const itemTitle = item.title || item.name || 'Untitled';
+              const itemRating = item.vote_average != null && Number(item.vote_average) > 0
+                ? Number(item.vote_average).toFixed(1)
+                : null;
+              const itemDate = item.release_date || '';
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => onExplore(item)}
+                  className="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white/80 hover:bg-white border border-slate-200/70 hover:border-[#2563eb]/40 hover:shadow-[0_12px_24px_-12px_rgba(37,99,235,0.28)] hover:-translate-y-0.5 transition-all cursor-pointer group"
+                >
+                  <span className="font-display text-xs font-bold text-[#94a3b8] w-4 text-center shrink-0">
+                    0{idx + 1}
+                  </span>
+                  <img
+                    src={formatImg(item.poster_path || item.backdrop_path, 'w500')}
+                    alt={itemTitle}
+                    className="w-11 h-16 rounded-xl object-cover bg-slate-100 shrink-0 shadow-sm group-hover:scale-105 transition-transform"
+                  />
+                  <div className="min-w-0 flex-grow">
+                    <div className="font-display text-[13px] font-bold text-[#0b1220] truncate group-hover:text-[#2563eb] transition-colors">
+                      {itemTitle}
+                    </div>
+                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[#64748b] font-medium">
+                      {itemRating ? (
+                        <span className="inline-flex items-center gap-0.5 text-[#0b1220] font-bold">
+                          <Star className="w-3 h-3 fill-[#f59e0b] text-[#f59e0b]" />
+                          {itemRating}
+                        </span>
+                      ) : (
+                        <span className="text-[#0d9488] font-bold">Coming Soon</span>
+                      )}
+                      {itemDate && <span>• {itemDate}</span>}
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-[#94a3b8] group-hover:text-[#2563eb] shrink-0 transition-colors" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Bottom Telemetry Bar */}
+        <div className="pt-3.5 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-[#475569]">
+          <span className="font-semibold">
+            AI Engine: <strong className="text-[#0b1220]">MovieLens 32M</strong>
+          </span>
+          <span className="font-semibold text-[#0d9488]">
+            {syncStatus?.last_synced_at
+              ? `Synced ${new Date(syncStatus.last_synced_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
+              : 'Daily 12 AM IST'}
+          </span>
+        </div>
+      </aside>
+
     </section>
   );
 }

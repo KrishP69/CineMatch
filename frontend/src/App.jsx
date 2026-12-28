@@ -192,7 +192,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-[#0f172a] flex flex-col font-sans selection:bg-[#f43f5e] selection:text-white relative overflow-x-clip">
+    <div className="min-h-screen bg-transparent text-[#0b1220] flex flex-col font-sans selection:bg-[#2563eb] selection:text-white relative overflow-x-clip">
 
       {/* Global Interactive 3D Particle & Aperture Ring Ambience */}
       <CinemaAmbience3D />

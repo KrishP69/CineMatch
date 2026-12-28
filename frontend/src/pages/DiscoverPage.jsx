@@ -137,12 +137,12 @@ export default function DiscoverPage({
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="max-w-md mx-auto p-8 rounded-3xl glass-panel text-center space-y-4">
-          <AlertCircle className="w-12 h-12 text-[#f43f5e] mx-auto" />
-          <h2 className="font-display text-xl font-bold text-[#0f172a]">Could Not Load Movies</h2>
+          <AlertCircle className="w-12 h-12 text-[#2563eb] mx-auto" />
+          <h2 className="font-display text-xl font-bold text-[#0b1220]">Could Not Load Movies</h2>
           <p className="text-xs text-[#64748b]">{error || 'Server returned empty featured catalogue.'}</p>
           <button
             onClick={loadFeaturedContent}
-            className="btn-cinema-primary px-6 py-2.5 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer inline-flex items-center gap-2"
+            className="btn-cobalt px-6 py-2.5 text-white text-xs font-bold rounded-full transition-colors cursor-pointer inline-flex items-center gap-2"
           >
             <RefreshCw className="w-4 h-4" />
             Retry
@@ -155,23 +155,24 @@ export default function DiscoverPage({
   const { hero, sections } = featuredData;
   const inHeroWatchlist = hero && watchlist ? watchlist.some(m => m.id === hero.id) : false;
 
-  // Pick 2 distinct flanking posters for the 3D Hero floating card fan
+  // Pick 3 distinct radar titles for the Hero Bento "On The Radar" deck
   const sidePosters = [];
   const heroId = hero?.id;
   for (const cand of [...(nowPlayingMovies || []), ...(upcomingMovies || []), ...(sections?.[0]?.movies || [])]) {
     if (cand && cand.id !== heroId && cand.poster_path && !sidePosters.some((s) => s.id === cand.id)) {
       sidePosters.push(cand);
     }
-    if (sidePosters.length === 2) break;
+    if (sidePosters.length === 3) break;
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 animate-in fade-in duration-300">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 animate-in fade-in duration-300">
 
-      {/* Hero 3D Cinema Stage */}
+      {/* Brand-new Bento 3D Hero Stage */}
       <HeroSection
         movie={hero}
         sidePosters={sidePosters}
+        syncStatus={syncStatus}
         onExplore={onSelectMovie}
         onWatchProviders={onWatchProviders}
         inWatchlist={inHeroWatchlist}
@@ -180,37 +181,27 @@ export default function DiscoverPage({
         onToggleWatched={toggleWatched}
       />
 
-      {/* Sleek Floating Bright Glass Genre Pill Rail */}
-      <div className="mb-12 glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="w-7 h-7 rounded-lg bg-[#fff1f2] border border-[#fecdd3] flex items-center justify-center">
-            <Compass className="w-3.5 h-3.5 text-[#f43f5e]" />
-          </div>
-          <span className="font-display text-xs font-bold uppercase tracking-wider text-[#0f172a]">
-            Genres
-          </span>
-        </div>
+      {/* Minimal Borderless Genre Filter Ribbon */}
+      <div className="mb-10 flex flex-wrap items-center justify-between gap-3 py-2 border-y border-slate-200/80">
         <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#64748b] mr-2">
+            <Compass className="w-3.5 h-3.5 text-[#2563eb]" />
+            Browse
+          </span>
           {['Science Fiction', 'Action', 'Drama', 'Comedy', 'Thriller', 'Animation', 'Crime', 'Romance'].map((genre) => (
             <button
               key={genre}
               onClick={() => onOpenGenre && onOpenGenre(genre)}
-              className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white hover:bg-gradient-to-r hover:from-[#f43f5e] hover:to-[#f97316] text-[#334155] hover:text-white border border-slate-200 hover:border-transparent transition-all duration-200 cursor-pointer shadow-sm hover:shadow-[0_8px_18px_-6px_rgba(244,63,94,0.55)] hover:-translate-y-0.5"
+              className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white hover:bg-[#0b1220] text-[#334155] hover:text-white border border-slate-200/90 hover:border-[#0b1220] transition-all duration-200 cursor-pointer shadow-xs"
             >
               {genre}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] text-[#334155] bg-white/90 px-3 py-1.5 rounded-full border border-slate-200 shadow-sm font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse shrink-0" />
-          <CalendarClock className="w-3.5 h-3.5 text-[#d97706] shrink-0" />
-          <span>
-            Live Sync: <strong className="text-[#0f172a]">Daily 12 AM IST</strong>
-            {syncStatus?.last_synced_at && (
-              <> • {new Date(syncStatus.last_synced_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</>
-            )}
-          </span>
+        <div className="flex items-center gap-2 text-[11px] text-[#0f766e] bg-[#ccfbf1]/80 px-3 py-1 rounded-full font-semibold">
+          <CalendarClock className="w-3.5 h-3.5 shrink-0" />
+          <span>Auto-sync Daily 12 AM IST</span>
         </div>
       </div>
 
