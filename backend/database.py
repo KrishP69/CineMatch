@@ -43,6 +43,8 @@ def _translate_sql_for_postgres(sql: str) -> str:
     out = re.sub(r"\bINTEGER\s+PRIMARY\s+KEY\s+AUTOINCREMENT\b", "SERIAL PRIMARY KEY", out, flags=re.IGNORECASE)
     out = re.sub(r"\bBOOLEAN\s+DEFAULT\s+0\b", "BOOLEAN DEFAULT FALSE", out, flags=re.IGNORECASE)
     out = re.sub(r"\bBOOLEAN\s+DEFAULT\s+1\b", "BOOLEAN DEFAULT TRUE", out, flags=re.IGNORECASE)
+    # SQLite LIKE is case-insensitive for ASCII; use ILIKE on PostgreSQL for parity
+    out = re.sub(r"\bLIKE\b", "ILIKE", out, flags=re.IGNORECASE)
     # Translate SQLite INSERT OR IGNORE INTO ... -> INSERT INTO ... ON CONFLICT DO NOTHING
     if re.search(r"^\s*INSERT\s+OR\s+IGNORE\s+INTO\b", out, flags=re.IGNORECASE):
         out = re.sub(r"^\s*INSERT\s+OR\s+IGNORE\s+INTO\b", "INSERT INTO", out, flags=re.IGNORECASE)
@@ -116,7 +118,7 @@ def get_db():
     """Provides a transactional DB connection (PostgreSQL if DATABASE_URL is set, else SQLite)."""
     if IS_POSTGRES:
         import psycopg2
-        raw_conn = psycopg2.connect(DATABASE_URL)
+        raw_conn = psycopg2.connect(DATABASE_URL, connect_timeout=15)
         conn = _PgConnWrapper(raw_conn)
         try:
             yield conn
@@ -523,7 +525,8 @@ def init_db():
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_movie_releases_feed ON movie_releases(feed_type, release_date);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_movie_releases_movie ON movie_releases(movie_id);")
 
-        logger.info("Initialized CineMatch SQLite database schema successfully.")
+        backend_label = "PostgreSQL" if IS_POSTGRES else "SQLite"
+        logger.info(f"Initialized CineMatch {backend_label} database schema successfully.")
 
 def seed_movies_from_json():
     """Seeds the database movies table from movies.json if empty."""
@@ -597,8 +600,86 @@ def seed_movies_from_json():
 
         logger.info(f"Seeded {len(movies)} movies into database.")
 
+
+def seed_tv_from_sqlite_if_empty():
+    """
+    When running on a fresh PostgreSQL database with 0 tv_shows rows, bulk-copies
+    the bundled tv_shows, tv_seasons, and tv_episodes catalog from cinematch.db
+    so Web Series work immediately without waiting for TMDB re-ingestion.
+    """
+    if not IS_POSTGRES or not os.path.exists(DB_PATH):
+        return
+
+    with get_db() as pg_conn:
+        tv_count = pg_conn.execute("SELECT COUNT(*) FROM tv_shows").fetchone()[0]
+        if tv_count > 0:
+            return
+
+        import psycopg2.extras
+        src = sqlite3.connect(DB_PATH, timeout=10.0)
+        src.row_factory = sqlite3.Row
+        try:
+            raw_cur = pg_conn._conn.cursor()
+
+            # 1. tv_shows
+            shows = src.execute("SELECT * FROM tv_shows ORDER BY id ASC").fetchall()
+            if shows:
+                cols = list(shows[0].keys())
+                col_list = ", ".join(cols)
+                vals = [tuple(r[c] for c in cols) for r in shows]
+                psycopg2.extras.execute_values(
+                    raw_cur,
+                    f"INSERT INTO tv_shows ({col_list}) VALUES %s ON CONFLICT (tmdb_id) DO NOTHING",
+                    vals,
+                    page_size=200,
+                )
+                raw_cur.execute(
+                    "SELECT setval(pg_get_serial_sequence('tv_shows', 'id'), COALESCE((SELECT MAX(id) FROM tv_shows), 1))"
+                )
+
+            # 2. tv_seasons
+            seasons = src.execute("SELECT * FROM tv_seasons ORDER BY id ASC").fetchall()
+            if seasons:
+                cols = list(seasons[0].keys())
+                col_list = ", ".join(cols)
+                vals = [tuple(r[c] for c in cols) for r in seasons]
+                psycopg2.extras.execute_values(
+                    raw_cur,
+                    f"INSERT INTO tv_seasons ({col_list}) VALUES %s ON CONFLICT (tv_show_id, season_number) DO NOTHING",
+                    vals,
+                    page_size=500,
+                )
+                raw_cur.execute(
+                    "SELECT setval(pg_get_serial_sequence('tv_seasons', 'id'), COALESCE((SELECT MAX(id) FROM tv_seasons), 1))"
+                )
+
+            # 3. tv_episodes
+            episodes = src.execute("SELECT * FROM tv_episodes ORDER BY id ASC").fetchall()
+            if episodes:
+                cols = list(episodes[0].keys())
+                col_list = ", ".join(cols)
+                vals = [tuple(r[c] for c in cols) for r in episodes]
+                psycopg2.extras.execute_values(
+                    raw_cur,
+                    f"INSERT INTO tv_episodes ({col_list}) VALUES %s ON CONFLICT (tv_season_id, episode_number) DO NOTHING",
+                    vals,
+                    page_size=1000,
+                )
+                raw_cur.execute(
+                    "SELECT setval(pg_get_serial_sequence('tv_episodes', 'id'), COALESCE((SELECT MAX(id) FROM tv_episodes), 1))"
+                )
+
+            logger.info(
+                f"Seeded PostgreSQL TV catalog from SQLite: "
+                f"{len(shows)} shows, {len(seasons)} seasons, {len(episodes)} episodes."
+            )
+        finally:
+            src.close()
+
+
 if __name__ == "__main__":
     init_db()
     seed_movies_from_json()
-    print("Database initialization and movie seeding completed.")
+    seed_tv_from_sqlite_if_empty()
+    print("Database initialization and seeding completed.")
 

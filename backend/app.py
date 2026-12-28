@@ -27,7 +27,7 @@ from movie_service import movie_service
 from recommender import recommender
 from ott_service import ott_service
 from neural_recommender import neural_service
-from database import init_db, seed_movies_from_json
+from database import init_db, seed_movies_from_json, seed_tv_from_sqlite_if_empty
 from auth_service import auth_service
 from community_service import community_service
 from discovery_service import discovery_service
@@ -36,6 +36,7 @@ from tv_service import tv_service
 # Initialize database schema and ensure catalog is seeded
 init_db()
 seed_movies_from_json()
+seed_tv_from_sqlite_if_empty()
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("cinematch")

@@ -658,7 +658,7 @@ class TVService:
                 user_id, tv_show_id, title, content, rating, sentiment,
                 sentiment_score, contains_spoilers
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (user_id, tv_show_id, title, content, rating, sentiment, compound, 1 if contains_spoilers else 0))
+            """, (user_id, tv_show_id, title, content, rating, sentiment, compound, bool(contains_spoilers)))
             review_id = cursor.lastrowid
 
             # Sync user rating

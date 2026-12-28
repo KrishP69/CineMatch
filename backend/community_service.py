@@ -190,7 +190,7 @@ class CommunityService:
                 user_id, movie_id, title, content, rating, sentiment,
                 sentiment_score, contains_spoilers
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (user_id, movie_id, title, content, rating, sentiment, compound, 1 if contains_spoilers else 0))
+            """, (user_id, movie_id, title, content, rating, sentiment, compound, bool(contains_spoilers)))
             review_id = cursor.lastrowid
 
             # Also ensure rating is saved to user_ratings
@@ -238,7 +238,7 @@ class CommunityService:
             SET title = ?, content = ?, rating = ?, sentiment = ?, sentiment_score = ?,
                 contains_spoilers = ?, updated_at = CURRENT_TIMESTAMP
             WHERE id = ?
-            """, (title, content, rating, sentiment, compound, 1 if contains_spoilers else 0, review_id))
+            """, (title, content, rating, sentiment, compound, bool(contains_spoilers), review_id))
 
             # Sync user rating
             cursor.execute("""
