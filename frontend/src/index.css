@@ -2,47 +2,75 @@
 
 @layer base {
   :root {
-    --bg-primary: #101014;
-    --bg-card: #16161e;
-    --bg-card-hover: #20202c;
-    --accent: #F04452;
-    --accent-hover: #d63340;
-    --border: #282836;
-    --border-light: #38384a;
+    --bg-void: #05050a;
+    --bg-primary: #07070e;
+    --bg-surface: #0e0e18;
+    --bg-card: #11111d;
+    --bg-card-hover: #19192b;
+    --accent: #f43f5e;
+    --accent-hover: #e11d48;
+    --accent-gold: #f59e0b;
+    --accent-violet: #7c3aed;
+    --border: rgba(255, 255, 255, 0.075);
+    --border-strong: rgba(255, 255, 255, 0.14);
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
+    --text-secondary: #9aa6be;
     --text-muted: #64748b;
+    --font-display: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  html {
+    background-color: var(--bg-void);
+    color-scheme: dark;
   }
 
   body {
-    background-color: var(--bg-primary);
+    background-color: var(--bg-void);
+    background-image:
+      radial-gradient(ellipse 80% 55% at 18% -8%, rgba(244, 63, 94, 0.15), transparent 62%),
+      radial-gradient(ellipse 65% 50% at 88% 4%, rgba(124, 58, 237, 0.13), transparent 58%),
+      radial-gradient(ellipse 55% 45% at 52% 96%, rgba(245, 158, 11, 0.07), transparent 60%);
+    background-attachment: fixed;
     color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-sans);
     overflow-x: hidden;
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Subtle cinema film-grain texture overlay */
+.cinema-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.9) 0.55px, transparent 0.55px);
+  background-size: 3px 3px;
 }
 
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #101014;
+  background: #06060b;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #282838;
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #3e3e52;
+  background: rgba(244, 63, 94, 0.55);
 }
 
 /* Hide scrollbar for carousels */
@@ -52,6 +80,122 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Sleek glass surfaces */
+.glass-panel {
+  background: rgba(14, 14, 24, 0.72);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 20px 45px -20px rgba(0, 0, 0, 0.75);
+}
+
+.cinema-nav-shell {
+  background: rgba(10, 10, 18, 0.72);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 18px 42px -18px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(244, 63, 94, 0.04);
+}
+
+/* Real 3D Perspective Helpers */
+.perspective-1200 {
+  perspective: 1200px;
+}
+.perspective-1600 {
+  perspective: 1600px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* 3D Floating Poster Animations */
+@keyframes float3d {
+  0%, 100% {
+    transform: translateY(0px) translateZ(24px);
+  }
+  50% {
+    transform: translateY(-9px) translateZ(34px);
+  }
+}
+
+@keyframes floatOrbSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -16px, 0) scale(1.06);
+  }
+}
+
+@keyframes floatOrbAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-16px, 14px, 0) scale(1.08);
+  }
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.float-3d {
+  animation: float3d 6s ease-in-out infinite;
+}
+
+.orb-drift-1 {
+  animation: floatOrbSlow 12s ease-in-out infinite;
+}
+
+.orb-drift-2 {
+  animation: floatOrbAlt 15s ease-in-out infinite;
+}
+
+/* Button bevel + light sweep */
+.btn-cinema-primary {
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 55%, #be123c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 12px 30px -10px rgba(244, 63, 94, 0.65);
+  position: relative;
+  overflow: hidden;
+}
+.btn-cinema-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+.btn-cinema-primary:hover::after {
+  animation: sheenSweep 0.75s ease forwards;
+}
+
+/* Edge fade for horizontal carousels */
+@media (min-width: 768px) {
+  .carousel-mask {
+    mask-image: linear-gradient(90deg, transparent 0%, #000 1.8%, #000 97.2%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 1.8%, #000 97.2%, transparent 100%);
+  }
 }
 
 /* Shimmer Skeleton Animation */
@@ -65,15 +209,25 @@
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #181824 25%, #252536 50%, #181824 75%);
+  background: linear-gradient(90deg, #10101b 25%, #1d1d30 50%, #10101b 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite ease-in-out;
 }
 
-/* Glass effect */
-.glass-panel {
-  background: rgba(22, 22, 30, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+/* Refined custom scrollbar inside modals */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-3d,
+  .orb-drift-1,
+  .orb-drift-2 {
+    animation: none !important;
+  }
 }

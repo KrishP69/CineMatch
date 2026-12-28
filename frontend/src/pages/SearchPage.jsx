@@ -106,7 +106,7 @@ export default function SearchPage({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by title, actor (e.g. Leonardo DiCaprio), director (e.g. Nolan), keywords..."
-            className="w-full pl-12 pr-12 py-4 rounded-2xl bg-[#161622] border border-[#2e2e42] focus:border-[#F04452] text-white text-sm sm:text-base placeholder-[#64748b] focus:outline-none focus:ring-2 focus:ring-[#F04452]/20 shadow-xl transition-all"
+            className="w-full pl-12 pr-12 py-4 rounded-2xl glass-panel focus:border-[#f43f5e] text-white text-sm sm:text-base placeholder-[#64748b] focus:outline-none focus:ring-2 focus:ring-[#f43f5e]/25 transition-all"
           />
           {query && (
             <button
@@ -134,7 +134,7 @@ export default function SearchPage({
       </div>
 
       {/* Media Type Switcher & Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#14141e] border border-[#242434] mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl glass-panel mb-8">
         <div className="flex items-center gap-1.5 bg-[#1a1a26] p-1 rounded-xl border border-[#2a2a3c]">
           <button
             onClick={() => setMediaTab('movies')}

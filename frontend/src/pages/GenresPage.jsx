@@ -196,7 +196,7 @@ export default function GenresPage({
       </div>
 
       {/* FILTER CONTROL CENTER */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-[#161622] border border-[#262638] shadow-xl mb-8 space-y-6">
+      <div className="p-5 sm:p-6 rounded-3xl glass-panel mb-8 space-y-6">
         
         {/* 1. Genres */}
         <div>

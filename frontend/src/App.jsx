@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import DiscoverPage from './pages/DiscoverPage';
+import CinemaAmbience3D from './components/CinemaAmbience3D';
 import { useWatchlist } from './hooks/useWatchlist';
 import { Zap } from 'lucide-react';
 
@@ -191,8 +192,13 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#101014] text-[#f8fafc] flex flex-col font-sans selection:bg-[#F04452] selection:text-white relative">
+    <div className="min-h-screen bg-[#05050a] text-[#f8fafc] flex flex-col font-sans selection:bg-[#f43f5e] selection:text-white relative overflow-x-clip">
 
+      {/* Global Interactive 3D Particle & Aperture Ring Ambience */}
+      <CinemaAmbience3D />
+      <div className="cinema-grain" aria-hidden="true" />
+
+      <div className="relative z-10 flex flex-col min-h-screen">
       {/* Top Navigation Bar */}
       <Navbar
         activeTab={activeTab}
@@ -348,6 +354,7 @@ export default function App() {
 
       {/* Footer */}
       <Footer onOpenOnboarding={() => setOnboardingOpen(true)} />
+      </div>
 
     </div>
   );

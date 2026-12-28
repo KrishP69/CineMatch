@@ -155,12 +155,23 @@ export default function DiscoverPage({
   const { hero, sections } = featuredData;
   const inHeroWatchlist = hero && watchlist ? watchlist.some(m => m.id === hero.id) : false;
 
+  // Pick 2 distinct flanking posters for the 3D Hero floating card fan
+  const sidePosters = [];
+  const heroId = hero?.id;
+  for (const cand of [...(nowPlayingMovies || []), ...(upcomingMovies || []), ...(sections?.[0]?.movies || [])]) {
+    if (cand && cand.id !== heroId && cand.poster_path && !sidePosters.some((s) => s.id === cand.id)) {
+      sidePosters.push(cand);
+    }
+    if (sidePosters.length === 2) break;
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 animate-in fade-in duration-300">
-      
-      {/* Hero Banner Section */}
+
+      {/* Hero 3D Cinema Stage */}
       <HeroSection
         movie={hero}
+        sidePosters={sidePosters}
         onExplore={onSelectMovie}
         onWatchProviders={onWatchProviders}
         inWatchlist={inHeroWatchlist}
@@ -169,12 +180,14 @@ export default function DiscoverPage({
         onToggleWatched={toggleWatched}
       />
 
-      {/* Quick Genre Jump Bar */}
-      <div className="mb-10 p-4 rounded-2xl bg-[#161622] border border-[#242436] flex flex-wrap items-center justify-between gap-3 shadow-md">
-        <div className="flex items-center gap-2">
-          <Compass className="w-4 h-4 text-[#F04452]" />
-          <span className="text-xs font-bold uppercase tracking-wider text-white">
-            Explore by Genre
+      {/* Sleek Floating Genre Pill Rail */}
+      <div className="mb-12 glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-[#f43f5e]/15 border border-[#f43f5e]/30 flex items-center justify-center">
+            <Compass className="w-3.5 h-3.5 text-[#fb7185]" />
+          </div>
+          <span className="font-display text-xs font-bold uppercase tracking-wider text-white">
+            Genres
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -182,19 +195,20 @@ export default function DiscoverPage({
             <button
               key={genre}
               onClick={() => onOpenGenre && onOpenGenre(genre)}
-              className="text-xs px-3 py-1.5 rounded-xl bg-[#1e1e2c] hover:bg-[#F04452] text-[#cbd5e1] hover:text-white border border-[#2e2e40] hover:border-[#F04452] transition-colors cursor-pointer"
+              className="text-xs font-medium px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-gradient-to-r hover:from-[#f43f5e] hover:to-[#e11d48] text-[#cbd5e1] hover:text-white border border-white/[0.09] hover:border-transparent transition-all duration-200 cursor-pointer hover:shadow-[0_6px_18px_-6px_rgba(244,63,94,0.7)] hover:-translate-y-0.5"
             >
               {genre}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] text-[#94a3b8] bg-[#12121a] px-3 py-1.5 rounded-xl border border-[#242436]">
+        <div className="flex items-center gap-2 text-[11px] text-[#cbd5e1] bg-black/40 px-3 py-1.5 rounded-full border border-white/[0.09]">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse shrink-0" />
           <CalendarClock className="w-3.5 h-3.5 text-[#fbbf24] shrink-0" />
           <span>
-            Auto-sync: <strong className="text-white">Daily 12:00 AM IST</strong>
+            Live Sync: <strong className="text-white">Daily 12 AM IST</strong>
             {syncStatus?.last_synced_at && (
-              <> • Updated {new Date(syncStatus.last_synced_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</>
+              <> • {new Date(syncStatus.last_synced_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</>
             )}
           </span>
         </div>
@@ -213,7 +227,7 @@ export default function DiscoverPage({
               <button
                 key={item.tmdb_id}
                 onClick={() => (onSelectSeries ? onSelectSeries(item) : onSelectMovie(item))}
-                className="flex-shrink-0 w-64 text-left p-3 rounded-2xl bg-[#161622] hover:bg-[#1e1e2e] border border-[#26263a] hover:border-[#10b981]/50 transition-all cursor-pointer group"
+                className="flex-shrink-0 w-72 text-left p-3.5 rounded-2xl glass-panel hover:border-[#10b981]/55 hover:-translate-y-1 transition-all duration-200 cursor-pointer group"
               >
                 <div className="flex items-center gap-3">
                   <img
