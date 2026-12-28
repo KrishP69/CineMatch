@@ -136,13 +136,13 @@ export default function DiscoverPage({
   if (error || !featuredData) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="max-w-md mx-auto p-8 rounded-3xl bg-[#161622] border border-[#262638] text-center space-y-4">
-          <AlertCircle className="w-12 h-12 text-[#F04452] mx-auto" />
-          <h2 className="text-xl font-bold text-white">Could Not Load Movies</h2>
-          <p className="text-xs text-[#94a3b8]">{error || 'Server returned empty featured catalogue.'}</p>
+        <div className="max-w-md mx-auto p-8 rounded-3xl glass-panel text-center space-y-4">
+          <AlertCircle className="w-12 h-12 text-[#f43f5e] mx-auto" />
+          <h2 className="font-display text-xl font-bold text-[#0f172a]">Could Not Load Movies</h2>
+          <p className="text-xs text-[#64748b]">{error || 'Server returned empty featured catalogue.'}</p>
           <button
             onClick={loadFeaturedContent}
-            className="px-6 py-2.5 bg-[#F04452] hover:bg-[#d93442] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-[#F04452]/20"
+            className="btn-cinema-primary px-6 py-2.5 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer inline-flex items-center gap-2"
           >
             <RefreshCw className="w-4 h-4" />
             Retry
@@ -180,13 +180,13 @@ export default function DiscoverPage({
         onToggleWatched={toggleWatched}
       />
 
-      {/* Sleek Floating Genre Pill Rail */}
+      {/* Sleek Floating Bright Glass Genre Pill Rail */}
       <div className="mb-12 glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 shrink-0">
-          <div className="w-7 h-7 rounded-lg bg-[#f43f5e]/15 border border-[#f43f5e]/30 flex items-center justify-center">
-            <Compass className="w-3.5 h-3.5 text-[#fb7185]" />
+          <div className="w-7 h-7 rounded-lg bg-[#fff1f2] border border-[#fecdd3] flex items-center justify-center">
+            <Compass className="w-3.5 h-3.5 text-[#f43f5e]" />
           </div>
-          <span className="font-display text-xs font-bold uppercase tracking-wider text-white">
+          <span className="font-display text-xs font-bold uppercase tracking-wider text-[#0f172a]">
             Genres
           </span>
         </div>
@@ -195,18 +195,18 @@ export default function DiscoverPage({
             <button
               key={genre}
               onClick={() => onOpenGenre && onOpenGenre(genre)}
-              className="text-xs font-medium px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-gradient-to-r hover:from-[#f43f5e] hover:to-[#e11d48] text-[#cbd5e1] hover:text-white border border-white/[0.09] hover:border-transparent transition-all duration-200 cursor-pointer hover:shadow-[0_6px_18px_-6px_rgba(244,63,94,0.7)] hover:-translate-y-0.5"
+              className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white hover:bg-gradient-to-r hover:from-[#f43f5e] hover:to-[#f97316] text-[#334155] hover:text-white border border-slate-200 hover:border-transparent transition-all duration-200 cursor-pointer shadow-sm hover:shadow-[0_8px_18px_-6px_rgba(244,63,94,0.55)] hover:-translate-y-0.5"
             >
               {genre}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] text-[#cbd5e1] bg-black/40 px-3 py-1.5 rounded-full border border-white/[0.09]">
+        <div className="flex items-center gap-2 text-[11px] text-[#334155] bg-white/90 px-3 py-1.5 rounded-full border border-slate-200 shadow-sm font-medium">
           <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse shrink-0" />
-          <CalendarClock className="w-3.5 h-3.5 text-[#fbbf24] shrink-0" />
+          <CalendarClock className="w-3.5 h-3.5 text-[#d97706] shrink-0" />
           <span>
-            Live Sync: <strong className="text-white">Daily 12 AM IST</strong>
+            Live Sync: <strong className="text-[#0f172a]">Daily 12 AM IST</strong>
             {syncStatus?.last_synced_at && (
               <> • {new Date(syncStatus.last_synced_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</>
             )}
@@ -219,8 +219,8 @@ export default function DiscoverPage({
         <section className="mb-10">
           <div className="flex items-center gap-2 mb-4">
             <PlayCircle className="w-5 h-5 text-[#10b981]" />
-            <h2 className="text-xl font-bold text-white tracking-tight">Continue Watching</h2>
-            <span className="text-xs text-[#94a3b8]">Pick up right where you left off</span>
+            <h2 className="font-display text-xl font-bold text-[#0f172a] tracking-tight">Continue Watching</h2>
+            <span className="text-xs text-[#64748b] font-medium">Pick up right where you left off</span>
           </div>
           <div className="flex gap-4 overflow-x-auto pb-2 custom-scrollbar">
             {continueWatching.map((item) => (
@@ -233,22 +233,22 @@ export default function DiscoverPage({
                   <img
                     src={item.poster_path || 'https://image.tmdb.org/t/p/w200/xJHokMbljvjADYdit5fK5VQsXEG.jpg'}
                     alt={item.name}
-                    className="w-12 h-18 rounded-lg object-cover bg-[#1a1a28] flex-shrink-0"
+                    className="w-12 h-18 rounded-lg object-cover bg-slate-100 flex-shrink-0 shadow-sm"
                   />
                   <div className="min-w-0 flex-grow space-y-1">
-                    <div className="text-sm font-bold text-white truncate group-hover:text-[#34d399] transition-colors">
+                    <div className="text-sm font-bold text-[#0f172a] truncate group-hover:text-[#059669] transition-colors">
                       {item.name}
                     </div>
-                    <div className="text-[11px] font-semibold text-[#60a5fa]">
+                    <div className="text-[11px] font-bold text-[#2563eb]">
                       Next: {item.next_episode_label || `S${String(item.watched_season || 1).padStart(2, '0')}E${String((item.watched_episode || 0) + 1).padStart(2, '0')}`}
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-[#242436] overflow-hidden">
+                    <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-[#6366f1] to-[#10b981]"
                         style={{ width: `${Math.min(100, item.completion_percent || 0)}%` }}
                       />
                     </div>
-                    <div className="text-[10px] text-[#94a3b8]">
+                    <div className="text-[10px] text-[#64748b] font-medium">
                       {item.watched_episodes_count || 0}/{item.number_of_episodes || '?'} eps watched ({item.completion_percent || 0}%)
                     </div>
                   </div>

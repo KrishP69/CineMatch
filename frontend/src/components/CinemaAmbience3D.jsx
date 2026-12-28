@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 
 /**
- * Lightweight 60fps 3D-projected cinema ambience canvas (zero external libraries).
- * Uses real 3D rotation matrices (Rx, Ry) + perspective projection for drifting
- * volumetric bokeh dust and subtle orbital cinema-lens rings that steer with the cursor.
+ * Bright daylight 60fps 3D-projected cinema ambience canvas (zero external libraries).
+ * Renders delicate pastel-coral, indigo, and amber orbital cinema-lens rings +
+ * floating iridescent bokeh prisms that steer smoothly with the cursor.
  */
 export default function CinemaAmbience3D({ className = '', intensity = 1 }) {
   const canvasRef = useRef(null);
@@ -34,48 +34,40 @@ export default function CinemaAmbience3D({ className = '', intensity = 1 }) {
     };
     resize();
 
-    // Generate 3D starfield / cinema dust particles in cube [-700, 700]
-    const PARTICLE_COUNT = Math.min(68, Math.max(36, Math.floor((width * height) / 26000)));
+    const PARTICLE_COUNT = Math.min(58, Math.max(30, Math.floor((width * height) / 28000)));
     const palette = [
-      [244, 63, 94],   // crimson rose
-      [245, 158, 11],  // cinema gold
-      [139, 92, 246],  // ultraviolet accent
-      [226, 232, 240], // crisp silver-white
+      [244, 63, 94],   // coral rose
+      [99, 102, 241],  // indigo
+      [245, 158, 11],  // warm gold
+      [14, 165, 233],  // bright sky
     ];
 
     const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => {
-      const color = palette[i % 5 === 0 ? 0 : i % 7 === 0 ? 1 : i % 9 === 0 ? 2 : 3];
+      const color = palette[i % palette.length];
       return {
         x: (Math.random() - 0.5) * 1500,
         y: (Math.random() - 0.5) * 1000,
         z: (Math.random() - 0.5) * 1100 + 300,
-        r: Math.random() * 1.9 + 0.7,
-        speedZ: Math.random() * 0.25 + 0.08,
+        r: Math.random() * 3.0 + 1.1,
+        speedZ: Math.random() * 0.22 + 0.07,
         phase: Math.random() * Math.PI * 2,
         color,
       };
     });
 
-    // Generate 3D orbital aperture ring points (tilted film-lens geometry)
     const buildRing = (radius, count, tiltX, tiltZ, color) => {
       const pts = [];
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2;
-        pts.push({
-          bx: Math.cos(a) * radius,
-          by: Math.sin(a) * radius,
-          bz: 0,
-          tiltX,
-          tiltZ,
-        });
+        pts.push({ bx: Math.cos(a) * radius, by: Math.sin(a) * radius, tiltX, tiltZ });
       }
-      return { pts, color, radius };
+      return { pts, color };
     };
 
     const rings = [
-      buildRing(320, 64, 1.05, 0.22, 'rgba(244, 63, 94, 0.14)'),
-      buildRing(430, 72, 1.18, -0.35, 'rgba(124, 58, 237, 0.10)'),
-      buildRing(240, 48, 0.88, 0.6, 'rgba(245, 158, 11, 0.10)'),
+      buildRing(330, 64, 1.05, 0.22, 'rgba(244, 63, 94, 0.18)'),
+      buildRing(440, 72, 1.18, -0.35, 'rgba(99, 102, 241, 0.16)'),
+      buildRing(245, 48, 0.88, 0.6, 'rgba(245, 158, 11, 0.16)'),
     ];
 
     let targetMouseX = 0;
@@ -96,26 +88,18 @@ export default function CinemaAmbience3D({ className = '', intensity = 1 }) {
     const fov = 680;
 
     const project = (x, y, z, rx, ry, cx, cy) => {
-      // Rotate Y
       const cosY = Math.cos(ry);
       const sinY = Math.sin(ry);
       const x1 = x * cosY - z * sinY;
       const z1 = x * sinY + z * cosY;
-      // Rotate X
       const cosX = Math.cos(rx);
       const sinX = Math.sin(rx);
       const y2 = y * cosX - z1 * sinX;
       const z2 = y * sinX + z1 * cosX;
-
       const depth = fov + z2;
       if (depth <= 40) return null;
       const scale = fov / depth;
-      return {
-        sx: cx + x1 * scale,
-        sy: cy + y2 * scale,
-        scale,
-        z: z2,
-      };
+      return { sx: cx + x1 * scale, sy: cy + y2 * scale, scale };
     };
 
     const draw = () => {
@@ -125,29 +109,24 @@ export default function CinemaAmbience3D({ className = '', intensity = 1 }) {
       mouseY += (targetMouseY - mouseY) * 0.04;
       if (!prefersReduced) t += 0.0028;
 
-      const cx = width * 0.72 + mouseX * -24;
+      const cx = width * 0.74 + mouseX * -24;
       const cy = height * 0.28 + mouseY * -16;
       const rotX = mouseY * 0.18 + Math.sin(t * 0.9) * 0.08;
       const rotY = mouseX * 0.22 + t * 0.65;
 
-      // 1. Subtle 3D orbital cinema aperture rings (upper-right hero focal zone)
+      // 1. Pastel iridescent 3D orbital rings
       for (const ring of rings) {
         ctx.beginPath();
         let started = false;
         for (let i = 0; i <= ring.pts.length; i++) {
           const p = ring.pts[i % ring.pts.length];
-          // Local ring tilt
-          const ct = Math.cos(ring.pts[0].tiltX);
-          const st = Math.sin(ring.pts[0].tiltX);
+          const ct = Math.cos(p.tiltX);
+          const st = Math.sin(p.tiltX);
           const y1 = p.by * ct;
           const z1 = p.by * st;
-
-          const cz = Math.cos(ring.pts[0].tiltZ);
-          const sz = Math.sin(ring.pts[0].tiltZ);
-          const rx = p.bx * cz - y1 * sz;
-          const ry = p.bx * sz + y1 * cz;
-
-          const proj = project(rx, ry, z1, rotX, rotY, cx, cy);
+          const cz = Math.cos(p.tiltZ);
+          const sz = Math.sin(p.tiltZ);
+          const proj = project(p.bx * cz - y1 * sz, p.bx * sz + y1 * cz, z1, rotX, rotY, cx, cy);
           if (!proj) continue;
           if (!started) {
             ctx.moveTo(proj.sx, proj.sy);
@@ -157,29 +136,29 @@ export default function CinemaAmbience3D({ className = '', intensity = 1 }) {
           }
         }
         ctx.strokeStyle = ring.color;
-        ctx.lineWidth = 1.1;
+        ctx.lineWidth = 1.4;
         ctx.stroke();
 
-        // Highlight node markers orbiting along each ring
+        // Orbiting bright jewel nodes
         for (let j = 0; j < 4; j++) {
           const idx = Math.floor(((j / 4 + t * 0.35) % 1) * ring.pts.length);
           const p = ring.pts[idx];
-          const ct = Math.cos(ring.pts[0].tiltX);
-          const st = Math.sin(ring.pts[0].tiltX);
+          const ct = Math.cos(p.tiltX);
+          const st = Math.sin(p.tiltX);
           const y1 = p.by * ct;
           const z1 = p.by * st;
-          const cz = Math.cos(ring.pts[0].tiltZ);
-          const sz = Math.sin(ring.pts[0].tiltZ);
+          const cz = Math.cos(p.tiltZ);
+          const sz = Math.sin(p.tiltZ);
           const proj = project(p.bx * cz - y1 * sz, p.bx * sz + y1 * cz, z1, rotX, rotY, cx, cy);
           if (!proj) continue;
           ctx.beginPath();
-          ctx.arc(proj.sx, proj.sy, Math.max(1.5, 2.8 * proj.scale), 0, Math.PI * 2);
-          ctx.fillStyle = ring.color.replace(/0\.\d+\)/, '0.6)');
+          ctx.arc(proj.sx, proj.sy, Math.max(2, 3.6 * proj.scale), 0, Math.PI * 2);
+          ctx.fillStyle = ring.color.replace(/0\.\d+\)/, '0.68)');
           ctx.fill();
         }
       }
 
-      // 2. Drifting 3D cinema bokeh particles
+      // 2. Floating translucent bokeh spheres
       const pcx = width * 0.5;
       const pcy = height * 0.5;
       for (const pt of particles) {
@@ -192,8 +171,8 @@ export default function CinemaAmbience3D({ className = '', intensity = 1 }) {
         if (!proj) continue;
         if (proj.sx < -40 || proj.sx > width + 40 || proj.sy < -40 || proj.sy > height + 40) continue;
 
-        const alpha = Math.max(0.04, Math.min(0.45, (1 - (pt.z + 420) / 1300) * 0.42 * intensity));
-        const rad = Math.max(0.6, pt.r * proj.scale * 1.15);
+        const alpha = Math.max(0.06, Math.min(0.34, (1 - (pt.z + 420) / 1300) * 0.32 * intensity));
+        const rad = Math.max(1, pt.r * proj.scale * 1.15);
         const [r, g, b] = pt.color;
 
         ctx.beginPath();

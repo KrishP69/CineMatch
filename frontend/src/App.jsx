@@ -192,7 +192,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#05050a] text-[#f8fafc] flex flex-col font-sans selection:bg-[#f43f5e] selection:text-white relative overflow-x-clip">
+    <div className="min-h-screen bg-transparent text-[#0f172a] flex flex-col font-sans selection:bg-[#f43f5e] selection:text-white relative overflow-x-clip">
 
       {/* Global Interactive 3D Particle & Aperture Ring Ambience */}
       <CinemaAmbience3D />
@@ -226,47 +226,57 @@ export default function App() {
           )}
 
           {activeTab === 'series' && (
+            <div className="bright-scope">
             <SeriesPage
               onSelectSeries={handleSelectSeries}
               onWatchProviders={handleWatchProviders}
               watchlistState={watchlistState}
             />
+            </div>
           )}
 
           {activeTab === 'foryou' && (
+            <div className="bright-scope">
             <ForYouPage
               onSelectMovie={handleSelectMovie}
               onWatchProviders={handleWatchProviders}
               watchlistState={watchlistState}
               onOpenOnboarding={() => setOnboardingOpen(true)}
             />
+            </div>
           )}
 
           {activeTab === 'genres' && (
+            <div className="bright-scope">
             <GenresPage
               initialGenre={activeGenreFilter}
               onSelectMovie={handleSelectMovie}
               onWatchProviders={handleWatchProviders}
               watchlistState={watchlistState}
             />
+            </div>
           )}
 
           {activeTab === 'watchlist' && (
+            <div className="bright-scope">
             <WatchlistPage
               onSelectMovie={handleSelectMovie}
               onWatchProviders={handleWatchProviders}
               watchlistState={watchlistState}
               onNavigateDiscover={() => setActiveTab('discover')}
             />
+            </div>
           )}
 
           {activeTab === 'search' && (
+            <div className="bright-scope">
             <SearchPage
               initialQuery={searchQuery}
               onSelectMovie={handleSelectMovie}
               onWatchProviders={handleWatchProviders}
               watchlistState={watchlistState}
             />
+            </div>
           )}
         </Suspense>
       </main>
@@ -344,9 +354,9 @@ export default function App() {
 
       {/* Continuous Learning Retraining Floating Toast */}
       {trainingToast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#181828]/95 border border-[#3b82f6]/40 text-white text-xs font-semibold shadow-2xl backdrop-blur-md animate-in slide-in-from-bottom-5 duration-300">
-          <div className="w-6 h-6 rounded-lg bg-[#3b82f6]/20 flex items-center justify-center">
-            <Zap className="w-3.5 h-3.5 text-[#60a5fa] animate-pulse" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-white/95 border border-indigo-200 text-[#0f172a] text-xs font-semibold shadow-2xl backdrop-blur-md animate-in slide-in-from-bottom-5 duration-300">
+          <div className="w-6 h-6 rounded-lg bg-indigo-100 flex items-center justify-center">
+            <Zap className="w-3.5 h-3.5 text-indigo-600 animate-pulse" />
           </div>
           <span>{trainingToast.message}</span>
         </div>
