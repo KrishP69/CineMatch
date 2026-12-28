@@ -469,5 +469,35 @@ class CommunityService:
             """, (user_id,)).fetchall()
             return [self._format_movie_row(r) for r in rows]
 
+    def sync_local_state(self, user_id: int, watchlist_ids=None, watched_ids=None):
+        """Merges guest localStorage watchlist/watched movie IDs into the authenticated user's DB tables."""
+        wl_ids = [int(i) for i in (watchlist_ids or []) if str(i).isdigit()][:200]
+        wh_ids = [int(i) for i in (watched_ids or []) if str(i).isdigit()][:200]
+        merged_wl = 0
+        merged_wh = 0
+        with get_db() as conn:
+            cursor = conn.cursor()
+            for mid in wl_ids:
+                try:
+                    self._ensure_movie_exists(conn, mid)
+                    cursor.execute("INSERT OR IGNORE INTO watchlist (user_id, movie_id) VALUES (?, ?)", (user_id, mid))
+                    merged_wl += 1
+                except Exception:
+                    continue
+            for mid in wh_ids:
+                try:
+                    self._ensure_movie_exists(conn, mid)
+                    cursor.execute("INSERT OR IGNORE INTO watch_history (user_id, movie_id) VALUES (?, ?)", (user_id, mid))
+                    merged_wh += 1
+                except Exception:
+                    continue
+        return {
+            "success": True,
+            "merged_watchlist": merged_wl,
+            "merged_watched": merged_wh,
+            "watchlist": self.get_user_watchlist(user_id),
+            "watched": self.get_user_watch_history(user_id),
+        }
+
 community_service = CommunityService()
 

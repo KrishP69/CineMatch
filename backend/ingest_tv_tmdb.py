@@ -23,7 +23,9 @@ from tv_service import tv_service
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("ingest_tv")
 
-TMDB_API_KEY = os.getenv("TMDB_API_KEY", "a07e22bc18f5cb106bfe4cc1f83ad8ed").strip()
+TMDB_API_KEY = os.getenv("TMDB_API_KEY", "").strip()
+if not TMDB_API_KEY:
+    raise RuntimeError("TMDB_API_KEY environment variable is required to run ingest_tv_tmdb.py")
 BASE_URL = "https://api.themoviedb.org/3"
 
 def fetch_json(endpoint: str, params: dict = None):

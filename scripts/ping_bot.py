@@ -13,7 +13,7 @@ PING_INTERVAL_SECONDS = 600  # 10 minutes (Render sleeps after 15 mins)
 def ping():
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     try:
-        response = requests.get(TARGET_URL, timeout=25)
+        response = requests.get(TARGET_URL, timeout=90)
         print(f"[{now}] Heartbeat sent to {TARGET_URL} -> HTTP {response.status_code} ({response.elapsed.total_seconds():.2f}s)")
     except Exception as e:
         print(f"[{now}] Heartbeat failed: {e}")

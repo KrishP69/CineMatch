@@ -1,28 +1,110 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import DiscoverPage from './pages/DiscoverPage';
-import SeriesPage from './pages/SeriesPage';
-import ForYouPage from './pages/ForYouPage';
-import GenresPage from './pages/GenresPage';
-import WatchlistPage from './pages/WatchlistPage';
-import SearchPage from './pages/SearchPage';
-import MovieDetailModal from './components/MovieDetailModal';
-import TVDetailModal from './components/TVDetailModal';
-import WhereToWatchModal from './components/WhereToWatchModal';
-import PersonalizationQuizModal from './components/PersonalizationQuizModal';
-import AuthModal from './components/AuthModal';
 import { useWatchlist } from './hooks/useWatchlist';
 import { Zap } from 'lucide-react';
 
+// Code-split secondary pages & heavy modals for smaller initial JS bundle
+const SeriesPage = lazy(() => import('./pages/SeriesPage'));
+const ForYouPage = lazy(() => import('./pages/ForYouPage'));
+const GenresPage = lazy(() => import('./pages/GenresPage'));
+const WatchlistPage = lazy(() => import('./pages/WatchlistPage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const MovieDetailModal = lazy(() => import('./components/MovieDetailModal'));
+const TVDetailModal = lazy(() => import('./components/TVDetailModal'));
+const WhereToWatchModal = lazy(() => import('./components/WhereToWatchModal'));
+const PersonalizationQuizModal = lazy(() => import('./components/PersonalizationQuizModal'));
+const AuthModal = lazy(() => import('./components/AuthModal'));
+
+const TAB_TO_PATH = {
+  discover: '/',
+  series: '/series',
+  foryou: '/for-you',
+  genres: '/genres',
+  watchlist: '/watchlist',
+  search: '/search',
+};
+
+function parseRoute(pathname, search) {
+  const clean = (pathname || '/').replace(/\/+$/, '') || '/';
+  const params = new URLSearchParams(search || '');
+
+  const movieMatch = clean.match(/^\/movie\/(\d+)$/);
+  if (movieMatch) {
+    return { tab: 'discover', movieId: Number(movieMatch[1]), tvId: null, genre: 'All', query: '' };
+  }
+  const tvMatch = clean.match(/^\/(?:series|tv)\/(\d+)$/);
+  if (tvMatch) {
+    return { tab: 'series', movieId: null, tvId: Number(tvMatch[1]), genre: 'All', query: '' };
+  }
+
+  switch (clean) {
+    case '/series':
+      return { tab: 'series', movieId: null, tvId: null, genre: 'All', query: '' };
+    case '/for-you':
+      return { tab: 'foryou', movieId: null, tvId: null, genre: 'All', query: '' };
+    case '/genres':
+      return { tab: 'genres', movieId: null, tvId: null, genre: params.get('genre') || 'All', query: '' };
+    case '/watchlist':
+      return { tab: 'watchlist', movieId: null, tvId: null, genre: 'All', query: '' };
+    case '/search':
+      return { tab: 'search', movieId: null, tvId: null, genre: 'All', query: params.get('q') || '' };
+    default:
+      return { tab: 'discover', movieId: null, tvId: null, genre: 'All', query: '' };
+  }
+}
+
+function PageFallback() {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="w-48 h-7 skeleton rounded-xl mb-6" />
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <div key={i} className="aspect-[2/3] skeleton rounded-2xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState('discover'); // 'discover' | 'series' | 'foryou' | 'genres' | 'watchlist' | 'search'
-  const [selectedMovieId, setSelectedMovieId] = useState(null);
-  const [selectedTVId, setSelectedTVId] = useState(null);
+  const initialRoute = parseRoute(window.location.pathname, window.location.search);
+  const [activeTab, setActiveTabState] = useState(initialRoute.tab);
+  const [selectedMovieId, setSelectedMovieId] = useState(initialRoute.movieId);
+  const [selectedTVId, setSelectedTVId] = useState(initialRoute.tvId);
   const [selectedOttMovie, setSelectedOttMovie] = useState(null);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [activeGenreFilter, setActiveGenreFilter] = useState('All');
+  const [activeGenreFilter, setActiveGenreFilter] = useState(initialRoute.genre);
+  const [searchQuery, setSearchQuery] = useState(initialRoute.query);
+
+  const navigate = useCallback((path, replace = false) => {
+    if (window.location.pathname + window.location.search === path) return;
+    if (replace) window.history.replaceState({}, '', path);
+    else window.history.pushState({}, '', path);
+  }, []);
+
+  const setActiveTab = useCallback((tab) => {
+    setActiveTabState(tab);
+    setSelectedMovieId(null);
+    setSelectedTVId(null);
+    navigate(TAB_TO_PATH[tab] || '/');
+  }, [navigate]);
+
+  // Sync browser back/forward buttons
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseRoute(window.location.pathname, window.location.search);
+      setActiveTabState(next.tab);
+      setSelectedMovieId(next.movieId);
+      setSelectedTVId(next.tvId);
+      setActiveGenreFilter(next.genre);
+      setSearchQuery(next.query);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const watchlistState = useWatchlist();
   const {
@@ -61,18 +143,37 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [setActiveTab]);
 
   const handleSelectMovie = (movie) => {
     if (movie.number_of_seasons || (movie.name && !movie.title)) {
-      setSelectedTVId(movie.tmdb_id || movie.id);
+      const tid = movie.tmdb_id || movie.id;
+      setSelectedTVId(tid);
+      setSelectedMovieId(null);
+      navigate(`/series/${tid}`);
     } else {
-      setSelectedMovieId(movie.id || movie.tmdb_id);
+      const mid = movie.id || movie.tmdb_id;
+      setSelectedMovieId(mid);
+      setSelectedTVId(null);
+      navigate(`/movie/${mid}`);
     }
   };
 
   const handleSelectSeries = (show) => {
-    setSelectedTVId(show.tmdb_id || show.id);
+    const tid = show.tmdb_id || show.id;
+    setSelectedTVId(tid);
+    setSelectedMovieId(null);
+    navigate(`/series/${tid}`);
+  };
+
+  const handleCloseMovieModal = () => {
+    setSelectedMovieId(null);
+    navigate(TAB_TO_PATH[activeTab] || '/', true);
+  };
+
+  const handleCloseTVModal = () => {
+    setSelectedTVId(null);
+    navigate(TAB_TO_PATH[activeTab] || '/', true);
   };
 
   const handleWatchProviders = (movie) => {
@@ -85,12 +186,13 @@ export default function App() {
 
   const handleOpenGenre = (genreName) => {
     setActiveGenreFilter(genreName);
-    setActiveTab('genres');
+    setActiveTabState('genres');
+    navigate(`/genres?genre=${encodeURIComponent(genreName)}`);
   };
 
   return (
     <div className="min-h-screen bg-[#101014] text-[#f8fafc] flex flex-col font-sans selection:bg-[#F04452] selection:text-white relative">
-      
+
       {/* Top Navigation Bar */}
       <Navbar
         activeTab={activeTab}
@@ -106,128 +208,133 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-grow">
-        {activeTab === 'discover' && (
-          <DiscoverPage
-            onSelectMovie={handleSelectMovie}
-            onSelectSeries={handleSelectSeries}
-            onWatchProviders={handleWatchProviders}
-            watchlistState={watchlistState}
-            onOpenGenre={handleOpenGenre}
-          />
-        )}
+        <Suspense fallback={<PageFallback />}>
+          {activeTab === 'discover' && (
+            <DiscoverPage
+              onSelectMovie={handleSelectMovie}
+              onSelectSeries={handleSelectSeries}
+              onWatchProviders={handleWatchProviders}
+              watchlistState={watchlistState}
+              onOpenGenre={handleOpenGenre}
+            />
+          )}
 
-        {activeTab === 'series' && (
-          <SeriesPage
-            onSelectSeries={handleSelectSeries}
-            onWatchProviders={handleWatchProviders}
-            watchlistState={watchlistState}
-          />
-        )}
+          {activeTab === 'series' && (
+            <SeriesPage
+              onSelectSeries={handleSelectSeries}
+              onWatchProviders={handleWatchProviders}
+              watchlistState={watchlistState}
+            />
+          )}
 
-        {activeTab === 'foryou' && (
-          <ForYouPage
-            onSelectMovie={handleSelectMovie}
-            onWatchProviders={handleWatchProviders}
-            watchlistState={watchlistState}
-            onOpenOnboarding={() => setOnboardingOpen(true)}
-          />
-        )}
+          {activeTab === 'foryou' && (
+            <ForYouPage
+              onSelectMovie={handleSelectMovie}
+              onWatchProviders={handleWatchProviders}
+              watchlistState={watchlistState}
+              onOpenOnboarding={() => setOnboardingOpen(true)}
+            />
+          )}
 
-        {activeTab === 'genres' && (
-          <GenresPage
-            initialGenre={activeGenreFilter}
-            onSelectMovie={handleSelectMovie}
-            onWatchProviders={handleWatchProviders}
-            watchlistState={watchlistState}
-          />
-        )}
+          {activeTab === 'genres' && (
+            <GenresPage
+              initialGenre={activeGenreFilter}
+              onSelectMovie={handleSelectMovie}
+              onWatchProviders={handleWatchProviders}
+              watchlistState={watchlistState}
+            />
+          )}
 
-        {activeTab === 'watchlist' && (
-          <WatchlistPage
-            onSelectMovie={handleSelectMovie}
-            onWatchProviders={handleWatchProviders}
-            watchlistState={watchlistState}
-            onNavigateDiscover={() => setActiveTab('discover')}
-          />
-        )}
+          {activeTab === 'watchlist' && (
+            <WatchlistPage
+              onSelectMovie={handleSelectMovie}
+              onWatchProviders={handleWatchProviders}
+              watchlistState={watchlistState}
+              onNavigateDiscover={() => setActiveTab('discover')}
+            />
+          )}
 
-        {activeTab === 'search' && (
-          <SearchPage
-            onSelectMovie={handleSelectMovie}
-            onWatchProviders={handleWatchProviders}
-            watchlistState={watchlistState}
-          />
-        )}
+          {activeTab === 'search' && (
+            <SearchPage
+              initialQuery={searchQuery}
+              onSelectMovie={handleSelectMovie}
+              onWatchProviders={handleWatchProviders}
+              watchlistState={watchlistState}
+            />
+          )}
+        </Suspense>
       </main>
 
-      {/* Movie Details Modal */}
-      {selectedMovieId && (
-        <MovieDetailModal
-          movieId={selectedMovieId}
-          onClose={() => setSelectedMovieId(null)}
-          country={country}
-          setCountry={setCountry}
-          watchlist={watchlistState.watchlist}
-          onToggleWatchlist={watchlistState.toggleWatchlist}
-          watched={watchlistState.watched}
-          onToggleWatched={watchlistState.toggleWatched}
-          liked={watchlistState.liked}
-          onToggleLiked={watchlistState.toggleLiked}
-          onSelectMovie={(movie) => setSelectedMovieId(movie.id)}
-          user={user}
-          onOpenAuth={() => setAuthModalOpen(true)}
-        />
-      )}
+      {/* Lazy-Loaded Modals */}
+      <Suspense fallback={null}>
+        {selectedMovieId && (
+          <MovieDetailModal
+            movieId={selectedMovieId}
+            onClose={handleCloseMovieModal}
+            country={country}
+            setCountry={setCountry}
+            watchlist={watchlistState.watchlist}
+            onToggleWatchlist={watchlistState.toggleWatchlist}
+            watched={watchlistState.watched}
+            onToggleWatched={watchlistState.toggleWatched}
+            liked={watchlistState.liked}
+            onToggleLiked={watchlistState.toggleLiked}
+            onSelectMovie={(movie) => handleSelectMovie(movie)}
+            user={user}
+            onOpenAuth={() => setAuthModalOpen(true)}
+          />
+        )}
 
-      {/* TV Series Details Modal */}
-      {selectedTVId && (
-        <TVDetailModal
-          tvId={selectedTVId}
-          onClose={() => setSelectedTVId(null)}
-          country={country}
-          setCountry={setCountry}
-          user={user}
-          onOpenAuth={() => setAuthModalOpen(true)}
-          onWatchProviders={handleWatchProviders}
-        />
-      )}
+        {selectedTVId && (
+          <TVDetailModal
+            tvId={selectedTVId}
+            onClose={handleCloseTVModal}
+            country={country}
+            setCountry={setCountry}
+            user={user}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            onWatchProviders={handleWatchProviders}
+          />
+        )}
 
-      {/* Direct OTT "Where to Watch" Quick Modal */}
-      {selectedOttMovie && (
-        <WhereToWatchModal
-          movie={selectedOttMovie}
-          onClose={() => setSelectedOttMovie(null)}
-          country={country}
-          setCountry={setCountry}
-        />
-      )}
+        {selectedOttMovie && (
+          <WhereToWatchModal
+            movie={selectedOttMovie}
+            onClose={() => setSelectedOttMovie(null)}
+            country={country}
+            setCountry={setCountry}
+          />
+        )}
 
-      {/* User Auth / Profile Modal */}
-      <AuthModal
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        user={user}
-        onLoginSuccess={(userData) => login(userData)}
-        onLogout={logout}
-        onOpenMCQ={() => setOnboardingOpen(true)}
-        stats={{
-          watchlistCount: watchlist.length,
-          watchedCount: watched.length,
-          likedCount: liked.length,
-        }}
-        modelTelemetry={modelTelemetry}
-      />
+        {authModalOpen && (
+          <AuthModal
+            isOpen={authModalOpen}
+            onClose={() => setAuthModalOpen(false)}
+            user={user}
+            onLoginSuccess={(userData) => login(userData)}
+            onLogout={logout}
+            onOpenMCQ={() => setOnboardingOpen(true)}
+            stats={{
+              watchlistCount: watchlist.length,
+              watchedCount: watched.length,
+              likedCount: liked.length,
+            }}
+            modelTelemetry={modelTelemetry}
+          />
+        )}
 
-      {/* Personalization MCQ Quiz Modal */}
-      <PersonalizationQuizModal
-        isOpen={onboardingOpen}
-        onClose={() => setOnboardingOpen(false)}
-        initialGenres={favoriteGenres}
-        watchedIds={watched}
-        onComplete={completeOnboarding}
-        onSelectMovie={handleSelectMovie}
-        onWatchProviders={handleWatchProviders}
-      />
+        {onboardingOpen && (
+          <PersonalizationQuizModal
+            isOpen={onboardingOpen}
+            onClose={() => setOnboardingOpen(false)}
+            initialGenres={favoriteGenres}
+            watchedIds={watched}
+            onComplete={completeOnboarding}
+            onSelectMovie={handleSelectMovie}
+            onWatchProviders={handleWatchProviders}
+          />
+        )}
+      </Suspense>
 
       {/* Continuous Learning Retraining Floating Toast */}
       {trainingToast && (

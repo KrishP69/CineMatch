@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Bookmark, Eye, Trash2, Clock, Film, Sparkles, Tv, Check, Zap } from 'lucide-react';
+import { Bookmark, Eye, Trash2, Clock, Tv, Zap } from 'lucide-react';
 import MovieCard from '../components/MovieCard';
 import { api, getAuthToken } from '../services/api';
 

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Star, Plus, Check, Tv, Info, Film, Eye } from 'lucide-react';
 
+const TODAY_ISO = new Date().toISOString().slice(0, 10);
+
 export default function MovieCard({
   movie,
   onSelect,
@@ -26,8 +28,7 @@ export default function MovieCard({
   const matchPct = similarityScore ? Math.round(similarityScore * 100) : null;
   const isTV = Boolean(movie.number_of_seasons || movie.first_air_date || (movie.name && !movie.title));
   const releaseDateStr = movie.release_date || movie.first_air_date || '';
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const isUpcoming = Boolean(movie.is_upcoming || (!isTV && releaseDateStr && releaseDateStr > todayIso));
+  const isUpcoming = Boolean(movie.is_upcoming || (!isTV && releaseDateStr && releaseDateStr > TODAY_ISO));
   const formattedReleaseDate = (() => {
     if (!releaseDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(releaseDateStr)) return null;
     const d = new Date(`${releaseDateStr}T00:00:00`);

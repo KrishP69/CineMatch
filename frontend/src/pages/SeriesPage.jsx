@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Tv, Search, Star, Sparkles, Filter, RefreshCw, AlertCircle, Compass } from 'lucide-react';
+import { Tv, Search, Star, RefreshCw, AlertCircle } from 'lucide-react';
 import { api } from '../services/api';
 import MovieCard from '../components/MovieCard';
 

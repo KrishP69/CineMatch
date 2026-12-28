@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import HeroSection from '../components/HeroSection';
 import MovieCarousel from '../components/MovieCarousel';
-import { api } from '../services/api';
-import { Compass, AlertCircle, RefreshCw, CalendarClock } from 'lucide-react';
+import { api, getAuthToken } from '../services/api';
+import { Compass, AlertCircle, RefreshCw, CalendarClock, PlayCircle } from 'lucide-react';
 
 export default function DiscoverPage({
   onSelectMovie,
@@ -11,11 +11,12 @@ export default function DiscoverPage({
   watchlistState,
   onOpenGenre,
 }) {
-  const { watchlist, toggleWatchlist, liked, watched, toggleWatched } = watchlistState || {};
+  const { user, watchlist, toggleWatchlist, liked, watched, toggleWatched } = watchlistState || {};
   const [featuredData, setFeaturedData] = useState(null);
   const [becauseWatchedMovies, setBecauseWatchedMovies] = useState(null);
   const [becauseMovieTitle, setBecauseMovieTitle] = useState('');
   const [trendingSeries, setTrendingSeries] = useState([]);
+  const [continueWatching, setContinueWatching] = useState([]);
   const [upcomingMovies, setUpcomingMovies] = useState([]);
   const [nowPlayingMovies, setNowPlayingMovies] = useState([]);
   const [syncStatus, setSyncStatus] = useState(null);
@@ -74,6 +75,24 @@ export default function DiscoverPage({
     const cleanup = loadFeaturedContent();
     return cleanup;
   }, []);
+
+  // Load "Continue Watching" TV progress shelf for signed-in users
+  useEffect(() => {
+    if (!(user?.isLoggedIn && !user?.isGuest && getAuthToken())) {
+      setContinueWatching([]);
+      return;
+    }
+    let active = true;
+    api.getUserTVProgress()
+      .then((res) => {
+        if (!active) return;
+        if (res.success && Array.isArray(res.data)) {
+          setContinueWatching(res.data.filter((item) => item.status === 'watching'));
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [user?.isLoggedIn, user?.isGuest]);
 
   // Fetch "Because You Watched..." based on most recently liked or watched movie
   useEffect(() => {
@@ -180,6 +199,51 @@ export default function DiscoverPage({
           </span>
         </div>
       </div>
+
+      {/* "Continue Watching" TV Progress Shelf (Authenticated users) */}
+      {continueWatching.length > 0 && (
+        <section className="mb-10">
+          <div className="flex items-center gap-2 mb-4">
+            <PlayCircle className="w-5 h-5 text-[#10b981]" />
+            <h2 className="text-xl font-bold text-white tracking-tight">Continue Watching</h2>
+            <span className="text-xs text-[#94a3b8]">Pick up right where you left off</span>
+          </div>
+          <div className="flex gap-4 overflow-x-auto pb-2 custom-scrollbar">
+            {continueWatching.map((item) => (
+              <button
+                key={item.tmdb_id}
+                onClick={() => (onSelectSeries ? onSelectSeries(item) : onSelectMovie(item))}
+                className="flex-shrink-0 w-64 text-left p-3 rounded-2xl bg-[#161622] hover:bg-[#1e1e2e] border border-[#26263a] hover:border-[#10b981]/50 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center gap-3">
+                  <img
+                    src={item.poster_path || 'https://image.tmdb.org/t/p/w200/xJHokMbljvjADYdit5fK5VQsXEG.jpg'}
+                    alt={item.name}
+                    className="w-12 h-18 rounded-lg object-cover bg-[#1a1a28] flex-shrink-0"
+                  />
+                  <div className="min-w-0 flex-grow space-y-1">
+                    <div className="text-sm font-bold text-white truncate group-hover:text-[#34d399] transition-colors">
+                      {item.name}
+                    </div>
+                    <div className="text-[11px] font-semibold text-[#60a5fa]">
+                      Next: {item.next_episode_label || `S${String(item.watched_season || 1).padStart(2, '0')}E${String((item.watched_episode || 0) + 1).padStart(2, '0')}`}
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-[#242436] overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-[#6366f1] to-[#10b981]"
+                        style={{ width: `${Math.min(100, item.completion_percent || 0)}%` }}
+                      />
+                    </div>
+                    <div className="text-[10px] text-[#94a3b8]">
+                      {item.watched_episodes_count || 0}/{item.number_of_episodes || '?'} eps watched ({item.completion_percent || 0}%)
+                    </div>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* "Upcoming Movies (Coming Soon)" Carousel Shelf */}
       {upcomingMovies && upcomingMovies.length > 0 && (

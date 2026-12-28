@@ -7,6 +7,7 @@ and fallback logic for missing data.
 import json
 import os
 import logging
+import requests
 import pandas as pd
 from recommender import recommender
 
@@ -26,6 +27,7 @@ class MovieService:
         self.upcoming_ids = []
         self.now_playing_ids = []
         self.trending_ids = []
+        self._enriched_ids = set()
         self.load_data()
 
     def load_data(self):
@@ -64,9 +66,106 @@ class MovieService:
         # Merge daily synced upcoming / new / trending movies (fresh dates & ratings)
         self.load_daily_snapshot()
 
-        # Fit TF-IDF on curated movies
-        recommender.fit(self.curated_movies)
-        logger.info(f"Initialized catalog with {len(self.movies)} total movies ({len(self.curated_movies)} rich curated).")
+        # Fit TF-IDF on curated + daily synced + top 2,000 popular/rated expanded movies
+        # (sparse on-demand cosine similarity keeps memory low on 512 MB hosts)
+        corpus_map = {int(m["id"]): m for m in self.curated_movies}
+        for mid in (self.upcoming_ids + self.now_playing_ids + self.trending_ids):
+            dm = self.movies_dict.get(int(mid))
+            if dm and int(mid) not in corpus_map:
+                corpus_map[int(mid)] = dm
+
+        remaining = [
+            m for m in self.movies
+            if int(m["id"]) not in corpus_map
+        ]
+        remaining.sort(
+            key=lambda m: (float(m.get("popularity") or 0.0) * 0.5 + float(m.get("vote_average") or 0.0) * 2.0),
+            reverse=True,
+        )
+        for m in remaining[:2000]:
+            corpus_map[int(m["id"])] = m
+
+        corpus_list = list(corpus_map.values())
+        recommender.fit(corpus_list)
+        logger.info(
+            f"Initialized catalog with {len(self.movies)} total movies "
+            f"({len(self.curated_movies)} curated; TF-IDF fitted on {len(corpus_list)} titles)."
+        )
+
+    def enrich_movie_metadata(self, movie):
+        """
+        Lazily backfills missing poster_path, backdrop_path, runtime, overview,
+        director, or cast from TMDB when a user views a movie detail page.
+        Caches attempts in-memory so missing items are never re-queried repeatedly.
+        """
+        if not movie:
+            return movie
+        mid = int(movie["id"])
+        needs_poster = not movie.get("poster_path")
+        needs_runtime = not movie.get("runtime")
+        needs_overview = not movie.get("overview")
+        if not (needs_poster or needs_runtime or needs_overview):
+            return movie
+        if mid in self._enriched_ids:
+            return movie
+
+        api_key = os.getenv("TMDB_API_KEY", "").strip()
+        if not api_key:
+            return movie
+
+        self._enriched_ids.add(mid)
+        try:
+            resp = requests.get(
+                f"https://api.themoviedb.org/3/movie/{mid}",
+                params={"api_key": api_key, "language": "en-US", "append_to_response": "credits"},
+                headers={"Accept": "application/json", "User-Agent": "CineMatch/1.0"},
+                timeout=6,
+            )
+            if resp.status_code != 200:
+                return movie
+            data = resp.json()
+            if needs_poster and data.get("poster_path"):
+                movie["poster_path"] = f"https://image.tmdb.org/t/p/w500{data['poster_path']}"
+            if not movie.get("backdrop_path") and data.get("backdrop_path"):
+                movie["backdrop_path"] = f"https://image.tmdb.org/t/p/original{data['backdrop_path']}"
+            if needs_runtime and data.get("runtime"):
+                movie["runtime"] = int(data["runtime"])
+            if needs_overview and data.get("overview"):
+                movie["overview"] = data["overview"]
+            if not movie.get("director"):
+                for member in ((data.get("credits") or {}).get("crew") or []):
+                    if member.get("job") == "Director" and member.get("name"):
+                        movie["director"] = member["name"]
+                        break
+            if not movie.get("cast"):
+                cast_raw = (data.get("credits") or {}).get("cast") or []
+                movie["cast"] = [c["name"] for c in cast_raw[:6] if c.get("name")]
+            if data.get("release_date") and not movie.get("release_date"):
+                movie["release_date"] = data["release_date"]
+
+            # Persist updated metadata best-effort into DB if present
+            try:
+                from database import get_db
+                with get_db() as conn:
+                    conn.execute("""
+                        UPDATE movies
+                        SET poster_path = CASE WHEN ? != '' THEN ? ELSE poster_path END,
+                            backdrop_path = CASE WHEN ? != '' THEN ? ELSE backdrop_path END,
+                            runtime = COALESCE(?, runtime),
+                            overview = CASE WHEN ? != '' THEN ? ELSE overview END
+                        WHERE id = ?
+                    """, (
+                        movie.get("poster_path") or "", movie.get("poster_path") or "",
+                        movie.get("backdrop_path") or "", movie.get("backdrop_path") or "",
+                        movie.get("runtime"),
+                        movie.get("overview") or "", movie.get("overview") or "",
+                        mid,
+                    ))
+            except Exception:
+                pass
+        except Exception as e:
+            logger.debug(f"Lazy metadata backfill skipped for movie {mid}: {str(e).replace(api_key, '***')}")
+        return movie
 
     def load_daily_snapshot(self):
         """Loads daily_movies.json if present and merges fresh upcoming/new releases into memory."""
@@ -236,13 +335,14 @@ class MovieService:
             "movies": paginated
         }
 
-    def search_movies(self, query, genre=None, min_rating=None, sort_by="relevance", limit=20):
+    def search_movies(self, query, genre=None, min_rating=None, sort_by="relevance", limit=20, page=1):
         """
-        Multi-attribute instant search matching title, actor, director, and keywords.
+        Multi-attribute instant search matching title, actor, director, and keywords with pagination.
         """
         limit = max(1, min(100, int(limit)))
+        page = max(1, int(page))
         if not query or not query.strip():
-            return self.get_all_movies(genre=genre, min_rating=min_rating, sort_by=sort_by, page=1, per_page=limit)
+            return self.get_all_movies(genre=genre, min_rating=min_rating, sort_by=sort_by, page=page, per_page=limit)
 
         q = query.strip().lower()
         scored_results = []
@@ -308,10 +408,16 @@ class MovieService:
             # Relevance + popularity boost
             scored_results.sort(key=lambda x: x[0] * 2 + float(x[1].get("popularity", 0)) * 0.1, reverse=True)
 
-        results = [m for _, m in scored_results[:limit]]
+        total_matches = len(scored_results)
+        start = (page - 1) * limit
+        end = start + limit
+        results = [m for _, m in scored_results[start:end]]
         return {
             "query": query,
-            "total": len(results),
+            "total": total_matches,
+            "page": page,
+            "per_page": limit,
+            "total_pages": max(1, (total_matches + limit - 1) // limit),
             "movies": results
         }
 

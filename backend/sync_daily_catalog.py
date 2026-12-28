@@ -398,11 +398,55 @@ def sync_daily_catalog(region="IN", pages=2, max_details=50, dry_run=False):
         return {"success": False, "error": err_clean}
 
 
+def sync_daily_tv(pages=1, max_details=25):
+    """Refreshes trending, on-the-air, and airing-today TV series in tv_shows & tv_seasons."""
+    api_key = os.getenv("TMDB_API_KEY", "").strip()
+    if not api_key:
+        logger.warning("Skipping daily TV sync: TMDB_API_KEY not configured.")
+        return {"success": False, "error": "TMDB_API_KEY not configured"}
+
+    try:
+        from tv_service import tv_service
+    except Exception as e:
+        logger.warning(f"Skipping daily TV sync (tv_service unavailable): {e}")
+        return {"success": False, "error": str(e)}
+
+    init_db()
+    feeds = [("trending/tv/week", {}), ("tv/on_the_air", {}), ("tv/airing_today", {})]
+    seen = {}
+    for endpoint, params in feeds:
+        items = _fetch_feed(endpoint, api_key, pages=pages, extra_params=params)
+        for item in items:
+            tid = item.get("id")
+            if tid and tid not in seen:
+                seen[int(tid)] = item
+
+    logger.info(f"Daily TV sync discovered {len(seen)} unique TV series.")
+    upserted = 0
+    seasons_upserted = 0
+    with get_db() as conn:
+        for idx, (tmdb_id, summary) in enumerate(seen.items()):
+            details = None
+            if idx < max_details:
+                details = tv_service.fetch_tmdb_tv_details(tmdb_id)
+                time.sleep(0.1)
+            payload = details or summary
+            tv_show_id = tv_service.upsert_tv_show(payload, conn=conn)
+            upserted += 1
+            for s in (payload.get("seasons") or []):
+                tv_service.upsert_tv_season(tv_show_id, s, conn=conn)
+                seasons_upserted += 1
+
+    logger.info(f"Daily TV sync COMPLETE: shows_upserted={upserted}, seasons_upserted={seasons_upserted}")
+    return {"success": True, "shows_upserted": upserted, "seasons_upserted": seasons_upserted}
+
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="CineMatch Daily TMDB Movie Catalog Sync")
+    parser = argparse.ArgumentParser(description="CineMatch Daily TMDB Movie & TV Catalog Sync")
     parser.add_argument("--region", default="IN", help="ISO 3166-1 region code (default: IN)")
     parser.add_argument("--pages", type=int, default=2, help="Pages to fetch per regional feed")
     parser.add_argument("--max-details", type=int, default=50, help="Max movies to fetch credits/runtime details for")
+    parser.add_argument("--include-tv", action="store_true", help="Also refresh trending & on-the-air TV series")
     parser.add_argument("--dry-run", action="store_true", help="Fetch and report without writing DB/JSON")
     args = parser.parse_args()
 
@@ -412,4 +456,7 @@ if __name__ == "__main__":
         max_details=max(0, min(150, args.max_details)),
         dry_run=args.dry_run,
     )
+    if args.include_tv and not args.dry_run and result.get("success"):
+        tv_res = sync_daily_tv(pages=1, max_details=25)
+        result["tv_sync"] = tv_res
     sys.exit(0 if result.get("success") else 1)

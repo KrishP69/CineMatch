@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
   X, Star, Plus, Check, Heart, Eye, Tv, ExternalLink, Calendar,
-  Clock, User, Film, Sparkles, Globe, AlertCircle, Share2,
+  Clock, Sparkles, Share2,
   ThumbsUp, ThumbsDown, Flag, MessageSquare, ShieldAlert,
-  Send, Trash2, Award, ChevronDown, CheckCircle2
+  Send, ChevronDown
 } from 'lucide-react';
 import { api } from '../services/api';
 
@@ -39,7 +39,7 @@ export default function MovieDetailModal({
   // Community Ratings & Reviews State
   const [ratingsSummary, setRatingsSummary] = useState(null);
   const [reviewsData, setReviewsData] = useState({ reviews: [], external_reviews: [], total: 0 });
-  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [, setReviewsLoading] = useState(false);
   const [reviewSort, setReviewSort] = useState('most_helpful');
   const [hoverRating, setHoverRating] = useState(0);
 
@@ -51,7 +51,7 @@ export default function MovieDetailModal({
   const [formSpoilers, setFormSpoilers] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
   const [reviewError, setReviewError] = useState('');
-  const [reviewSuccess, setReviewSuccess] = useState('');
+  const [, setReviewSuccess] = useState('');
 
   // Unblurred spoilers set
   const [revealedSpoilers, setRevealedSpoilers] = useState(new Set());

@@ -17,7 +17,11 @@ export default function SearchPage({
   const [sortBy, setSortBy] = useState('relevance');
   const [genres, setGenres] = useState([]);
   const [results, setResults] = useState([]);
+  const [totalResults, setTotalResults] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const inputRef = useRef(null);
 
@@ -38,23 +42,29 @@ export default function SearchPage({
     if (initialQuery !== undefined) setQuery(initialQuery);
   }, [initialQuery]);
 
-  // Debounced search (supports Movies and Web Series)
-  const runSearch = () => {
-    setLoading(true);
+  // Debounced search (supports Movies and Web Series with pagination)
+  const runSearch = (targetPage = 1, append = false) => {
+    if (append) setLoadingMore(true);
+    else setLoading(true);
     setError(null);
     const req = mediaTab === 'series'
-      ? api.searchTV(query, 1, 30)
+      ? api.searchTV(query, targetPage, 30)
       : api.searchMovies(query, {
           genre: selectedGenre,
           min_rating: minRating,
           sort_by: sortBy,
           limit: 30,
+          page: targetPage,
         });
 
     req
       .then((res) => {
         if (res.success && res.data) {
-          setResults(mediaTab === 'series' ? (res.data.shows || []) : (res.data.movies || []));
+          const items = mediaTab === 'series' ? (res.data.shows || []) : (res.data.movies || []);
+          setResults((prev) => (append ? [...prev, ...items] : items));
+          setTotalResults(res.data.total ?? items.length);
+          setPage(res.data.page || targetPage);
+          setTotalPages(res.data.total_pages || 1);
         } else {
           setError(res.error || 'Search failed.');
         }
@@ -65,15 +75,17 @@ export default function SearchPage({
       })
       .finally(() => {
         setLoading(false);
+        setLoadingMore(false);
       });
   };
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      runSearch();
+      runSearch(1, false);
     }, 250);
 
     return () => clearTimeout(handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mediaTab, query, selectedGenre, minRating, sortBy]);
 
   const clearQuery = () => {
@@ -206,7 +218,7 @@ export default function SearchPage({
             <span>{mediaTab === 'series' ? 'Browse All Web Series' : 'Browse All Movies'}</span>
           )}
           <span className="text-xs text-[#94a3b8] font-normal">
-            ({results.length} found)
+            ({totalResults || results.length} found)
           </span>
         </h2>
       </div>
@@ -232,21 +244,34 @@ export default function SearchPage({
           </button>
         </div>
       ) : results.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
-          {results.map((movie) => (
-            <MovieCard
-              key={movie.tmdb_id || movie.id}
-              movie={movie}
-              fullWidth
-              onSelect={onSelectMovie}
-              onWatchProviders={onWatchProviders}
-              inWatchlist={watchlist.some(m => m.id === movie.id)}
-              onToggleWatchlist={toggleWatchlist}
-              isWatched={watched.includes(movie.id)}
-              onToggleWatched={toggleWatched}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
+            {results.map((movie) => (
+              <MovieCard
+                key={movie.tmdb_id || movie.id}
+                movie={movie}
+                fullWidth
+                onSelect={onSelectMovie}
+                onWatchProviders={onWatchProviders}
+                inWatchlist={watchlist.some(m => m.id === movie.id)}
+                onToggleWatchlist={toggleWatchlist}
+                isWatched={watched.includes(movie.id)}
+                onToggleWatched={toggleWatched}
+              />
+            ))}
+          </div>
+          {page < totalPages && (
+            <div className="flex justify-center mt-10">
+              <button
+                onClick={() => runSearch(page + 1, true)}
+                disabled={loadingMore}
+                className="px-6 py-2.5 rounded-xl bg-[#1e1e2c] hover:bg-[#F04452] disabled:opacity-60 border border-[#2e2e42] hover:border-[#F04452] text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                {loadingMore ? 'Loading more...' : `Load More Results (${results.length} of ${totalResults})`}
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="py-20 text-center bg-[#14141e] rounded-3xl border border-[#242434] p-8 max-w-md mx-auto my-6">
           <Film className="w-12 h-12 text-[#64748b] mx-auto mb-3" />

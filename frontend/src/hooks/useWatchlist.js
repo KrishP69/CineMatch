@@ -209,6 +209,26 @@ export function useWatchlist() {
     try { localStorage.setItem(STORAGE_KEYS.COUNTRY, country); } catch {}
   }, [country]);
 
+  // Sync guest localStorage watchlist/watched into backend DB when authenticated
+  const syncWithBackend = useCallback(async (localWL, localWH) => {
+    const token = localStorage.getItem('cinematch_token');
+    if (!token) return;
+    try {
+      const wlIds = (localWL || []).map((m) => m.id).filter(Boolean);
+      const res = await api.syncLocalState({ watchlist_ids: wlIds, watched_ids: localWH || [] });
+      if (res?.success) {
+        if (Array.isArray(res.watchlist) && res.watchlist.length > 0) {
+          setWatchlist(res.watchlist);
+        }
+        if (Array.isArray(res.watched) && res.watched.length > 0) {
+          setWatched(res.watched.map((m) => m.id));
+        }
+      }
+    } catch {
+      // Non-fatal: keep local state intact
+    }
+  }, []);
+
   // Auto-verify stored JWT token on mount
   useEffect(() => {
     const token = localStorage.getItem('cinematch_token');
@@ -221,12 +241,14 @@ export function useWatchlist() {
               name: res.user.username,
               isLoggedIn: true,
             });
+            syncWithBackend(watchlist, watched);
           }
         })
         .catch(() => {
           localStorage.removeItem('cinematch_token');
         });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Auth methods (accepts either user object or positional args for backward compatibility)
@@ -248,6 +270,9 @@ export function useWatchlist() {
           isLoggedIn: true,
         };
     setUser(updated);
+    if (!updated.isGuest && localStorage.getItem('cinematch_token')) {
+      syncWithBackend(watchlist, watched);
+    }
     return updated;
   };
 
@@ -290,6 +315,9 @@ export function useWatchlist() {
       retrainModel({ watchlist: updated });
       return updated;
     });
+    if (user?.isLoggedIn && !user?.isGuest && localStorage.getItem('cinematch_token') && !movie?.number_of_seasons) {
+      api.toggleUserWatchlist(movie.id).catch(() => {});
+    }
   };
 
   const toggleWatched = (movieId) => {
@@ -301,6 +329,9 @@ export function useWatchlist() {
       retrainModel({ watched: updated });
       return updated;
     });
+    if (user?.isLoggedIn && !user?.isGuest && localStorage.getItem('cinematch_token')) {
+      api.toggleUserWatched(movieId).catch(() => {});
+    }
   };
 
   const toggleLiked = (movieId) => {

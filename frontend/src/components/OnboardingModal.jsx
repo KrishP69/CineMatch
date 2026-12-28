@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Sparkles, Check, Film, ArrowRight } from 'lucide-react';
+import { X, Sparkles, Check, ArrowRight } from 'lucide-react';
 
 const POPULAR_GENRES = [
   'Science Fiction', 'Action', 'Drama', 'Adventure', 'Comedy',

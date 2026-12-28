@@ -864,25 +864,140 @@ class TVService:
         with get_db() as conn:
             cursor = conn.cursor()
             if tmdb_id:
-                show = cursor.execute("SELECT id FROM tv_shows WHERE tmdb_id = ?", (tmdb_id,)).fetchone()
+                show = cursor.execute("SELECT id, number_of_episodes, number_of_seasons FROM tv_shows WHERE tmdb_id = ?", (tmdb_id,)).fetchone()
                 if not show:
                     return None
                 row = cursor.execute("""
-                SELECT p.*, s.name, s.tmdb_id, s.poster_path
+                SELECT p.*, s.name, s.tmdb_id, s.poster_path, s.number_of_seasons, s.number_of_episodes
                 FROM tv_watch_progress p
                 JOIN tv_shows s ON p.tv_show_id = s.id
                 WHERE p.user_id = ? AND p.tv_show_id = ?
                 """, (user_id, show["id"])).fetchone()
-                return dict(row) if row else None
+                if not row:
+                    return None
+                d = dict(row)
+                ep_rows = cursor.execute("""
+                SELECT season_number, episode_number FROM tv_episode_progress
+                WHERE user_id = ? AND tv_show_id = ?
+                ORDER BY season_number ASC, episode_number ASC
+                """, (user_id, show["id"])).fetchall()
+                d["watched_episodes"] = [{"season": r["season_number"], "episode": r["episode_number"]} for r in ep_rows]
+                d["watched_episodes_count"] = len(ep_rows)
+                total_eps = int(show["number_of_episodes"] or 0)
+                d["completion_percent"] = round(min(100.0, (len(ep_rows) / total_eps) * 100.0), 1) if total_eps > 0 else 0.0
+                return d
             else:
                 rows = cursor.execute("""
-                SELECT p.*, s.name, s.tmdb_id, s.poster_path, s.backdrop_path, s.number_of_seasons, s.number_of_episodes
+                SELECT p.*, s.name, s.tmdb_id, s.poster_path, s.backdrop_path, s.number_of_seasons, s.number_of_episodes, s.tmdb_rating
                 FROM tv_watch_progress p
                 JOIN tv_shows s ON p.tv_show_id = s.id
                 WHERE p.user_id = ?
                 ORDER BY p.last_updated DESC
                 """, (user_id,)).fetchall()
-                return [dict(r) for r in rows]
+                results = []
+                for r in rows:
+                    d = dict(r)
+                    ep_cnt = cursor.execute("""
+                    SELECT COUNT(*) FROM tv_episode_progress
+                    WHERE user_id = ? AND tv_show_id = ?
+                    """, (user_id, d["tv_show_id"])).fetchone()[0]
+                    total_eps = int(d.get("number_of_episodes") or 0)
+                    d["watched_episodes_count"] = ep_cnt
+                    d["completion_percent"] = round(min(100.0, (ep_cnt / total_eps) * 100.0), 1) if total_eps > 0 else 0.0
+                    # Compute suggested next episode label
+                    cur_s = int(d.get("watched_season") or 1)
+                    cur_e = int(d.get("watched_episode") or 0)
+                    d["next_episode_label"] = f"S{cur_s:02d}E{cur_e + 1:02d}" if d.get("status") != "completed" else "Completed"
+                    results.append(d)
+                return results
+
+    def toggle_episode_watched(self, user_id: int, tmdb_id: int, season_number: int, episode_number: int, episode_name: Optional[str] = None) -> Dict[str, Any]:
+        """Toggles a single episode's watched status and keeps aggregate tv_watch_progress synced."""
+        s_num = max(0, int(season_number))
+        e_num = max(1, int(episode_number))
+        with get_db() as conn:
+            tv_show_id = self._ensure_tv_exists(conn, tmdb_id)
+            cursor = conn.cursor()
+            existing = cursor.execute("""
+            SELECT id FROM tv_episode_progress
+            WHERE user_id = ? AND tv_show_id = ? AND season_number = ? AND episode_number = ?
+            """, (user_id, tv_show_id, s_num, e_num)).fetchone()
+
+            if existing:
+                cursor.execute("DELETE FROM tv_episode_progress WHERE id = ?", (existing["id"],))
+                watched = False
+            else:
+                cursor.execute("""
+                INSERT INTO tv_episode_progress (user_id, tv_show_id, season_number, episode_number)
+                VALUES (?, ?, ?, ?)
+                """, (user_id, tv_show_id, s_num, e_num))
+                watched = True
+
+            # Sync summary high-water mark & status
+            ep_rows = cursor.execute("""
+            SELECT season_number, episode_number FROM tv_episode_progress
+            WHERE user_id = ? AND tv_show_id = ?
+            ORDER BY season_number DESC, episode_number DESC
+            """, (user_id, tv_show_id)).fetchall()
+            show_row = cursor.execute("SELECT number_of_episodes FROM tv_shows WHERE id = ?", (tv_show_id,)).fetchone()
+            total_eps = int(show_row["number_of_episodes"] or 0) if show_row else 0
+            watched_count = len(ep_rows)
+
+            if ep_rows:
+                top_s, top_e = ep_rows[0]["season_number"], ep_rows[0]["episode_number"]
+                new_status = "completed" if (total_eps > 0 and watched_count >= total_eps) else "watching"
+                label = f"S{top_s:02d}E{top_e:02d}" + (f" · {episode_name}" if (watched and episode_name and top_s == s_num and top_e == e_num) else "")
+                cursor.execute("""
+                INSERT INTO tv_watch_progress (
+                    user_id, tv_show_id, status, watched_season, watched_episode, last_watched_episode, last_updated
+                ) VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(user_id, tv_show_id) DO UPDATE SET
+                    status = excluded.status,
+                    watched_season = excluded.watched_season,
+                    watched_episode = excluded.watched_episode,
+                    last_watched_episode = excluded.last_watched_episode,
+                    last_updated = CURRENT_TIMESTAMP
+                """, (user_id, tv_show_id, new_status, top_s, top_e, label))
+            else:
+                new_status = "plan_to_watch"
+                top_s, top_e = 1, 0
+
+            return {
+                "success": True,
+                "tmdb_id": tmdb_id,
+                "season_number": s_num,
+                "episode_number": e_num,
+                "watched": watched,
+                "watched_episodes_count": watched_count,
+                "total_episodes": total_eps,
+                "completion_percent": round(min(100.0, (watched_count / total_eps) * 100.0), 1) if total_eps > 0 else 0.0,
+                "status": new_status,
+                "watched_season": top_s,
+                "watched_episode": top_e,
+                "watched_episodes": [{"season": r["season_number"], "episode": r["episode_number"]} for r in reversed(ep_rows)],
+            }
+
+    def get_episode_progress(self, user_id: int, tmdb_id: int) -> Dict[str, Any]:
+        """Returns all watched episode coordinates and completion percent for a show."""
+        with get_db() as conn:
+            cursor = conn.cursor()
+            show = cursor.execute("SELECT id, number_of_episodes FROM tv_shows WHERE tmdb_id = ?", (tmdb_id,)).fetchone()
+            if not show:
+                return {"success": True, "watched_episodes": [], "watched_episodes_count": 0, "total_episodes": 0, "completion_percent": 0.0}
+            rows = cursor.execute("""
+            SELECT season_number, episode_number, watched_at FROM tv_episode_progress
+            WHERE user_id = ? AND tv_show_id = ?
+            ORDER BY season_number ASC, episode_number ASC
+            """, (user_id, show["id"])).fetchall()
+            total_eps = int(show["number_of_episodes"] or 0)
+            count = len(rows)
+            return {
+                "success": True,
+                "watched_episodes": [{"season": r["season_number"], "episode": r["episode_number"], "watched_at": r["watched_at"]} for r in rows],
+                "watched_episodes_count": count,
+                "total_episodes": total_eps,
+                "completion_percent": round(min(100.0, (count / total_eps) * 100.0), 1) if total_eps > 0 else 0.0,
+            }
 
     def get_user_tv_watchlist(self, user_id: int) -> List[Dict[str, Any]]:
         with get_db() as conn:

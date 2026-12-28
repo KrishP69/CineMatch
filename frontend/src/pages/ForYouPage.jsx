@@ -10,7 +10,6 @@ import {
   Cpu,
   Database,
   Layers,
-  Activity,
   CheckCircle2,
   X,
   Play,
@@ -36,10 +35,8 @@ export default function ForYouPage({
     favoriteGenres,
     mood,
     era,
-    toggleLiked,
     toggleWatched,
     modelTelemetry,
-    retrainModel,
   } = watchlistState;
 
   const [recommendations, setRecommendations] = useState([]);

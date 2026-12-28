@@ -48,7 +48,7 @@ export default function HeroSection({
       </div>
 
       {/* Content Container */}
-      <div className="relative z-10 max-w-3xl px-6 sm:px-10 py-12 md:py-20 flex flex-col justify-end min-h-[460px] md:min-h-[520px]">
+      <div className="relative z-10 max-w-4xl px-6 sm:px-10 py-12 md:py-20 flex flex-col justify-end min-h-[460px] md:min-h-[520px]">
         
         {/* Badges / Meta Info */}
         <div className="flex flex-wrap items-center gap-2.5 mb-3.5">
@@ -105,11 +105,11 @@ export default function HeroSection({
         </p>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Explore Movie */}
           <button
             onClick={() => onExplore(movie)}
-            className="flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F04452] hover:bg-[#d63340] text-white font-semibold text-sm transition-all shadow-lg shadow-[#F04452]/25 cursor-pointer hover:scale-103 active:scale-97"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F04452] hover:bg-[#d63340] text-white font-semibold text-sm transition-all shadow-lg shadow-[#F04452]/25 cursor-pointer hover:scale-103 active:scale-97 whitespace-nowrap"
           >
             <Info className="w-4 h-4" />
             Explore Movie
@@ -118,7 +118,7 @@ export default function HeroSection({
           {/* Add to Watchlist */}
           <button
             onClick={() => onToggleWatchlist(movie)}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl border text-sm font-semibold transition-all cursor-pointer hover:scale-103 active:scale-97 ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-all cursor-pointer hover:scale-103 active:scale-97 whitespace-nowrap ${
               inWatchlist
                 ? 'bg-[#10b981]/15 border-[#10b981]/50 text-[#10b981]'
                 : 'bg-[#1e1e2c]/90 hover:bg-[#28283c] border-[#36364c] text-white'
@@ -131,7 +131,7 @@ export default function HeroSection({
           {/* Already Watched */}
           <button
             onClick={() => onToggleWatched && onToggleWatched(movie.id)}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl border text-sm font-semibold transition-all cursor-pointer hover:scale-103 active:scale-97 ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-all cursor-pointer hover:scale-103 active:scale-97 whitespace-nowrap ${
               isWatched
                 ? 'bg-[#3b82f6]/20 border-[#3b82f6]/60 text-[#60a5fa]'
                 : 'bg-[#1e1e2c]/90 hover:bg-[#28283c] border-[#36364c] text-white'
@@ -144,7 +144,7 @@ export default function HeroSection({
           {/* Where to Watch */}
           <button
             onClick={() => onWatchProviders(movie)}
-            className="flex items-center gap-2 px-5 py-3 rounded-xl bg-[#1e1e2c]/90 hover:bg-[#28283c] border border-[#36364c] text-[#f8fafc] text-sm font-semibold transition-all cursor-pointer hover:border-[#F04452] hover:scale-103 active:scale-97"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e1e2c]/90 hover:bg-[#28283c] border border-[#36364c] text-[#f8fafc] text-sm font-semibold transition-all cursor-pointer hover:border-[#F04452] hover:scale-103 active:scale-97 whitespace-nowrap"
           >
             <Tv className="w-4 h-4 text-[#F04452]" />
             Where to Watch

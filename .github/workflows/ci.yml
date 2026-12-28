@@ -1,0 +1,51 @@
+name: CineMatch CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Run database & API smoke tests
+        env:
+          JWT_SECRET: ci-test-secret-only-not-for-prod
+          FLASK_ENV: testing
+        run: |
+          python -c "
+          import app as cinematch_app
+          client = cinematch_app.app.test_client()
+          for path in ['/api/health', '/api/featured', '/api/movies', '/api/movies/upcoming', '/api/movies/now-playing', '/api/catalog/sync-status', '/api/genres', '/api/tv/trending']:
+              r = client.get(path)
+              assert r.status_code == 200, f'{path} -> {r.status_code}'
+          assert client.get('/api/does-not-exist').status_code == 404
+          assert client.post('/api/tv/1399/rate', json={'rating': 9}).status_code == 401
+          print('CI smoke tests passed!')
+          "

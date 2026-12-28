@@ -13,6 +13,16 @@ from dotenv import load_dotenv
 # Load local .env if present
 load_dotenv()
 
+# Optional Sentry error tracking (activates only when SENTRY_DSN is set)
+_sentry_dsn = os.getenv("SENTRY_DSN", "").strip()
+if _sentry_dsn:
+    try:
+        import sentry_sdk
+        from sentry_sdk.integrations.flask import FlaskIntegration
+        sentry_sdk.init(dsn=_sentry_dsn, integrations=[FlaskIntegration()], traces_sample_rate=0.1)
+    except Exception as _se:
+        logging.getLogger("cinematch").warning(f"Sentry init skipped: {_se}")
+
 from movie_service import movie_service
 from recommender import recommender
 from ott_service import ott_service
@@ -49,6 +59,20 @@ CORS(
     supports_credentials=False
 )
 
+# Optional rate limiting (gracefully degrades to no-op if Flask-Limiter isn't installed)
+try:
+    from flask_limiter import Limiter
+    from flask_limiter.util import get_remote_address
+    limiter = Limiter(get_remote_address, app=app, default_limits=[], storage_uri="memory://")
+    def _rate_limit(rule):
+        return limiter.limit(rule)
+except ImportError:
+    limiter = None
+    def _rate_limit(_rule):
+        def _decorator(fn):
+            return fn
+        return _decorator
+
 
 def _parse_int(value, default=1, min_val=None, max_val=None):
     """Safely parses an integer parameter with optional clamping."""
@@ -82,7 +106,9 @@ def health_check():
         "movies_indexed": len(movie_service.movies),
         "recommender_ready": recommender.tfidf_matrix is not None,
         "neural_model_ready": neural_service.is_loaded,
+        "neural_backend_mode": neural_service.backend_mode,
         "gpu_device": gpu_status.get("gpu_device"),
+        "database_backend": "postgresql" if os.getenv("DATABASE_URL", "").strip().startswith(("postgres://", "postgresql://")) else "sqlite",
         "tmdb_configured": bool(os.getenv("TMDB_API_KEY"))
     }), 200
 
@@ -195,6 +221,9 @@ def get_movie_detail(movie_id):
         if not movie:
             return jsonify({"success": False, "error": f"Movie with ID {movie_id} not found"}), 404
 
+        # Lazily backfill missing poster/runtime/overview from TMDB when available
+        movie = movie_service.enrich_movie_metadata(movie)
+
         # Include default watch providers for quick display
         country = request.args.get("country", "IN")
         providers = ott_service.get_watch_providers(movie, country=country)
@@ -222,13 +251,15 @@ def search_movies():
         min_rating = request.args.get("min_rating")
         sort_by = request.args.get("sort_by", "relevance")
         limit = _parse_int(request.args.get("limit", 24), 24, min_val=1, max_val=100)
+        page = _parse_int(request.args.get("page", 1), 1, min_val=1)
 
         results = movie_service.search_movies(
             query=q,
             genre=genre,
             min_rating=min_rating,
             sort_by=sort_by,
-            limit=limit
+            limit=limit,
+            page=page
         )
         return jsonify({"success": True, "data": results}), 200
     except Exception as e:
@@ -525,7 +556,7 @@ def get_neural_recommendations():
             model_type = "hybrid_tfidf_fallback"
         else:
             recs = recs[:top_n]
-            model_type = "neural_ncf_pytorch"
+            model_type = neural_service.backend_mode
 
         return jsonify({
             "success": True,
@@ -552,6 +583,7 @@ def get_auth_user():
 # AUTHENTICATION ENDPOINTS (JWT + Werkzeug Hashing)
 # -----------------------------------------------------------------
 @app.route("/api/auth/register", methods=["POST"])
+@_rate_limit("10 per minute")
 def auth_register():
     data = request.get_json(silent=True) or {}
     username = data.get("username", "")
@@ -565,6 +597,7 @@ def auth_register():
 
 
 @app.route("/api/auth/login", methods=["POST"])
+@_rate_limit("20 per minute")
 def auth_login():
     data = request.get_json(silent=True) or {}
     username_or_email = data.get("username_or_email", "")
@@ -647,6 +680,7 @@ def get_movie_reviews_endpoint(movie_id):
 
 
 @app.route("/api/movies/<int:movie_id>/reviews", methods=["POST"])
+@_rate_limit("15 per minute")
 def submit_movie_review_endpoint(movie_id):
     payload = get_auth_user()
     if not payload:
@@ -996,6 +1030,7 @@ def delete_tv_rating_endpoint(tmdb_id):
 
 
 @app.route("/api/tv/<int:tmdb_id>/review", methods=["POST"])
+@_rate_limit("15 per minute")
 def submit_tv_review_endpoint(tmdb_id):
     """Submits an explainable user review with VADER sentiment analysis."""
     payload = get_auth_user()
@@ -1106,6 +1141,51 @@ def update_tv_progress_endpoint(tmdb_id):
     )
     status_code = 200 if result.get("success") else 400
     return jsonify(result), status_code
+
+
+@app.route("/api/user/sync-local", methods=["POST"])
+def sync_local_state_endpoint():
+    """Merges guest localStorage watchlist/watched IDs into authenticated user's persistent DB."""
+    payload = get_auth_user()
+    if not payload:
+        return jsonify({"success": False, "error": "Authentication required"}), 401
+    data = request.get_json(silent=True) or {}
+    result = community_service.sync_local_state(
+        user_id=payload["sub"],
+        watchlist_ids=data.get("watchlist_ids", []),
+        watched_ids=data.get("watched_ids", []),
+    )
+    return jsonify(result), 200
+
+
+@app.route("/api/tv/<int:tmdb_id>/episodes/toggle", methods=["POST"])
+def toggle_tv_episode_endpoint(tmdb_id):
+    """Toggles watched state of an individual TV episode and syncs show progress."""
+    payload = get_auth_user()
+    if not payload:
+        return jsonify({"success": False, "error": "Authentication required"}), 401
+    data = request.get_json(silent=True) or {}
+    season_number = _parse_int(data.get("season_number", 1), 1, min_val=0)
+    episode_number = _parse_int(data.get("episode_number", 1), 1, min_val=1)
+    episode_name = data.get("episode_name")
+    result = tv_service.toggle_episode_watched(
+        user_id=payload["sub"],
+        tmdb_id=tmdb_id,
+        season_number=season_number,
+        episode_number=episode_number,
+        episode_name=episode_name,
+    )
+    return jsonify(result), 200
+
+
+@app.route("/api/tv/<int:tmdb_id>/episodes/progress", methods=["GET"])
+def get_tv_episode_progress_endpoint(tmdb_id):
+    """Returns per-episode watched coordinates & completion % for authenticated user."""
+    payload = get_auth_user()
+    if not payload:
+        return jsonify({"success": False, "error": "Authentication required"}), 401
+    result = tv_service.get_episode_progress(user_id=payload["sub"], tmdb_id=tmdb_id)
+    return jsonify(result), 200
 
 
 @app.route("/api/user/tv/watchlist", methods=["GET"])

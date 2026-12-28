@@ -1,6 +1,8 @@
 import React from 'react';
 import { Film, Sparkles, Tv, ShieldCheck, Code2 } from 'lucide-react';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export default function Footer({ onOpenOnboarding }) {
   return (
     <footer className="mt-20 border-t border-[#20202e] bg-[#0c0c10] text-[#94a3b8] py-12 px-4 sm:px-6 lg:px-8">
@@ -86,7 +88,7 @@ export default function Footer({ onOpenOnboarding }) {
         {/* Legal Disclaimer & Bottom Credits */}
         <div className="pt-6 border-t border-[#181824] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748b]">
           <p>
-            © {new Date().getFullYear()} CineMatch. All movie metadata and streaming availability are indexed from legitimate sources. Never facilitates piracy.
+            © {CURRENT_YEAR} CineMatch. All movie metadata and streaming availability are indexed from legitimate sources. Never facilitates piracy.
           </p>
           <p className="flex items-center gap-1">
             Engineered with <span className="text-[#F04452]">♥</span> for Entertainment & AI

@@ -15,25 +15,25 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
       - name: Install lightweight sync dependencies
-        run: pip install requests python-dotenv
+        run: pip install requests python-dotenv vaderSentiment
 
-      - name: Fetch latest new & upcoming movies from TMDB
+      - name: Fetch latest new & upcoming movies & TV series from TMDB
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           if [ -z "$TMDB_API_KEY" ]; then
-            echo "::warning::TMDB_API_KEY GitHub secret is not set. Add it under Settings -> Secrets and variables -> Actions to enable automatic 12:00 AM IST movie updates."
+            echo "::warning::TMDB_API_KEY GitHub secret is not set. Add it under Settings -> Secrets and variables -> Actions to enable automatic 12:00 AM IST catalog updates."
             exit 0
           fi
-          python backend/sync_daily_catalog.py --region IN --pages 2 --max-details 50
+          python backend/sync_daily_catalog.py --region IN --pages 2 --max-details 50 --include-tv
 
       - name: Commit and push updated catalog if changed
         run: |
@@ -45,5 +45,5 @@ jobs:
           git config user.email "bot@cinematch.local"
           git add backend/data/daily_movies.json backend/data/cinematch.db
           DATE_IST=$(TZ=Asia/Kolkata date +"%Y-%m-%d")
-          git commit -m "chore(catalog): daily 12 AM IST movie sync ($DATE_IST)"
+          git commit -m "chore(catalog): daily 12 AM IST catalog sync ($DATE_IST)"
           git push

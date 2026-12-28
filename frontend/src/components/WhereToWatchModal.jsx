@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Tv, Globe, ExternalLink, AlertCircle, Film } from 'lucide-react';
+import { X, Tv, Globe, ExternalLink, AlertCircle } from 'lucide-react';
 import { api } from '../services/api';
 
 const COUNTRIES = [

@@ -1,21 +1,12 @@
 """
-CineMatch SQLite Relational Database Engine
-Production-grade schema with WAL mode, foreign keys, constraints, and indexes.
-Tables:
-  - users
-  - movies
-  - external_ratings
-  - user_ratings
-  - external_reviews
-  - user_reviews
-  - review_votes
-  - review_reports
-  - watchlist
-  - watch_history
-  - user_preferences
+CineMatch Relational Database Engine (SQLite + PostgreSQL)
+Uses PostgreSQL automatically when DATABASE_URL is configured (e.g., Supabase or Neon)
+for persistent storage across Render restarts/deploys, and falls back to local SQLite
+(`backend/data/cinematch.db` with WAL mode and foreign keys) otherwise.
 """
 
 import os
+import re
 import sqlite3
 import json
 import logging
@@ -24,10 +15,119 @@ from contextlib import contextmanager
 logger = logging.getLogger(__name__)
 
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "cinematch.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
+
+IS_POSTGRES = DATABASE_URL.startswith("postgresql://")
+
+
+class _HybridRow(dict):
+    """Supports both dict-style (row['col']) and tuple-style (row[0]) access like sqlite3.Row."""
+    def __init__(self, columns, values):
+        super().__init__(zip(columns, values))
+        self._values = tuple(values)
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return self._values[key]
+        return super().__getitem__(key)
+
+    def keys(self):
+        return super().keys()
+
+
+def _translate_sql_for_postgres(sql: str) -> str:
+    """Translates common SQLite SQL idioms to PostgreSQL."""
+    out = sql.replace("?", "%s")
+    out = re.sub(r"\bINTEGER\s+PRIMARY\s+KEY\s+AUTOINCREMENT\b", "SERIAL PRIMARY KEY", out, flags=re.IGNORECASE)
+    out = re.sub(r"\bBOOLEAN\s+DEFAULT\s+0\b", "BOOLEAN DEFAULT FALSE", out, flags=re.IGNORECASE)
+    out = re.sub(r"\bBOOLEAN\s+DEFAULT\s+1\b", "BOOLEAN DEFAULT TRUE", out, flags=re.IGNORECASE)
+    # Translate SQLite INSERT OR IGNORE INTO ... -> INSERT INTO ... ON CONFLICT DO NOTHING
+    if re.search(r"^\s*INSERT\s+OR\s+IGNORE\s+INTO\b", out, flags=re.IGNORECASE):
+        out = re.sub(r"^\s*INSERT\s+OR\s+IGNORE\s+INTO\b", "INSERT INTO", out, flags=re.IGNORECASE)
+        stripped = out.rstrip().rstrip(";")
+        if "ON CONFLICT" not in stripped.upper():
+            out = stripped + " ON CONFLICT DO NOTHING"
+    return out
+
+
+class _PgCursorWrapper:
+    def __init__(self, raw_cursor):
+        self._cur = raw_cursor
+        self.lastrowid = None
+
+    def execute(self, sql, params=None):
+        s_strip = sql.strip()
+        if s_strip.upper().startswith("PRAGMA"):
+            return self
+        pg_sql = _translate_sql_for_postgres(sql)
+        is_insert = s_strip.upper().startswith("INSERT") and "RETURNING " not in pg_sql.upper()
+        # Append RETURNING id for single-row inserts on tables with id PK so lastrowid works
+        if is_insert and "ON CONFLICT DO NOTHING" not in pg_sql.upper():
+            try:
+                self._cur.execute(pg_sql.rstrip().rstrip(";") + " RETURNING id", params or ())
+                row = self._cur.fetchone()
+                self.lastrowid = row[0] if row else None
+                return self
+            except Exception:
+                # Table may not have an `id` column; rollback savepoint only not safe if aborted
+                raise
+        self._cur.execute(pg_sql, params or ())
+        return self
+
+    def fetchone(self):
+        row = self._cur.fetchone()
+        if row is None:
+            return None
+        cols = [d[0] for d in self._cur.description] if self._cur.description else []
+        return _HybridRow(cols, row)
+
+    def fetchall(self):
+        rows = self._cur.fetchall()
+        cols = [d[0] for d in self._cur.description] if self._cur.description else []
+        return [_HybridRow(cols, r) for r in rows]
+
+
+class _PgConnWrapper:
+    def __init__(self, raw_conn):
+        self._conn = raw_conn
+
+    def cursor(self):
+        return _PgCursorWrapper(self._conn.cursor())
+
+    def execute(self, sql, params=None):
+        cur = self.cursor()
+        cur.execute(sql, params)
+        return cur
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    def close(self):
+        self._conn.close()
+
 
 @contextmanager
 def get_db():
-    """Provides a SQLite connection with foreign keys and row factory enabled."""
+    """Provides a transactional DB connection (PostgreSQL if DATABASE_URL is set, else SQLite)."""
+    if IS_POSTGRES:
+        import psycopg2
+        raw_conn = psycopg2.connect(DATABASE_URL)
+        conn = _PgConnWrapper(raw_conn)
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+        return
+
     conn = sqlite3.connect(DB_PATH, timeout=20.0)
     conn.execute("PRAGMA foreign_keys = ON;")
     conn.execute("PRAGMA journal_mode = WAL;")
@@ -35,9 +135,9 @@ def get_db():
     try:
         yield conn
         conn.commit()
-    except Exception as e:
+    except Exception:
         conn.rollback()
-        raise e
+        raise
     finally:
         conn.close()
 
@@ -349,6 +449,19 @@ def init_db():
         );
         """)
 
+        # 20b. Per-Episode TV Watch Progress (individual checkmarks & completion %)
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS tv_episode_progress (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            tv_show_id INTEGER NOT NULL REFERENCES tv_shows(id) ON DELETE CASCADE,
+            season_number INTEGER NOT NULL,
+            episode_number INTEGER NOT NULL,
+            watched_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(user_id, tv_show_id, season_number, episode_number)
+        );
+        """)
+
         # 21. Daily Movie Releases Feed (Upcoming / Now Playing / Trending)
         cursor.execute("""
         CREATE TABLE IF NOT EXISTS movie_releases (
@@ -406,6 +519,7 @@ def init_db():
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_tv_watchlist_show ON tv_watchlist(tv_show_id);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_tv_progress_user ON tv_watch_progress(user_id);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_tv_progress_show ON tv_watch_progress(tv_show_id);")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_tv_ep_progress_user_show ON tv_episode_progress(user_id, tv_show_id);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_movie_releases_feed ON movie_releases(feed_type, release_date);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_movie_releases_movie ON movie_releases(movie_id);")
 
@@ -444,11 +558,27 @@ def seed_movies_from_json():
             cast_json = json.dumps(m.get("cast", []))
 
             conn.execute("""
-            INSERT OR REPLACE INTO movies (
+            INSERT INTO movies (
                 id, title, original_title, overview, genres, release_date, release_year,
                 runtime, poster_path, backdrop_path, tmdb_rating, tmdb_vote_count,
                 popularity, keywords, director, cast_json
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                title = excluded.title,
+                original_title = excluded.original_title,
+                overview = excluded.overview,
+                genres = excluded.genres,
+                release_date = excluded.release_date,
+                release_year = excluded.release_year,
+                runtime = excluded.runtime,
+                poster_path = excluded.poster_path,
+                backdrop_path = excluded.backdrop_path,
+                tmdb_rating = excluded.tmdb_rating,
+                tmdb_vote_count = excluded.tmdb_vote_count,
+                popularity = excluded.popularity,
+                keywords = excluded.keywords,
+                director = excluded.director,
+                cast_json = excluded.cast_json
             """, (
                 mid, title, original_title, overview, genres, release_date, release_year,
                 runtime, poster_path, backdrop_path, tmdb_rating, tmdb_vote_count,
@@ -457,8 +587,12 @@ def seed_movies_from_json():
 
             # Also seed TMDB external rating
             conn.execute("""
-            INSERT OR REPLACE INTO external_ratings (movie_id, source, rating, vote_count)
+            INSERT INTO external_ratings (movie_id, source, rating, vote_count)
             VALUES (?, 'TMDB', ?, ?)
+            ON CONFLICT(movie_id, source) DO UPDATE SET
+                rating = excluded.rating,
+                vote_count = excluded.vote_count,
+                last_updated = CURRENT_TIMESTAMP
             """, (mid, tmdb_rating, tmdb_vote_count))
 
         logger.info(f"Seeded {len(movies)} movies into database.")

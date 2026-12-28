@@ -54,7 +54,7 @@ export default function GenresPage({
   onWatchProviders,
   watchlistState,
 }) {
-  const { watchlist, toggleWatchlist, watched, toggleWatched, liked, toggleLiked } = watchlistState;
+  const { watchlist, toggleWatchlist, watched, toggleWatched, liked } = watchlistState;
 
   // Multi-Filter Inputs
   const [selectedGenres, setSelectedGenres] = useState(
@@ -71,7 +71,10 @@ export default function GenresPage({
   // Results State
   const [movies, setMovies] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const requestIdRef = useRef(0);
 
@@ -101,9 +104,10 @@ export default function GenresPage({
     setSortBy('relevance');
   };
 
-  const fetchDiscoveryMovies = async () => {
+  const fetchDiscoveryMovies = async (targetPage = 1, append = false) => {
     const reqId = ++requestIdRef.current;
-    setLoading(true);
+    if (append) setLoadingMore(true);
+    else setLoading(true);
     setError(null);
     try {
       const res = await api.discoverMovies({
@@ -117,13 +121,17 @@ export default function GenresPage({
         exclude_ids: watched, // Negative filtering of watched titles!
         liked_ids: liked,
         sort_by: sortBy,
+        page: targetPage,
         per_page: 24,
       });
 
       if (reqId !== requestIdRef.current) return;
       if (res.success && res.data) {
-        setMovies(res.data.movies || []);
+        const nextMovies = res.data.movies || [];
+        setMovies((prev) => (append ? [...prev, ...nextMovies] : nextMovies));
         setTotalCount(res.data.total || 0);
+        setPage(res.data.page || targetPage);
+        setTotalPages(res.data.total_pages || Math.max(1, Math.ceil((res.data.total || 0) / 24)));
       } else {
         setError(res.error || 'Could not load discovery recommendations.');
       }
@@ -134,15 +142,17 @@ export default function GenresPage({
     } finally {
       if (reqId === requestIdRef.current) {
         setLoading(false);
+        setLoadingMore(false);
       }
     }
   };
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchDiscoveryMovies();
+      fetchDiscoveryMovies(1, false);
     }, 200);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedGenres, selectedMoods, selectedThemes, minRating, yearMin, yearMax, streamingPlatform, sortBy, watched]);
 
   return (
@@ -405,23 +415,36 @@ export default function GenresPage({
           </button>
         </div>
       ) : movies.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
-          {movies.map((movie) => (
-            <MovieCard
-              key={movie.id}
-              movie={movie}
-              fullWidth
-              onSelect={onSelectMovie}
-              onWatchProviders={onWatchProviders}
-              inWatchlist={watchlist.some((m) => m.id === movie.id)}
-              onToggleWatchlist={toggleWatchlist}
-              isWatched={watched.includes(movie.id)}
-              onToggleWatched={toggleWatched}
-              similarityScore={movie.similarity_score}
-              recommendationReason={movie.recommendation_reason}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
+            {movies.map((movie) => (
+              <MovieCard
+                key={movie.id}
+                movie={movie}
+                fullWidth
+                onSelect={onSelectMovie}
+                onWatchProviders={onWatchProviders}
+                inWatchlist={watchlist.some((m) => m.id === movie.id)}
+                onToggleWatchlist={toggleWatchlist}
+                isWatched={watched.includes(movie.id)}
+                onToggleWatched={toggleWatched}
+                similarityScore={movie.similarity_score}
+                recommendationReason={movie.recommendation_reason}
+              />
+            ))}
+          </div>
+          {page < totalPages && movies.length < totalCount && (
+            <div className="flex justify-center mt-10">
+              <button
+                onClick={() => fetchDiscoveryMovies(page + 1, true)}
+                disabled={loadingMore}
+                className="px-6 py-2.5 rounded-xl bg-[#1e1e2c] hover:bg-[#F04452] disabled:opacity-60 border border-[#2e2e42] hover:border-[#F04452] text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2"
+              >
+                {loadingMore ? 'Loading more...' : `Load More Titles (${movies.length} of ${totalCount})`}
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="py-16 text-center bg-[#14141e] rounded-3xl border border-[#242434] p-8">
           <Filter className="w-10 h-10 text-[#64748b] mx-auto mb-3" />

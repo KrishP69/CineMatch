@@ -75,7 +75,7 @@ export const api = {
 
   getCatalogSyncStatus: () => fetchJSON('/catalog/sync-status'),
 
-  // Instant multi-attribute search
+  // Instant multi-attribute search (supports pagination)
   searchMovies: (query, params = {}) => {
     const qs = new URLSearchParams();
     qs.append('q', query);
@@ -83,6 +83,7 @@ export const api = {
     if (params.min_rating) qs.append('min_rating', params.min_rating);
     if (params.sort_by) qs.append('sort_by', params.sort_by);
     if (params.limit) qs.append('limit', params.limit);
+    if (params.page) qs.append('page', params.page);
     return fetchJSON(`/search?${qs.toString()}`);
   },
 
@@ -230,6 +231,12 @@ export const api = {
   getUserWatched: () => fetchJSON('/user/watched'),
   getUserRatingsHistory: () => fetchJSON('/user/ratings'),
 
+  syncLocalState: ({ watchlist_ids = [], watched_ids = [] }) =>
+    fetchJSON('/user/sync-local', {
+      method: 'POST',
+      body: JSON.stringify({ watchlist_ids, watched_ids }),
+    }),
+
   // -------------------------------------------------------------
   // DISCOVERY SERVICE
   // -------------------------------------------------------------
@@ -320,6 +327,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  toggleTVEpisode: (tmdbId, { season_number, episode_number, episode_name }) =>
+    fetchJSON(`/tv/${tmdbId}/episodes/toggle`, {
+      method: 'POST',
+      body: JSON.stringify({ season_number, episode_number, episode_name }),
+    }),
+
+  getTVEpisodeProgress: (tmdbId) =>
+    fetchJSON(`/tv/${tmdbId}/episodes/progress`),
 
   getUserTVWatchlist: () => fetchJSON('/user/tv/watchlist'),
   getUserTVProgress: () => fetchJSON('/user/tv/progress'),

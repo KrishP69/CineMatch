@@ -105,16 +105,19 @@ class MovieRecommender:
             ngram_range=(1, 2)
         )
         self.tfidf_matrix = self.vectorizer.fit_transform(self.movies_df["metadata_soup"])
-        
-        # Precompute dense cosine similarity matrix for fast lookups
-        self.cosine_sim = cosine_similarity(self.tfidf_matrix, self.tfidf_matrix)
+
+        # Keep sparse matrix only when corpus is large to avoid N×N dense RAM blowup on 512 MB hosts
+        if len(self.movies_df) <= 500:
+            self.cosine_sim = cosine_similarity(self.tfidf_matrix, self.tfidf_matrix)
+        else:
+            self.cosine_sim = None
 
         # Build index lookups
         self.id_to_idx = {int(row["id"]): idx for idx, row in self.movies_df.iterrows()}
         self.idx_to_id = {idx: int(row["id"]) for idx, row in self.movies_df.iterrows()}
         self.title_to_id = {str(row["title"]).strip().lower(): int(row["id"]) for _, row in self.movies_df.iterrows()}
 
-        logger.info(f"Recommender fitted on {len(self.movies_df)} movies. TF-IDF Matrix shape: {self.tfidf_matrix.shape}")
+        logger.info(f"Recommender fitted on {len(self.movies_df)} movies. TF-IDF Matrix shape: {self.tfidf_matrix.shape} (dense_sim={'yes' if self.cosine_sim is not None else 'on-demand'})")
 
     def _get_movie_dict(self, idx, sim_score=None, reason=None):
         movie = self.movies_df.iloc[idx].to_dict()
@@ -150,7 +153,10 @@ class MovieRecommender:
 
         idx = self.id_to_idx[movie_id]
         target_title = self.movies_df.iloc[idx].get("title", "this movie")
-        sim_scores = self.cosine_sim[idx]
+        if self.cosine_sim is not None:
+            sim_scores = self.cosine_sim[idx]
+        else:
+            sim_scores = cosine_similarity(self.tfidf_matrix[idx], self.tfidf_matrix)[0]
 
         # Rank all movies by cosine similarity score
         ranked_indices = np.argsort(sim_scores)[::-1]

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Sparkles, ArrowRight, ArrowLeft, Check, Film, Tv, Star, Compass, Play, ChevronRight, Eye } from 'lucide-react';
+import { X, Sparkles, ArrowRight, ArrowLeft, Check, Film } from 'lucide-react';
 import { api } from '../services/api';
 
 const POPULAR_ANCHORS = [
@@ -50,7 +50,6 @@ export default function PersonalizationQuizModal({
   watchedIds = [],
   onComplete,
   onSelectMovie,
-  onWatchProviders,
 }) {
   const [step, setStep] = useState(1);
   const [lastWatched, setLastWatched] = useState('Interstellar');

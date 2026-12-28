@@ -1,19 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import {
-  X, Star, Plus, Check, Tv, ExternalLink, Calendar,
-  Clock, User, Film, Sparkles, Globe, AlertCircle, Share2,
+  X, Star, Check, Tv, Calendar, Film, AlertCircle, Share2,
   ThumbsUp, ThumbsDown, Flag, MessageSquare,
-  CheckCircle2, Play, Bookmark, Eye, ListFilter
+  CheckCircle2, Play, Bookmark, ListFilter
 } from 'lucide-react';
 import { api, getAuthToken } from '../services/api';
-
-const COUNTRIES = [
-  { code: 'IN', name: 'India', flag: '🇮🇳' },
-  { code: 'US', name: 'United States', flag: '🇺🇸' },
-  { code: 'GB', name: 'United Kingdom', flag: '🇬🇧' },
-  { code: 'CA', name: 'Canada', flag: '🇨🇦' },
-  { code: 'AU', name: 'Australia', flag: '🇦🇺' },
-];
 
 export default function TVDetailModal({
   tvId,
@@ -35,8 +26,12 @@ export default function TVDetailModal({
     status: 'plan_to_watch',
     watched_season: 1,
     watched_episode: 0,
-    last_watched_episode: ''
+    last_watched_episode: '',
+    watched_episodes: [],
+    watched_episodes_count: 0,
+    completion_percent: 0,
   });
+  const [watchedEpisodeSet, setWatchedEpisodeSet] = useState(() => new Set());
   const [isSavedInWatchlist, setIsSavedInWatchlist] = useState(false);
   const [progressSaving, setProgressSaving] = useState(false);
 
@@ -77,6 +72,10 @@ export default function TVDetailModal({
           setSeasons(res.data.seasons || []);
           if (res.data.user_progress) {
             setWatchProgress(res.data.user_progress);
+            const eps = res.data.user_progress.watched_episodes || [];
+            setWatchedEpisodeSet(new Set(eps.map((e) => `${e.season}:${e.episode}`)));
+          } else {
+            setWatchedEpisodeSet(new Set());
           }
           if (res.data.community_ratings) {
             setRatingsSummary(res.data.community_ratings);
@@ -254,6 +253,35 @@ export default function TVDetailModal({
       setReviewMsg({ type: 'error', text: err.message || 'Submission error' });
     } finally {
       setSubmittingReview(false);
+    }
+  };
+
+  const handleToggleEpisode = async (seasonNum, episodeNum, episodeName) => {
+    if (!isAuthenticated) {
+      onOpenAuth();
+      return;
+    }
+    try {
+      const res = await api.toggleTVEpisode(tvId, {
+        season_number: seasonNum,
+        episode_number: episodeNum,
+        episode_name: episodeName,
+      });
+      if (res.success) {
+        const eps = res.watched_episodes || [];
+        setWatchedEpisodeSet(new Set(eps.map((e) => `${e.season}:${e.episode}`)));
+        setWatchProgress((prev) => ({
+          ...prev,
+          status: res.status,
+          watched_season: res.watched_season,
+          watched_episode: res.watched_episode,
+          watched_episodes_count: res.watched_episodes_count,
+          completion_percent: res.completion_percent,
+          last_watched_episode: eps.length > 0 ? `S${String(res.watched_season).padStart(2, '0')}E${String(res.watched_episode).padStart(2, '0')}` : '',
+        }));
+      }
+    } catch (err) {
+      console.error('Failed to toggle episode progress:', err);
     }
   };
 
@@ -536,17 +564,34 @@ export default function TVDetailModal({
 
             {/* SEASONS & EPISODES ACCORDION */}
             <div className="space-y-4 pt-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-lg font-black text-white flex items-center gap-2">
                   <ListFilter className="w-5 h-5 text-[#6366f1]" />
                   Seasons & Episodes
                 </h3>
-                {watchProgress.last_watched_episode && (
-                  <span className="text-xs bg-[#3b82f6]/20 text-[#60a5fa] border border-[#3b82f6]/40 px-2.5 py-1 rounded-lg font-bold">
-                    Currently at: {watchProgress.last_watched_episode}
-                  </span>
-                )}
+                <div className="flex items-center gap-2">
+                  {watchProgress.watched_episodes_count > 0 && (
+                    <span className="text-xs bg-[#10b981]/15 text-[#34d399] border border-[#10b981]/40 px-2.5 py-1 rounded-lg font-bold">
+                      {watchProgress.watched_episodes_count}/{show.number_of_episodes || '?'} eps ({watchProgress.completion_percent || 0}%)
+                    </span>
+                  )}
+                  {watchProgress.last_watched_episode && (
+                    <span className="text-xs bg-[#3b82f6]/20 text-[#60a5fa] border border-[#3b82f6]/40 px-2.5 py-1 rounded-lg font-bold">
+                      Last: {watchProgress.last_watched_episode}
+                    </span>
+                  )}
+                </div>
               </div>
+
+              {/* Completion Progress Bar */}
+              {watchProgress.completion_percent > 0 && (
+                <div className="w-full h-1.5 rounded-full bg-[#242436] overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#6366f1] to-[#10b981] transition-all duration-300"
+                    style={{ width: `${Math.min(100, watchProgress.completion_percent)}%` }}
+                  />
+                </div>
+              )}
 
               {/* Season Selection Pills */}
               <div className="flex gap-2 overflow-x-auto pb-2 custom-scrollbar">
@@ -577,8 +622,11 @@ export default function TVDetailModal({
                 ) : seasonEpisodes.length > 0 ? (
                   seasonEpisodes.map((ep) => {
                     const epCode = `S${String(activeSeasonNum).padStart(2, '0')}E${String(ep.episode_number).padStart(2, '0')}`;
-                    const isWatched = watchProgress.watched_season > activeSeasonNum ||
-                      (watchProgress.watched_season === activeSeasonNum && watchProgress.watched_episode >= ep.episode_number);
+                    const epKey = `${activeSeasonNum}:${ep.episode_number}`;
+                    const isWatched = watchedEpisodeSet.size > 0
+                      ? watchedEpisodeSet.has(epKey)
+                      : (watchProgress.watched_season > activeSeasonNum ||
+                         (watchProgress.watched_season === activeSeasonNum && watchProgress.watched_episode >= ep.episode_number));
 
                     return (
                       <div
@@ -625,13 +673,13 @@ export default function TVDetailModal({
                           </div>
                         </div>
 
-                        {/* Mark Watched Button */}
+                        {/* Per-Episode Mark Watched Button */}
                         <button
-                          onClick={() => handleUpdateProgress('watching', activeSeasonNum, ep.episode_number, `${epCode} - ${ep.name}`)}
+                          onClick={() => handleToggleEpisode(activeSeasonNum, ep.episode_number, ep.name)}
                           className={`px-3 py-1.8 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all flex-shrink-0 cursor-pointer ${
                             isWatched
-                              ? 'bg-[#2563eb]/20 text-[#60a5fa] border border-[#2563eb]/40'
-                              : 'bg-[#262638] hover:bg-[#2563eb] text-white border border-white/10'
+                              ? 'bg-[#10b981]/20 text-[#34d399] border border-[#10b981]/40'
+                              : 'bg-[#262638] hover:bg-[#6366f1] text-white border border-white/10'
                           }`}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />

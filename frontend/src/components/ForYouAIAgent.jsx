@@ -25,7 +25,7 @@ export default function ForYouAIAgent({
 
   const [selectedGenres, setSelectedGenres] = useState(['Science Fiction', 'Thriller']);
   const [description, setDescription] = useState('');
-  const [mood, setMood] = useState('Mind-Bending');
+  const [mood] = useState('Mind-Bending');
   const [loading, setLoading] = useState(false);
   const [recommendations, setRecommendations] = useState([]);
   const [hasQueried, setHasQueried] = useState(false);
