@@ -73,13 +73,13 @@ export default function ForYouAIAgent({
     <div className="rounded-3xl bg-gradient-to-br from-[#161624] via-[#1a1a2e] to-[#141420] border border-[#2c2c42] p-6 sm:p-8 shadow-2xl relative overflow-hidden mb-12">
       
       {/* Background ambient glowing spheres */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#F04452]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#2563eb]/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-[#38bdf8]/10 rounded-full blur-3xl pointer-events-none" />
 
       {/* Header */}
       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#F04452] to-[#ff6b77] flex items-center justify-center shadow-lg shadow-[#F04452]/25">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#2563eb] to-[#0d9488] flex items-center justify-center shadow-lg shadow-[#2563eb]/25">
             <Sparkles className="w-6 h-6 text-white animate-pulse" />
           </div>
           <div>
@@ -118,7 +118,7 @@ export default function ForYouAIAgent({
         {/* Step 1: Genre Preference Chips */}
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#cbd5e1] mb-2 flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-[#F04452]/20 text-[#F04452] text-[11px] flex items-center justify-center font-bold">1</span>
+            <span className="w-5 h-5 rounded-full bg-[#2563eb]/20 text-[#2563eb] text-[11px] flex items-center justify-center font-bold">1</span>
             Which genres are you in the mood for?
           </label>
           <div className="flex flex-wrap gap-2">
@@ -131,7 +131,7 @@ export default function ForYouAIAgent({
                   onClick={() => toggleGenre(g)}
                   className={`text-xs px-3 py-1.8 rounded-xl font-semibold transition-all cursor-pointer border flex items-center gap-1.5 ${
                     active
-                      ? 'bg-[#F04452] text-white border-[#F04452] shadow-md shadow-[#F04452]/20'
+                      ? 'bg-[#2563eb] text-white border-[#2563eb] shadow-md shadow-[#2563eb]/20'
                       : 'bg-[#181826] hover:bg-[#222234] text-[#cbd5e1] border-[#2b2b40]'
                   }`}
                 >
@@ -146,7 +146,7 @@ export default function ForYouAIAgent({
         {/* Step 2: Natural Language Plot / Vibe Description */}
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#cbd5e1] mb-2 flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-[#F04452]/20 text-[#F04452] text-[11px] flex items-center justify-center font-bold">2</span>
+            <span className="w-5 h-5 rounded-full bg-[#2563eb]/20 text-[#2563eb] text-[11px] flex items-center justify-center font-bold">2</span>
             Describe what you want to watch in your own words:
           </label>
           <div className="relative">
@@ -155,7 +155,7 @@ export default function ForYouAIAgent({
               placeholder="e.g. A dark, rain-soaked detective mystery where nothing is what it seems and there is a shocking plot twist at the climax..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-4 rounded-2xl bg-[#12121e] border border-[#2c2c42] text-sm text-white placeholder-[#64748b] focus:outline-none focus:border-[#F04452] transition-colors leading-relaxed"
+              className="w-full p-4 rounded-2xl bg-[#12121e] border border-[#2c2c42] text-sm text-white placeholder-[#64748b] focus:outline-none focus:border-[#2563eb] transition-colors leading-relaxed"
             />
           </div>
 
@@ -185,7 +185,7 @@ export default function ForYouAIAgent({
           <button
             type="submit"
             disabled={loading}
-            className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#F04452] to-[#ff4757] hover:from-[#d63340] hover:to-[#e8414f] text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-xl shadow-[#F04452]/25 transition-all cursor-pointer hover:scale-102 active:scale-98 disabled:opacity-50"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#2563eb] to-[#ff4757] hover:from-[#1d4ed8] hover:to-[#e8414f] text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-xl shadow-[#2563eb]/25 transition-all cursor-pointer hover:scale-102 active:scale-98 disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -211,7 +211,7 @@ export default function ForYouAIAgent({
           <div className="flex items-center justify-between mb-6">
             <div>
               <h3 className="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
-                <span className="w-2 h-5 bg-[#F04452] rounded-full" />
+                <span className="w-2 h-5 bg-[#2563eb] rounded-full" />
                 Top 10 Curated Matches For Your Description
               </h3>
               <p className="text-xs text-[#94a3b8] mt-0.5">
@@ -229,7 +229,7 @@ export default function ForYouAIAgent({
               return (
                 <div
                   key={movie.id}
-                  className="bg-[#141420] rounded-2xl border border-[#28283c] hover:border-[#F04452]/60 p-3.5 flex gap-4 transition-all duration-200 hover:shadow-xl hover:shadow-[#F04452]/10 group"
+                  className="bg-[#141420] rounded-2xl border border-[#28283c] hover:border-[#2563eb]/60 p-3.5 flex gap-4 transition-all duration-200 hover:shadow-xl hover:shadow-[#2563eb]/10 group"
                 >
                   {/* Poster Thumbnail + Rank Badge */}
                   <div
@@ -253,13 +253,13 @@ export default function ForYouAIAgent({
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <h4
                           onClick={() => onSelectMovie(movie)}
-                          className="text-sm sm:text-base font-bold text-white tracking-tight line-clamp-1 group-hover:text-[#F04452] transition-colors cursor-pointer"
+                          className="text-sm sm:text-base font-bold text-white tracking-tight line-clamp-1 group-hover:text-[#2563eb] transition-colors cursor-pointer"
                           title={movie.title}
                         >
                           {movie.title}
                         </h4>
 
-                        <span className="bg-[#F04452] text-white text-[10px] font-extrabold px-1.8 py-0.5 rounded-md flex-shrink-0">
+                        <span className="bg-[#2563eb] text-white text-[10px] font-extrabold px-1.8 py-0.5 rounded-md flex-shrink-0">
                           {pct}% MATCH
                         </span>
                       </div>
@@ -288,7 +288,7 @@ export default function ForYouAIAgent({
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
                       <button
                         onClick={() => onWatchProviders(movie)}
-                        className="py-1.5 px-2.5 rounded-lg bg-[#F04452] hover:bg-[#d63340] text-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition-colors cursor-pointer"
+                        className="py-1.5 px-2.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition-colors cursor-pointer"
                       >
                         <Tv className="w-3 h-3" />
                         Where to Watch

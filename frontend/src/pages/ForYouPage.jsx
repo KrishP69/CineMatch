@@ -152,7 +152,7 @@ export default function ForYouPage({
             onClick={() => setActiveView('feed')}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeView === 'feed'
-                ? 'bg-[#F04452] text-white shadow-md shadow-[#F04452]/20'
+                ? 'bg-[#2563eb] text-white shadow-md shadow-[#2563eb]/20'
                 : 'text-[#94a3b8] hover:text-white'
             }`}
           >
@@ -205,7 +205,7 @@ export default function ForYouPage({
         <>
           {/* Engine Selector Pill & Taste Profile Banner */}
           <div className="relative rounded-2xl md:rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#181826] via-[#1c1c2e] to-[#161622] border border-[#2b2b3e] shadow-xl mb-10 overflow-hidden">
-            <div className="absolute top-0 right-0 w-80 h-80 bg-[#F04452]/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-0 right-0 w-80 h-80 bg-[#2563eb]/10 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div>
@@ -276,7 +276,7 @@ export default function ForYouPage({
                   className="p-3 rounded-xl bg-[#1e1e2c] hover:bg-[#28283c] border border-[#303044] text-[#cbd5e1] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                   title="Recalculate AI Vectors"
                 >
-                  <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#F04452]' : ''}`} />
+                  <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#2563eb]' : ''}`} />
                 </button>
 
                 <button
@@ -290,7 +290,7 @@ export default function ForYouPage({
 
                 <button
                   onClick={onOpenOnboarding}
-                  className="px-4 py-3 rounded-xl bg-[#F04452] hover:bg-[#d63340] text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-[#F04452]/20 transition-all cursor-pointer hover:scale-103"
+                  className="px-4 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-[#2563eb]/20 transition-all cursor-pointer hover:scale-103"
                 >
                   <SlidersHorizontal className="w-4 h-4" />
                   <span>Personalization MCQ</span>
@@ -327,12 +327,12 @@ export default function ForYouPage({
               </div>
             ) : error ? (
               <div className="py-16 text-center bg-[#14141e] rounded-3xl border border-[#ef4444]/30 p-8 space-y-3">
-                <AlertCircle className="w-10 h-10 text-[#F04452] mx-auto" />
+                <AlertCircle className="w-10 h-10 text-[#2563eb] mx-auto" />
                 <h3 className="text-base font-bold text-white">Recommendations Unavailable</h3>
                 <p className="text-xs text-[#94a3b8] max-w-sm mx-auto">{error}</p>
                 <button
                   onClick={() => fetchPersonalized(engineMode)}
-                  className="px-5 py-2.5 rounded-xl bg-[#F04452] text-white text-xs font-bold shadow-md cursor-pointer inline-flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl bg-[#2563eb] text-white text-xs font-bold shadow-md cursor-pointer inline-flex items-center gap-2"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Retry
@@ -367,7 +367,7 @@ export default function ForYouPage({
                 </p>
                 <button
                   onClick={onOpenOnboarding}
-                  className="px-5 py-2.5 rounded-xl bg-[#F04452] text-white text-xs font-bold shadow-md cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#2563eb] text-white text-xs font-bold shadow-md cursor-pointer"
                 >
                   Start Personalization Quiz
                 </button>

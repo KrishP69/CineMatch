@@ -106,7 +106,7 @@ export default function SearchPage({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by title, actor (e.g. Leonardo DiCaprio), director (e.g. Nolan), keywords..."
-            className="w-full pl-12 pr-12 py-4 rounded-2xl glass-panel focus:border-[#f43f5e] text-white text-sm sm:text-base placeholder-[#64748b] focus:outline-none focus:ring-2 focus:ring-[#f43f5e]/25 transition-all"
+            className="w-full pl-12 pr-12 py-4 rounded-2xl glass-panel focus:border-[#2563eb] text-white text-sm sm:text-base placeholder-[#64748b] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/25 transition-all"
           />
           {query && (
             <button
@@ -125,7 +125,7 @@ export default function SearchPage({
             <button
               key={tag}
               onClick={() => setQuery(tag)}
-              className="px-2 py-0.5 rounded-md bg-[#181826] hover:bg-[#222234] border border-[#2a2a3c] text-[#cbd5e1] hover:text-[#F04452] transition-colors cursor-pointer"
+              className="px-2 py-0.5 rounded-md bg-[#181826] hover:bg-[#222234] border border-[#2a2a3c] text-[#cbd5e1] hover:text-[#2563eb] transition-colors cursor-pointer"
             >
               {tag}
             </button>
@@ -139,7 +139,7 @@ export default function SearchPage({
           <button
             onClick={() => setMediaTab('movies')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-              mediaTab === 'movies' ? 'bg-[#F04452] text-white' : 'text-[#94a3b8] hover:text-white'
+              mediaTab === 'movies' ? 'bg-[#2563eb] text-white' : 'text-[#94a3b8] hover:text-white'
             }`}
           >
             <Film className="w-3.5 h-3.5" />
@@ -213,7 +213,7 @@ export default function SearchPage({
       <div className="flex items-center justify-between mb-6 px-1">
         <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
           {query ? (
-            <span>Search Results for "<span className="text-[#F04452]">{query}</span>"</span>
+            <span>Search Results for "<span className="text-[#2563eb]">{query}</span>"</span>
           ) : (
             <span>{mediaTab === 'series' ? 'Browse All Web Series' : 'Browse All Movies'}</span>
           )}
@@ -232,12 +232,12 @@ export default function SearchPage({
         </div>
       ) : error ? (
         <div className="py-16 text-center bg-[#14141e] rounded-3xl border border-[#ef4444]/30 p-8 max-w-md mx-auto my-6 space-y-3">
-          <AlertCircle className="w-10 h-10 text-[#F04452] mx-auto" />
+          <AlertCircle className="w-10 h-10 text-[#2563eb] mx-auto" />
           <h3 className="text-base font-bold text-white">Search Unavailable</h3>
           <p className="text-xs text-[#94a3b8]">{error}</p>
           <button
             onClick={runSearch}
-            className="px-4 py-2 rounded-xl bg-[#F04452] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-2"
+            className="px-4 py-2 rounded-xl bg-[#2563eb] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-2"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Retry
@@ -265,7 +265,7 @@ export default function SearchPage({
               <button
                 onClick={() => runSearch(page + 1, true)}
                 disabled={loadingMore}
-                className="px-6 py-2.5 rounded-xl bg-[#1e1e2c] hover:bg-[#F04452] disabled:opacity-60 border border-[#2e2e42] hover:border-[#F04452] text-white text-xs font-bold transition-colors cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-[#1e1e2c] hover:bg-[#2563eb] disabled:opacity-60 border border-[#2e2e42] hover:border-[#2563eb] text-white text-xs font-bold transition-colors cursor-pointer"
               >
                 {loadingMore ? 'Loading more...' : `Load More Results (${results.length} of ${totalResults})`}
               </button>
@@ -287,7 +287,7 @@ export default function SearchPage({
               setSelectedGenre('');
               setMinRating('');
             }}
-            className="px-4 py-2 rounded-xl bg-[#F04452] text-white text-xs font-semibold cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#2563eb] text-white text-xs font-semibold cursor-pointer"
           >
             Reset Filters
           </button>

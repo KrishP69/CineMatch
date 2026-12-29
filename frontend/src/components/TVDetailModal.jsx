@@ -333,7 +333,7 @@ export default function TVDetailModal({
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-md animate-in fade-in duration-200">
         <div className="w-full max-w-4xl bg-[#14141c] rounded-3xl border border-[#262638] p-8 space-y-6">
           <div className="w-full h-72 skeleton rounded-2xl" />
           <div className="space-y-3">
@@ -348,14 +348,14 @@ export default function TVDetailModal({
 
   if (error || !show) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-md">
         <div className="max-w-md w-full bg-[#161622] border border-[#2a2a3e] p-6 rounded-2xl text-center space-y-4">
-          <AlertCircle className="w-12 h-12 text-[#F04452] mx-auto" />
+          <AlertCircle className="w-12 h-12 text-[#2563eb] mx-auto" />
           <h2 className="text-xl font-bold text-white">Show Not Found</h2>
           <p className="text-sm text-[#94a3b8]">{error || 'Unable to retrieve show information.'}</p>
           <button
             onClick={onClose}
-            className="px-5 py-2.5 bg-[#F04452] hover:bg-[#d93442] text-white font-bold rounded-xl text-sm transition-colors cursor-pointer"
+            className="px-5 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold rounded-xl text-sm transition-colors cursor-pointer"
           >
             Close
           </button>
@@ -384,7 +384,7 @@ export default function TVDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-900/45 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="relative w-full max-w-5xl bg-[#14141e] border border-[#28283c] rounded-3xl overflow-hidden shadow-2xl my-auto text-[#f8fafc] max-h-[92vh] flex flex-col">
@@ -392,7 +392,7 @@ export default function TVDetailModal({
         {/* Floating Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-30 p-2.5 rounded-full bg-black/70 hover:bg-[#F04452] text-white border border-white/20 transition-all cursor-pointer shadow-lg"
+          className="absolute top-4 right-4 z-30 p-2.5 rounded-full bg-black/70 hover:bg-[#2563eb] text-white border border-white/20 transition-all cursor-pointer shadow-lg"
           title="Close (Esc)"
         >
           <X className="w-5 h-5" />
@@ -473,8 +473,8 @@ export default function TVDetailModal({
                   onClick={handleToggleWatchlist}
                   className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer ${
                     isSavedInWatchlist
-                      ? 'bg-[#F04452] text-white shadow-lg shadow-[#F04452]/20'
-                      : 'bg-[#262638] hover:bg-[#F04452] text-white border border-white/10'
+                      ? 'bg-[#2563eb] text-white shadow-lg shadow-[#2563eb]/20'
+                      : 'bg-[#262638] hover:bg-[#2563eb] text-white border border-white/10'
                   }`}
                 >
                   {isSavedInWatchlist ? <Check className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
@@ -486,7 +486,7 @@ export default function TVDetailModal({
                     onClick={() => onWatchProviders(show)}
                     className="px-4 py-2.5 rounded-xl bg-[#262638] hover:bg-[#32324a] text-white border border-white/10 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer"
                   >
-                    <Tv className="w-4 h-4 text-[#F04452]" />
+                    <Tv className="w-4 h-4 text-[#2563eb]" />
                     <span>Where to Watch</span>
                   </button>
                 )}
@@ -534,7 +534,7 @@ export default function TVDetailModal({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="md:col-span-2 space-y-3">
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Film className="w-4 h-4 text-[#F04452]" />
+                  <Film className="w-4 h-4 text-[#2563eb]" />
                   Overview
                 </h3>
                 <p className="text-sm sm:text-base text-[#cbd5e1] leading-relaxed">
@@ -701,7 +701,7 @@ export default function TVDetailModal({
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h3 className="text-lg font-black text-white flex items-center gap-2">
-                    <MessageSquare className="w-5 h-5 text-[#F04452]" />
+                    <MessageSquare className="w-5 h-5 text-[#2563eb]" />
                     Audience Reviews & Community Score
                   </h3>
                   <p className="text-xs text-[#94a3b8]">Share your thoughts with CineMatch enthusiasts</p>
@@ -744,7 +744,7 @@ export default function TVDetailModal({
                       if (!isAuthenticated) onOpenAuth();
                       else setIsWritingReview(true);
                     }}
-                    className="px-5 py-2.5 bg-[#F04452] hover:bg-[#d93442] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer flex items-center gap-2 shadow"
+                    className="px-5 py-2.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer flex items-center gap-2 shadow"
                   >
                     <MessageSquare className="w-4 h-4" />
                     Write a Review
@@ -794,7 +794,7 @@ export default function TVDetailModal({
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
                     required
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#222234] border border-[#34344e] text-white text-xs focus:outline-none focus:border-[#F04452]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#222234] border border-[#34344e] text-white text-xs focus:outline-none focus:border-[#2563eb]"
                   />
                   <textarea
                     placeholder="Write your in-depth review here..."
@@ -802,7 +802,7 @@ export default function TVDetailModal({
                     value={formContent}
                     onChange={(e) => setFormContent(e.target.value)}
                     required
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#222234] border border-[#34344e] text-white text-xs focus:outline-none focus:border-[#F04452]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#222234] border border-[#34344e] text-white text-xs focus:outline-none focus:border-[#2563eb]"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <label className="flex items-center gap-2 text-xs text-[#cbd5e1] cursor-pointer">
@@ -810,7 +810,7 @@ export default function TVDetailModal({
                         type="checkbox"
                         checked={formSpoilers}
                         onChange={(e) => setFormSpoilers(e.target.checked)}
-                        className="rounded accent-[#F04452]"
+                        className="rounded accent-[#2563eb]"
                       />
                       <span>Contains spoilers</span>
                     </label>
@@ -826,7 +826,7 @@ export default function TVDetailModal({
                       <button
                         type="submit"
                         disabled={submittingReview}
-                        className="px-5 py-2 rounded-xl bg-[#F04452] hover:bg-[#d93442] text-white text-xs font-bold transition-colors cursor-pointer"
+                        className="px-5 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold transition-colors cursor-pointer"
                       >
                         {submittingReview ? 'Publishing...' : 'Submit Review'}
                       </button>

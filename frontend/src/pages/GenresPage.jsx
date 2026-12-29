@@ -202,13 +202,13 @@ export default function GenresPage({
         <div>
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-              <Film className="w-3.5 h-3.5 text-[#F04452]" />
+              <Film className="w-3.5 h-3.5 text-[#2563eb]" />
               Select Genres ({selectedGenres.length} selected)
             </span>
             {selectedGenres.length > 0 && (
               <button
                 onClick={() => setSelectedGenres([])}
-                className="text-[10px] text-[#F04452] hover:underline cursor-pointer"
+                className="text-[10px] text-[#2563eb] hover:underline cursor-pointer"
               >
                 Clear
               </button>
@@ -224,7 +224,7 @@ export default function GenresPage({
                   onClick={() => toggleItem(selectedGenres, setSelectedGenres, g)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                     active
-                      ? 'bg-[#F04452] text-white shadow-md shadow-[#F04452]/20'
+                      ? 'bg-[#2563eb] text-white shadow-md shadow-[#2563eb]/20'
                       : 'bg-[#1c1c28] hover:bg-[#252538] text-[#cbd5e1] border border-[#2c2c3e]'
                   }`}
                 >
@@ -329,7 +329,7 @@ export default function GenresPage({
               step="0.1"
               value={minRating}
               onChange={(e) => setMinRating(parseFloat(e.target.value))}
-              className="w-full accent-[#F04452] cursor-pointer"
+              className="w-full accent-[#2563eb] cursor-pointer"
             />
           </div>
 
@@ -368,7 +368,7 @@ export default function GenresPage({
             <select
               value={streamingPlatform}
               onChange={(e) => setStreamingPlatform(e.target.value)}
-              className="w-full bg-[#14141e] border border-[#2e2e42] text-xs font-semibold text-white px-3 py-2 rounded-xl focus:outline-none focus:border-[#F04452] cursor-pointer"
+              className="w-full bg-[#14141e] border border-[#2e2e42] text-xs font-semibold text-white px-3 py-2 rounded-xl focus:outline-none focus:border-[#2563eb] cursor-pointer"
             >
               {STREAMING_PLATFORMS.map((plat) => (
                 <option key={plat} value={plat} className="bg-[#14141e]">
@@ -403,12 +403,12 @@ export default function GenresPage({
         </div>
       ) : error ? (
         <div className="py-16 text-center bg-[#14141e] rounded-3xl border border-[#ef4444]/30 p-8 space-y-3">
-          <AlertCircle className="w-10 h-10 text-[#F04452] mx-auto" />
+          <AlertCircle className="w-10 h-10 text-[#2563eb] mx-auto" />
           <h3 className="text-base font-bold text-white">Discovery Lab Temporarily Unavailable</h3>
           <p className="text-xs text-[#94a3b8] max-w-md mx-auto">{error}</p>
           <button
             onClick={fetchDiscoveryMovies}
-            className="px-5 py-2.5 rounded-xl bg-[#F04452] hover:bg-[#d63340] text-white text-xs font-bold shadow-md cursor-pointer inline-flex items-center gap-2"
+            className="px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold shadow-md cursor-pointer inline-flex items-center gap-2"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Retry
@@ -438,7 +438,7 @@ export default function GenresPage({
               <button
                 onClick={() => fetchDiscoveryMovies(page + 1, true)}
                 disabled={loadingMore}
-                className="px-6 py-2.5 rounded-xl bg-[#1e1e2c] hover:bg-[#F04452] disabled:opacity-60 border border-[#2e2e42] hover:border-[#F04452] text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#1e1e2c] hover:bg-[#2563eb] disabled:opacity-60 border border-[#2e2e42] hover:border-[#2563eb] text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2"
               >
                 {loadingMore ? 'Loading more...' : `Load More Titles (${movies.length} of ${totalCount})`}
               </button>
@@ -456,7 +456,7 @@ export default function GenresPage({
           </p>
           <button
             onClick={handleResetFilters}
-            className="px-5 py-2.5 rounded-xl bg-[#F04452] text-white text-xs font-bold shadow-md cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#2563eb] text-white text-xs font-bold shadow-md cursor-pointer"
           >
             Reset Filters
           </button>

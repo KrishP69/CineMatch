@@ -254,7 +254,7 @@ export default function MovieDetailModal({
   const communityCount = ratingsSummary?.community?.total_ratings || 0;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 md:p-8 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 md:p-8 animate-in fade-in duration-200">
       <div className="fixed inset-0" onClick={onClose} />
 
       <div className="relative z-10 w-full max-w-4xl bg-[#14141e] border border-[#2c2c3c] rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col my-auto">
@@ -328,7 +328,7 @@ export default function MovieDetailModal({
                     className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                       inWatchlist
                         ? 'bg-[#10b981] text-white shadow-md'
-                        : 'bg-[#F04452] hover:bg-[#d63340] text-white shadow-lg shadow-[#F04452]/25'
+                        : 'bg-[#2563eb] hover:bg-[#1d4ed8] text-white shadow-lg shadow-[#2563eb]/25'
                     }`}
                   >
                     {inWatchlist ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -370,12 +370,12 @@ export default function MovieDetailModal({
 
                 {/* 2. CineMatch Community Average */}
                 <div className="flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-[#26263a] pb-3 sm:pb-0 sm:pr-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#F04452]/20 border border-[#F04452]/40 flex items-center justify-center text-[#F04452] font-black text-xs">
+                  <div className="w-10 h-10 rounded-xl bg-[#2563eb]/20 border border-[#2563eb]/40 flex items-center justify-center text-[#2563eb] font-black text-xs">
                     CM
                   </div>
                   <div>
                     <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 text-[#F04452] fill-current" />
+                      <Star className="w-4 h-4 text-[#2563eb] fill-current" />
                       <span className="text-base font-extrabold text-white">
                         {communityAvg ? communityAvg.toFixed(1) : '8.6'}
                       </span>
@@ -479,7 +479,7 @@ export default function MovieDetailModal({
               <div className="pt-6 border-t border-[#242434]">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <Tv className="w-5 h-5 text-[#F04452]" />
+                    <Tv className="w-5 h-5 text-[#2563eb]" />
                     <h3 className="text-base font-bold text-white">Where to Watch in {selectedCountry.name}</h3>
                     {providers?.is_live ? (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#10b981]/20 text-[#10b981] border border-[#10b981]/30">
@@ -518,7 +518,7 @@ export default function MovieDetailModal({
                         href={p.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-between p-3 rounded-xl bg-[#1a1a26] hover:bg-[#222234] border border-[#2c2c3e] hover:border-[#F04452] transition-all"
+                        className="flex items-center justify-between p-3 rounded-xl bg-[#1a1a26] hover:bg-[#222234] border border-[#2c2c3e] hover:border-[#2563eb] transition-all"
                       >
                         <div className="flex items-center gap-3">
                           {p.logo && <img src={p.logo} alt={p.name} className="w-8 h-8 rounded-lg object-cover" />}
@@ -527,7 +527,7 @@ export default function MovieDetailModal({
                             <span className="text-[10px] text-[#10b981]">Subscription</span>
                           </div>
                         </div>
-                        <ExternalLink className="w-3.5 h-3.5 text-[#F04452]" />
+                        <ExternalLink className="w-3.5 h-3.5 text-[#2563eb]" />
                       </a>
                     ))}
                   </div>
@@ -625,7 +625,7 @@ export default function MovieDetailModal({
                             onClick={() => setFormRating(num)}
                             className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                               formRating === num
-                                ? 'bg-[#F04452] text-white'
+                                ? 'bg-[#2563eb] text-white'
                                 : 'bg-[#1e1e2c] text-[#94a3b8] hover:text-white'
                             }`}
                           >
@@ -652,7 +652,7 @@ export default function MovieDetailModal({
                           type="checkbox"
                           checked={formSpoilers}
                           onChange={(e) => setFormSpoilers(e.target.checked)}
-                          className="rounded bg-[#12121c] border-[#38384a] text-[#F04452] focus:ring-0"
+                          className="rounded bg-[#12121c] border-[#38384a] text-[#2563eb] focus:ring-0"
                         />
                         <span>Contains Spoilers (Will blur text for other users)</span>
                       </label>
@@ -668,7 +668,7 @@ export default function MovieDetailModal({
                         <button
                           type="submit"
                           disabled={submittingReview}
-                          className="px-4 py-1.5 rounded-xl bg-[#F04452] hover:bg-[#d63340] text-xs font-bold text-white shadow-md cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                          className="px-4 py-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-xs font-bold text-white shadow-md cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>{submittingReview ? 'Publishing...' : 'Publish Review'}</span>
@@ -799,7 +799,7 @@ export default function MovieDetailModal({
                       <div
                         key={sim.id}
                         onClick={() => onSelectMovie(sim)}
-                        className="group bg-[#181824] rounded-xl overflow-hidden border border-[#28283a] hover:border-[#F04452] p-1.5 cursor-pointer transition-all"
+                        className="group bg-[#181824] rounded-xl overflow-hidden border border-[#28283a] hover:border-[#2563eb] p-1.5 cursor-pointer transition-all"
                       >
                         <img
                           src={sim.poster_path}

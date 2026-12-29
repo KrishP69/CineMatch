@@ -284,7 +284,7 @@ export default function WatchlistPage({
           </p>
           <button
             onClick={onNavigateDiscover}
-            className="px-6 py-3 rounded-xl bg-[#F04452] hover:bg-[#d63340] text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#F04452]/20 transition-all cursor-pointer"
+            className="px-6 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#2563eb]/20 transition-all cursor-pointer"
           >
             Explore Discover Catalog
           </button>

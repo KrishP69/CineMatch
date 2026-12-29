@@ -231,7 +231,7 @@ export default function SeriesPage({
         </div>
       ) : error ? (
         <div className="p-8 rounded-3xl bg-[#161622] border border-[#2a2a3e] text-center space-y-4 max-w-lg mx-auto">
-          <AlertCircle className="w-12 h-12 text-[#F04452] mx-auto" />
+          <AlertCircle className="w-12 h-12 text-[#2563eb] mx-auto" />
           <h3 className="text-lg font-bold text-white">Unable to Load Series</h3>
           <p className="text-xs text-[#94a3b8]">{error}</p>
           <button

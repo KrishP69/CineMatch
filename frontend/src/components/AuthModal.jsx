@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   X, User, Sparkles, LogOut, Heart, Eye,
-  Bookmark, ShieldCheck, Cpu, KeyRound, Mail, AlertCircle, ArrowRight
+  Bookmark, ShieldCheck, Cpu, KeyRound, Mail, AlertCircle, ArrowRight, Layers
 } from 'lucide-react';
 import { api, setAuthToken } from '../services/api';
 
@@ -17,7 +17,7 @@ export default function AuthModal({
   stats = {},
   modelTelemetry = null,
 }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [mode, setMode] = useState('login');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -40,7 +40,6 @@ export default function AuthModal({
     e.preventDefault();
     setError('');
     setLoading(true);
-
     try {
       if (mode === 'register') {
         const res = await api.register(username, email, password, avatar);
@@ -81,135 +80,119 @@ export default function AuthModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-[#161622] rounded-3xl border border-[#2e2e42] shadow-2xl overflow-hidden p-6 sm:p-8">
-        
-        {/* Ambient Glow */}
-        <div className="absolute -top-20 -right-20 w-44 h-44 bg-[#F04452]/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-44 h-44 bg-[#38bdf8]/15 rounded-full blur-3xl pointer-events-none" />
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-md animate-in fade-in duration-200"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="relative w-full max-w-md bg-white/95 backdrop-blur-2xl rounded-[28px] border border-white shadow-[0_36px_90px_-24px_rgba(11,18,32,0.3)] overflow-hidden p-6 sm:p-8">
 
-        {/* Close button */}
+        <div className="absolute -top-20 -right-20 w-44 h-44 bg-[#38bdf8]/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 -left-20 w-44 h-44 bg-[#2dd4bf]/20 rounded-full blur-3xl pointer-events-none" />
+
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#20202e] hover:bg-[#2c2c3e] border border-[#34344a] text-[#94a3b8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-[#0b1220] text-[#475569] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
         {user && user.isLoggedIn ? (
-          /* Profile Details View */
-          <div>
+          <div className="relative z-10">
             <div className="flex items-center gap-4 mb-6">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#F04452] to-[#ff6b77] flex items-center justify-center text-3xl shadow-lg shadow-[#F04452]/25">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#2563eb] via-[#4f46e5] to-[#0d9488] flex items-center justify-center text-3xl shadow-lg shadow-blue-500/25">
                 {user.avatar || '🍿'}
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-bold text-white">{user.username || user.name}</h2>
-                  <span className="bg-[#10b981]/20 text-[#10b981] text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3" /> {user.isGuest ? 'Guest' : 'Authenticated'}
+                  <h2 className="font-display text-xl font-bold text-[#0b1220]">{user.username || user.name}</h2>
+                  <span className="bg-[#ccfbf1] text-[#0f766e] text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <ShieldCheck className="w-3 h-3" /> {user.isGuest ? 'Guest' : 'Verified'}
                   </span>
                 </div>
-                <p className="text-xs text-[#94a3b8] mt-0.5">{user.email}</p>
+                <p className="text-xs text-[#64748b] mt-0.5 font-medium">{user.email}</p>
               </div>
             </div>
 
-            {/* Interaction Stats */}
             <div className="grid grid-cols-3 gap-2.5 mb-6">
-              <div className="bg-[#1a1a28] p-3 rounded-2xl border border-[#28283a] text-center">
-                <Bookmark className="w-4 h-4 text-[#a855f7] mx-auto mb-1" />
-                <p className="text-base font-extrabold text-white">{stats.watchlistCount || 0}</p>
-                <p className="text-[10px] text-[#94a3b8] uppercase font-semibold">Watchlist</p>
+              <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200/80 text-center">
+                <Bookmark className="w-4 h-4 text-[#4f46e5] mx-auto mb-1" />
+                <p className="font-display text-base font-bold text-[#0b1220]">{stats.watchlistCount || 0}</p>
+                <p className="text-[10px] text-[#64748b] uppercase font-bold">Saved</p>
               </div>
-
-              <div className="bg-[#1a1a28] p-3 rounded-2xl border border-[#28283a] text-center">
-                <Eye className="w-4 h-4 text-[#3b82f6] mx-auto mb-1" />
-                <p className="text-base font-extrabold text-white">{stats.watchedCount || 0}</p>
-                <p className="text-[10px] text-[#94a3b8] uppercase font-semibold">Watched</p>
+              <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200/80 text-center">
+                <Eye className="w-4 h-4 text-[#2563eb] mx-auto mb-1" />
+                <p className="font-display text-base font-bold text-[#0b1220]">{stats.watchedCount || 0}</p>
+                <p className="text-[10px] text-[#64748b] uppercase font-bold">Watched</p>
               </div>
-
-              <div className="bg-[#1a1a28] p-3 rounded-2xl border border-[#28283a] text-center">
-                <Heart className="w-4 h-4 text-[#ec4899] mx-auto mb-1" />
-                <p className="text-base font-extrabold text-white">{stats.likedCount || 0}</p>
-                <p className="text-[10px] text-[#94a3b8] uppercase font-semibold">Liked</p>
+              <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200/80 text-center">
+                <Heart className="w-4 h-4 text-[#0d9488] mx-auto mb-1" />
+                <p className="font-display text-base font-bold text-[#0b1220]">{stats.likedCount || 0}</p>
+                <p className="text-[10px] text-[#64748b] uppercase font-bold">Liked</p>
               </div>
             </div>
 
-            {/* Model Telemetry */}
-            <div className="p-4 rounded-2xl bg-[#141420] border border-[#2a2a3e] mb-6 space-y-2">
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-[#eff6ff] to-[#f0fdfa] border border-[#bfdbfe] mb-6 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#fbbf24]" />
-                  AI Taste Engine Status
+                <span className="text-xs font-bold text-[#0b1220] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#2563eb]" />
+                  AI Taste Engine
                 </span>
-                <span className="text-[10px] text-[#10b981] font-mono bg-[#10b981]/10 px-2 py-0.5 rounded">
+                <span className="text-[10px] text-[#0f766e] font-mono font-bold bg-[#ccfbf1] px-2 py-0.5 rounded-full">
                   {modelTelemetry?.model_version || 'Active'}
                 </span>
               </div>
-              <p className="text-xs text-[#cbd5e1] leading-relaxed">
+              <p className="text-xs text-[#334155] leading-relaxed font-medium">
                 {modelTelemetry?.taste_summary || 'Model continuously calibrated to your viewing choices.'}
               </p>
-              <div className="pt-2 border-t border-[#262638] flex items-center justify-between text-[11px] text-[#94a3b8]">
-                <span className="flex items-center gap-1 text-[#38bdf8]">
+              <div className="pt-2 border-t border-blue-200/60 flex items-center justify-between text-[11px] text-[#475569]">
+                <span className="flex items-center gap-1 text-[#2563eb] font-semibold">
                   <Cpu className="w-3.5 h-3.5" />
-                  Hybrid Recommendation Engine
+                  Hybrid Recommendation
                 </span>
-                <span className="text-white font-mono">TF-IDF + NCF</span>
+                <span className="text-[#0b1220] font-mono font-bold">TF-IDF + ML32M</span>
               </div>
             </div>
 
-            {/* Actions */}
             <div className="flex flex-col gap-2.5">
               <button
-                onClick={() => {
-                  onClose();
-                  onOpenMCQ();
-                }}
-                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#F04452] to-[#e03444] hover:from-[#d63340] hover:to-[#c22838] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#F04452]/20 transition-all cursor-pointer"
+                onClick={() => { onClose(); onOpenMCQ(); }}
+                className="btn-cobalt w-full py-3 px-4 rounded-full text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
-                Retune Personalization MCQ Quiz
+                Retune AI Taste Quiz
               </button>
 
               <button
-                onClick={() => {
-                  setAuthToken(null);
-                  onLogout();
-                  onClose();
-                }}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#20202e] hover:bg-[#28283a] border border-[#303044] text-[#cbd5e1] hover:text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                onClick={() => { setAuthToken(null); onLogout(); onClose(); }}
+                className="w-full py-2.5 px-4 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[#334155] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5 text-[#ef4444]" />
+                <LogOut className="w-3.5 h-3.5 text-[#475569]" />
                 Log Out
               </button>
             </div>
           </div>
         ) : (
-          /* Sign In / Sign Up Form */
-          <div>
+          <div className="relative z-10">
             <div className="text-center mb-6">
-              <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-[#F04452] to-[#ff6b77] flex items-center justify-center mx-auto mb-3 text-2xl shadow-lg shadow-[#F04452]/25">
-                <User className="w-6 h-6 text-white" />
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563eb] via-[#4f46e5] to-[#0d9488] flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-500/25">
+                <Layers className="w-6 h-6 text-white" />
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-                {mode === 'login' ? 'Welcome Back to CineMatch' : 'Join CineMatch Community'}
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0b1220] tracking-[-0.03em]">
+                {mode === 'login' ? 'Welcome Back' : 'Create Your Account'}
               </h2>
-              <p className="text-xs text-[#94a3b8] mt-1 max-w-xs mx-auto">
+              <p className="text-xs text-[#64748b] mt-1 max-w-xs mx-auto font-medium">
                 {mode === 'login'
-                  ? 'Sign in to sync your reviews, ratings, and continuous AI recommendations.'
-                  : 'Create an account to rate movies, write reviews with sentiment analysis, and train your neural taste profile.'}
+                  ? 'Sign in to sync your watchlist, ratings, reviews & episode progress.'
+                  : 'Save everything permanently in PostgreSQL across all devices.'}
               </p>
             </div>
 
-            {/* Mode Switcher */}
-            <div className="flex items-center gap-1.5 p-1 bg-[#14141e] rounded-xl border border-[#28283a] mb-5">
+            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-full border border-slate-200/80 mb-5">
               <button
                 type="button"
                 onClick={() => { setMode('login'); setError(''); }}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  mode === 'login'
-                    ? 'bg-[#F04452] text-white shadow-sm'
-                    : 'text-[#94a3b8] hover:text-white'
+                className={`flex-1 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  mode === 'login' ? 'bg-[#0b1220] text-white shadow-sm' : 'text-[#64748b] hover:text-[#0b1220]'
                 }`}
               >
                 Sign In
@@ -217,10 +200,8 @@ export default function AuthModal({
               <button
                 type="button"
                 onClick={() => { setMode('register'); setError(''); }}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  mode === 'register'
-                    ? 'bg-[#F04452] text-white shadow-sm'
-                    : 'text-[#94a3b8] hover:text-white'
+                className={`flex-1 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  mode === 'register' ? 'bg-[#0b1220] text-white shadow-sm' : 'text-[#64748b] hover:text-[#0b1220]'
                 }`}
               >
                 Create Account
@@ -228,29 +209,26 @@ export default function AuthModal({
             </div>
 
             {error && (
-              <div className="p-3 mb-4 rounded-xl bg-[#ef4444]/15 border border-[#ef4444]/30 flex items-center gap-2 text-xs text-[#fca5a5]">
-                <AlertCircle className="w-4 h-4 flex-shrink-0 text-[#ef4444]" />
+              <div className="p-3 mb-4 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-2 text-xs text-amber-900 font-medium">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 text-amber-600" />
                 <span>{error}</span>
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
-              {/* Avatar Selector (Registration Only) */}
               {mode === 'register' && (
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#cbd5e1] mb-1">
-                    Choose Your Cinephile Avatar
+                  <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                    Choose Avatar
                   </label>
-                  <div className="flex items-center justify-between gap-1 p-1.5 bg-[#1a1a28] rounded-xl border border-[#2a2a3e]">
+                  <div className="flex items-center justify-between gap-1 p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
                     {AVATARS.map((av) => (
                       <button
                         key={av}
                         type="button"
                         onClick={() => setAvatar(av)}
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center text-base transition-transform cursor-pointer ${
-                          avatar === av
-                            ? 'bg-[#F04452] scale-110 shadow-md shadow-[#F04452]/30'
-                            : 'hover:bg-[#262638]'
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center text-base transition-all cursor-pointer ${
+                          avatar === av ? 'bg-[#2563eb] scale-110 shadow-md' : 'hover:bg-white'
                         }`}
                       >
                         {av}
@@ -260,10 +238,9 @@ export default function AuthModal({
                 </div>
               )}
 
-              {/* Username */}
               <div>
-                <label className="block text-[11px] font-semibold text-[#cbd5e1] mb-1">
-                  {mode === 'login' ? 'Username or Email' : 'Cinephile Username'}
+                <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                  {mode === 'login' ? 'Username or Email' : 'Username'}
                 </label>
                 <div className="relative">
                   <input
@@ -272,16 +249,15 @@ export default function AuthModal({
                     placeholder={mode === 'login' ? 'alex or alex@cinematch.ai' : 'alex_cinephile'}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#1a1a28] border border-[#2a2a3e] text-xs text-white placeholder-[#64748b] focus:outline-none focus:border-[#F04452]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-[#0b1220] placeholder-[#94a3b8] focus:outline-none focus:bg-white focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/15"
                   />
-                  <User className="w-3.5 h-3.5 text-[#64748b] absolute right-3.5 top-3.5" />
+                  <User className="w-3.5 h-3.5 text-[#94a3b8] absolute right-3.5 top-3" />
                 </div>
               </div>
 
-              {/* Email (Registration Only) */}
               {mode === 'register' && (
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#cbd5e1] mb-1">
+                  <label className="block text-[11px] font-bold text-[#334155] mb-1">
                     Email Address
                   </label>
                   <div className="relative">
@@ -291,16 +267,15 @@ export default function AuthModal({
                       placeholder="alex@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#1a1a28] border border-[#2a2a3e] text-xs text-white placeholder-[#64748b] focus:outline-none focus:border-[#F04452]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-[#0b1220] placeholder-[#94a3b8] focus:outline-none focus:bg-white focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/15"
                     />
-                    <Mail className="w-3.5 h-3.5 text-[#64748b] absolute right-3.5 top-3.5" />
+                    <Mail className="w-3.5 h-3.5 text-[#94a3b8] absolute right-3.5 top-3" />
                   </div>
                 </div>
               )}
 
-              {/* Password */}
               <div>
-                <label className="block text-[11px] font-semibold text-[#cbd5e1] mb-1">
+                <label className="block text-[11px] font-bold text-[#334155] mb-1">
                   Password
                 </label>
                 <div className="relative">
@@ -310,27 +285,26 @@ export default function AuthModal({
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#1a1a28] border border-[#2a2a3e] text-xs text-white placeholder-[#64748b] focus:outline-none focus:border-[#F04452]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-[#0b1220] placeholder-[#94a3b8] focus:outline-none focus:bg-white focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/15"
                   />
-                  <KeyRound className="w-3.5 h-3.5 text-[#64748b] absolute right-3.5 top-3.5" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#94a3b8] absolute right-3.5 top-3" />
                 </div>
               </div>
 
-              {/* Submit */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 rounded-xl bg-[#F04452] hover:bg-[#d63340] text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#F04452]/25 transition-all cursor-pointer mt-3 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="btn-cobalt w-full py-3 px-4 rounded-full text-white font-bold text-xs sm:text-sm transition-all cursor-pointer mt-2 disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                <span>{loading ? 'Authenticating...' : mode === 'login' ? 'Sign In to CineMatch' : 'Create Account'}</span>
+                <span>{loading ? 'Authenticating...' : mode === 'login' ? 'Sign In' : 'Create Account'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-              <div className="text-center pt-2">
+              <div className="text-center pt-1">
                 <button
                   type="button"
                   onClick={handleGuestLogin}
-                  className="text-xs text-[#94a3b8] hover:text-white underline cursor-pointer"
+                  className="text-xs text-[#64748b] hover:text-[#2563eb] font-semibold underline cursor-pointer"
                 >
                   Continue as Guest Explorer
                 </button>
@@ -338,7 +312,6 @@ export default function AuthModal({
             </form>
           </div>
         )}
-
       </div>
     </div>
   );
