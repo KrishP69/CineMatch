@@ -387,16 +387,18 @@ class TVService:
         per_page = max(1, min(100, int(per_page)))
         with get_db() as conn:
             cursor = conn.cursor()
-            # Never show corrupt 'TV Show <id>' placeholder rows in catalog listings
-            conditions = ["name NOT LIKE 'TV Show %'", "poster_path IS NOT NULL", "poster_path != ''"]
-            params = []
+            # Never show corrupt 'TV Show <id>' placeholder rows in catalog listings (bound param avoids psycopg2 % bug)
+            conditions = ["name NOT LIKE ?", "poster_path IS NOT NULL", "poster_path != ''"]
+            params = ["TV Show %"]
+            order_params = []
 
             if category == "top_rated" or sort_by == "rating":
                 # Bayesian weighted score so real classics (Breaking Bad, Chernobyl) outrank low-vote 2026 shows
                 order_by = "((tmdb_vote_count * 1.0) / (tmdb_vote_count + 500.0)) * tmdb_rating + (500.0 / (tmdb_vote_count + 500.0)) * 7.0 DESC, tmdb_vote_count DESC"
             elif category == "trending" or sort_by == "popularity":
                 # Demote daytime talk, news, and reality shows below scripted series on Trending
-                order_by = "CASE WHEN genres LIKE '%Talk%' OR genres LIKE '%News%' OR genres LIKE '%Reality%' THEN 1 ELSE 0 END ASC, popularity DESC, tmdb_rating DESC"
+                order_by = "CASE WHEN genres LIKE ? OR genres LIKE ? OR genres LIKE ? THEN 1 ELSE 0 END ASC, popularity DESC, tmdb_rating DESC"
+                order_params = ["%Talk%", "%News%", "%Reality%"]
             elif sort_by == "newest":
                 order_by = "first_air_date DESC"
             elif sort_by == "name":
@@ -420,7 +422,7 @@ class TVService:
 
             offset = (page - 1) * per_page
             data_query = f"SELECT * FROM tv_shows {where_clause} ORDER BY {order_by} LIMIT ? OFFSET ?"
-            query_params = params + [per_page, offset]
+            query_params = params + order_params + [per_page, offset]
 
             rows = cursor.execute(data_query, query_params).fetchall()
             shows = [self._format_show_row(r) for r in rows]
@@ -484,24 +486,28 @@ class TVService:
             cursor = conn.cursor()
             like_pat = f"%{query}%"
             where_sql = """
-            WHERE name NOT LIKE 'TV Show %'
+            WHERE name NOT LIKE ?
               AND (name LIKE ? OR original_name LIKE ? OR overview LIKE ? OR genres LIKE ? OR creators LIKE ?)
             """
-            params = [like_pat, like_pat, like_pat, like_pat, like_pat]
+            params = ["TV Show %", like_pat, like_pat, like_pat, like_pat, like_pat]
             total = cursor.execute(f"SELECT COUNT(*) FROM tv_shows {where_sql}", params).fetchone()[0]
+            exact_hits = cursor.execute(
+                "SELECT COUNT(*) FROM tv_shows WHERE name NOT LIKE ? AND LOWER(name) = LOWER(?)",
+                ["TV Show %", query],
+            ).fetchone()[0]
 
-        # If local catalog has fewer than 5 matches on page 1, pull real matches from TMDB (e.g. Dark 2017!)
-        if total < 5 and page == 1:
+        # If local catalog has few matches OR no exact title match on page 1, pull real matches from TMDB (e.g. Dark 2017!)
+        if page == 1 and (total < 5 or exact_hits == 0):
             self._search_tmdb_and_cache(query)
 
         with get_db() as conn:
             cursor = conn.cursor()
             like_pat = f"%{query}%"
             where_sql = """
-            WHERE name NOT LIKE 'TV Show %'
+            WHERE name NOT LIKE ?
               AND (name LIKE ? OR original_name LIKE ? OR overview LIKE ? OR genres LIKE ? OR creators LIKE ?)
             """
-            params = [like_pat, like_pat, like_pat, like_pat, like_pat]
+            params = ["TV Show %", like_pat, like_pat, like_pat, like_pat, like_pat]
 
             total = cursor.execute(f"SELECT COUNT(*) FROM tv_shows {where_sql}", params).fetchone()[0]
             offset = (page - 1) * per_page
