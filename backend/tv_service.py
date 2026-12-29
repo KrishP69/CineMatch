@@ -463,12 +463,17 @@ class TVService:
                 gmap = {int(g["id"]): g["name"] for g in (gr.json().get("genres") or [])} if gr.status_code == 200 else {}
                 self._cache["tv_genre_map"] = gmap
             with get_db() as conn:
-                for item in results:
+                for idx_item, item in enumerate(results):
                     if not item.get("id") or not item.get("poster_path"):
                         continue
                     item_copy = dict(item)
                     if not item_copy.get("genres") and item_copy.get("genre_ids"):
                         item_copy["genres"] = [gmap[int(gid)] for gid in item_copy["genre_ids"] if int(gid) in gmap]
+                    # Enrich top 5 matching live-search hits with full TMDB details so real seasons/genres/creators persist
+                    if idx_item < 5:
+                        full = self.fetch_tmdb_tv_details(int(item["id"]))
+                        if full:
+                            item_copy = full
                     self.upsert_tv_show(item_copy, conn=conn)
         except Exception as e:
             err_msg = str(e).replace(api_key, "***")
@@ -521,14 +526,36 @@ class TVService:
             rows = cursor.execute(data_sql, params + [query, f"{query}%", per_page, offset]).fetchall()
             shows = [self._format_show_row(r) for r in rows]
 
-            return {
-                "shows": shows,
-                "total": total,
-                "page": page,
-                "per_page": per_page,
-                "total_pages": max(1, (total + per_page - 1) // per_page),
-                "query": query
-            }
+        # Backfill full metadata for any top 5 search hit missing episode count/genres (e.g. previously cached live search rows)
+        if page == 1:
+            missing_meta_ids = [
+                int(s["tmdb_id"])
+                for s in shows[:5]
+                if s.get("tmdb_id") and (not s.get("number_of_episodes") or not s.get("genres"))
+                and f"tv_enrich_tried_{s['tmdb_id']}" not in self._cache
+            ]
+            if missing_meta_ids and self._get_api_key():
+                updated_any = False
+                for tid in missing_meta_ids:
+                    self._cache[f"tv_enrich_tried_{tid}"] = True
+                    full = self.fetch_tmdb_tv_details(tid)
+                    if full:
+                        with get_db() as conn:
+                            self.upsert_tv_show(full, conn=conn)
+                        updated_any = True
+                if updated_any:
+                    with get_db() as conn:
+                        rows = conn.cursor().execute(data_sql, params + [query, f"{query}%", per_page, offset]).fetchall()
+                        shows = [self._format_show_row(r) for r in rows]
+
+        return {
+            "shows": shows,
+            "total": total,
+            "page": page,
+            "per_page": per_page,
+            "total_pages": max(1, (total + per_page - 1) // per_page),
+            "query": query
+        }
 
     def get_seasons(self, tmdb_id: int) -> List[Dict[str, Any]]:
         """Returns all stored seasons for a show."""

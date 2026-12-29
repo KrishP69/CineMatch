@@ -78,31 +78,29 @@ def _expand_genre_targets(genre_name: str):
 
 class DiscoveryService:
     def _build_reason(self, movie, genres, moods, themes):
-        matched_aspects = []
         movie_genres = movie.get("genres") or []
         movie_genres_lower = {str(g).lower() for g in movie_genres}
-
+        parts = []
         if genres:
             matched_g = [g for g in genres if any(alias in movie_genres_lower for alias in _expand_genre_targets(g))]
             if matched_g:
-                matched_aspects.append(f"Genres ({', '.join(matched_g)})")
+                parts.append(matched_g[0])
+        elif movie_genres:
+            parts.append(movie_genres[0])
 
-        if moods or themes:
-            soup = str(movie.get("overview") or "").lower()
-            if moods:
-                matched_m = [mood for mood in moods if any(kw in soup for kw in MOOD_MAP.get(mood, (mood.lower(),)))]
-                if matched_m:
-                    matched_aspects.append(f"Mood ({', '.join(matched_m)})")
-            if themes:
-                matched_t = [th for th in themes if any(kw in soup for kw in THEME_MAP.get(th, (th.lower(),)))]
-                if matched_t:
-                    matched_aspects.append(f"Theme: {', '.join(matched_t)}")
+        soup = str(movie.get("overview") or "").lower()
+        if moods:
+            matched_m = next((mood for mood in moods if any(kw in soup for kw in MOOD_MAP.get(mood, (mood.lower(),)))), None)
+            if matched_m:
+                parts.append(matched_m)
+        if themes and len(parts) < 2:
+            matched_t = next((th for th in themes if any(kw in soup for kw in THEME_MAP.get(th, (th.lower(),)))), None)
+            if matched_t:
+                parts.append(matched_t)
 
-        if matched_aspects:
-            return f"Recommended because you selected {' + '.join(matched_aspects)}."
-        if genres and movie_genres:
-            return f"Curated match matching your genre tastes in {', '.join(movie_genres[:2])}."
-        return "High-affinity match based on your preferences and quality ratings."
+        if parts:
+            return " • ".join(parts[:2])
+        return "Top curated match"
 
     def discover_movies(
         self,
@@ -120,7 +118,8 @@ class DiscoveryService:
         liked_ids=None,
         sort_by="relevance",
         page=1,
-        per_page=18
+        per_page=18,
+        include_unindexed=False,
     ):
         genres = [str(g).strip() for g in (genres or []) if str(g).strip()]
         moods = [str(m).strip() for m in (moods or []) if str(m).strip()]
@@ -149,10 +148,16 @@ class DiscoveryService:
         top_heap = []
         total_count = 0
 
-        movies = movie_service.movies
+        movies_all = movie_service.movies
+        # Default to poster-bearing rich movies so Page 1 & Page 2 NEVER show blank white 7.5 stub cards
+        rich_movies = [m for m in movies_all if m.get("poster_path")]
+        movies = movies_all if include_unindexed else (rich_movies if rich_movies else movies_all)
+        wants_doc = any("documentary" in g.lower() for g in genres)
         for idx, m in enumerate(movies):
             mid = _safe_int(m.get("id"), -1)
             if mid in exclude_set:
+                continue
+            if not wants_doc and any(str(g).lower() == "documentary" for g in (m.get("genres") or ())):
                 continue
 
             vote_avg = _safe_float(m.get("vote_average"), 0.0)

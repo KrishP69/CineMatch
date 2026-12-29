@@ -100,10 +100,12 @@ export default function DiscoverPage({
     if (!seedId) return;
 
     let isMounted = true;
-    api.getSimilarMovies(seedId, 10)
+    const excludeList = Array.from(new Set([...(liked || []), ...(watched || [])].map(Number).filter(Boolean)));
+    api.getSimilarMovies(seedId, 10, excludeList)
       .then((res) => {
         if (isMounted && res.success) {
-          setBecauseWatchedMovies(res.recommendations);
+          const exclSet = new Set(excludeList);
+          setBecauseWatchedMovies((res.recommendations || []).filter((m) => !exclSet.has(Number(m.id))));
           // Look up title from seed
           api.getMovieDetail(seedId).then(d => {
             if (isMounted && d.movie) setBecauseMovieTitle(d.movie.title);

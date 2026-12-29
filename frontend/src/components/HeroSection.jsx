@@ -77,7 +77,7 @@ export default function HeroSection({
           <img
             src={backdropUrl}
             alt={title}
-            className="w-full h-full object-cover object-center opacity-22 saturate-[1.2] contrast-[1.02] scale-105 transition-transform duration-700"
+            className="w-full h-full object-cover object-center opacity-34 saturate-[1.2] contrast-[1.04] scale-105 transition-transform duration-700"
             style={{
               transform: `scale(1.07) translate3d(${(tilt.ry * -0.4).toFixed(1)}px, ${(tilt.rx * 0.35).toFixed(1)}px, 0)`,
             }}
@@ -85,7 +85,7 @@ export default function HeroSection({
               e.currentTarget.src = 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80';
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-white/95 via-[#f6f9ff]/88 to-[#ecfeff]/70" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/95 via-[#f6f9ff]/84 to-[#ecfeff]/42" />
           <div className="orb-drift-1 absolute -top-24 -left-16 w-72 h-72 rounded-full bg-[#38bdf8]/22 blur-[85px] pointer-events-none" />
           <div className="orb-drift-2 absolute -bottom-24 right-1/4 w-80 h-80 rounded-full bg-[#2dd4bf]/20 blur-[95px] pointer-events-none" />
         </div>
@@ -275,7 +275,14 @@ export default function HeroSection({
               const itemRating = item.vote_average != null && Number(item.vote_average) > 0
                 ? Number(item.vote_average).toFixed(1)
                 : null;
-              const itemDate = item.release_date || '';
+              const itemDate = (() => {
+                const raw = item.release_date || '';
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+                const d = new Date(`${raw}T00:00:00`);
+                return Number.isNaN(d.getTime())
+                  ? raw
+                  : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+              })();
               return (
                 <button
                   key={item.id}

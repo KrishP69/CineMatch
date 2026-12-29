@@ -99,11 +99,11 @@ export default function SeriesPage({
           <img
             src={formatImg(spotlightShow.backdrop_path || spotlightShow.poster_path)}
             alt={spotlightShow.name}
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-24 saturate-[1.2]"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-36 saturate-[1.22]"
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-white/96 via-[#f5f7ff]/88 to-[#eef2ff]/60" />
-          <div className="absolute inset-0 bg-gradient-to-t from-white/90 via-transparent to-white/25" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-[#f5f7ff]/82 to-[#eef2ff]/32" />
+          <div className="absolute inset-0 bg-gradient-to-t from-white/85 via-transparent to-white/18" />
 
           <div className="relative z-10 p-6 sm:p-10 max-w-2xl space-y-3">
             <div className="flex flex-wrap items-center gap-2">

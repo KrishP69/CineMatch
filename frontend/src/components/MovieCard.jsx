@@ -31,6 +31,8 @@ export default function MovieCard({
   const isTV = Boolean(movie.number_of_seasons || movie.first_air_date || (movie.name && !movie.title));
   const releaseDateStr = movie.release_date || movie.first_air_date || '';
   const isUpcoming = Boolean(movie.is_upcoming || (!isTV && releaseDateStr && releaseDateStr > TODAY_ISO));
+  const isTheatricalOnly = Boolean(movie.in_theatres_only);
+  const showSeasonsCount = isTV && (Number(movie.number_of_seasons) > 1 || (Number(movie.number_of_seasons) === 1 && Number(movie.number_of_episodes) > 0));
   const formattedReleaseDate = (() => {
     if (!releaseDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(releaseDateStr)) return null;
     const d = new Date(`${releaseDateStr}T00:00:00`);
@@ -158,6 +160,12 @@ export default function MovieCard({
                 </div>
               )}
 
+              {!isUpcoming && isTheatricalOnly && (
+                <div className="bg-[#0b1220]/90 text-[#5eead4] text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider uppercase keep-white">
+                  Theatres
+                </div>
+              )}
+
               {isTV && (
                 <div className="bg-[#4f46e5] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider flex items-center gap-1 keep-white">
                   <Tv className="w-2.5 h-2.5" />
@@ -172,7 +180,7 @@ export default function MovieCard({
                 </div>
               )}
 
-              {matchPct !== null && (
+              {matchPct !== null && matchPct >= 25 && (
                 <div className="bg-gradient-to-r from-[#2563eb] to-[#0d9488] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider keep-white">
                   {matchPct}%
                 </div>
@@ -193,7 +201,7 @@ export default function MovieCard({
               View Details
             </button>
 
-            {!isUpcoming && (
+            {!isUpcoming && !isTheatricalOnly && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -266,7 +274,7 @@ export default function MovieCard({
                   {year && <span className="font-semibold text-[#334155]">{year}</span>}
                   {year && primaryGenre && <span className="opacity-40">•</span>}
                   {primaryGenre && <span className="line-clamp-1">{primaryGenre}</span>}
-                  {movie.number_of_seasons && <span className="shrink-0 opacity-80">• {movie.number_of_seasons}S</span>}
+                  {showSeasonsCount && <span className="shrink-0 opacity-80">• {movie.number_of_seasons}S</span>}
                 </>
               )}
             </div>

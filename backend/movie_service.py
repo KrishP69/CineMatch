@@ -66,22 +66,38 @@ class MovieService:
         # Merge daily synced upcoming / new / trending movies (fresh dates & ratings)
         self.load_daily_snapshot()
 
-        # Fit TF-IDF on high-quality, poster-bearing, overview-bearing RELEASED movies only
-        # (prevents blank-poster 90s B-movies & unreleased placeholder titles from polluting AI recommendations)
+        # Fit TF-IDF on high-quality, poster-bearing, overview-bearing, RELEASED non-documentary movies only
+        # (prevents blank-poster 90s B-movies, documentaries, & unreleased placeholder titles from polluting AI recs)
         import datetime
         today_str = datetime.date.today().isoformat()
+        cutoff_45 = (datetime.date.today() - datetime.timedelta(days=45)).isoformat()
         corpus_map = {int(m["id"]): m for m in self.curated_movies if m.get("poster_path")}
         for mid in (self.now_playing_ids + self.trending_ids):
             dm = self.movies_dict.get(int(mid))
+            dm_genres = [str(g).lower() for g in (dm.get("genres") or [])] if dm else []
             if (
                 dm
                 and int(mid) not in corpus_map
                 and dm.get("poster_path")
                 and dm.get("overview")
                 and int(dm.get("vote_count") or 0) >= 20
+                and "documentary" not in dm_genres
                 and (not dm.get("release_date") or str(dm.get("release_date")) <= today_str)
             ):
+                # Tag brand-new theatrical releases (< 45 days old) so UI hides 'Stream Now'
+                if dm.get("release_date") and str(dm.get("release_date")) >= cutoff_45:
+                    dm["in_theatres_only"] = True
                 corpus_map[int(mid)] = dm
+
+        # Also tag any daily snapshot movie currently in now_playing or future-dated
+        for mid in self.now_playing_ids:
+            dm = self.movies_dict.get(int(mid))
+            if dm and dm.get("release_date") and str(dm.get("release_date")) >= cutoff_45:
+                dm["in_theatres_only"] = True
+        for mid in self.upcoming_ids:
+            dm = self.movies_dict.get(int(mid))
+            if dm and dm.get("release_date") and str(dm.get("release_date")) > today_str:
+                dm["is_upcoming"] = True
 
         corpus_list = list(corpus_map.values())
         recommender.fit(corpus_list)
@@ -482,7 +498,7 @@ class MovieService:
         pool = [m for m in (self.curated_movies or self.movies) if m.get("poster_path")]
         used_global = {int(hero["id"])} if hero else set()
 
-        def pick_unique(candidates, limit=12, min_fresh=6):
+        def pick_unique(candidates, limit=12, min_fresh=0):
             picked = []
             picked_ids = set()
             for m in candidates:
@@ -493,8 +509,7 @@ class MovieService:
                     used_global.add(mid)
                 if len(picked) >= limit:
                     return picked
-            # Backfill gently only if strictly fewer than min_fresh unique titles exist
-            if len(picked) < min_fresh:
+            if min_fresh and len(picked) < min_fresh:
                 for m in candidates:
                     mid = int(m["id"])
                     if mid not in picked_ids and (not hero or mid != int(hero["id"])):

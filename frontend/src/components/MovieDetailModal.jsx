@@ -37,6 +37,7 @@ export default function MovieDetailModal({
   liked = [],
   onToggleLiked,
   onSelectMovie,
+  onWatchProviders,
   user = null,
   onOpenAuth = () => {},
 }) {
@@ -496,20 +497,31 @@ export default function MovieDetailModal({
                       </span>
                     )}
                   </div>
-                  <select
-                    id="movie-detail-country"
+                  <div className="flex items-center gap-2">
+                    {onWatchProviders && (
+                      <button
+                        type="button"
+                        onClick={() => onWatchProviders(movie)}
+                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#eff6ff] text-[11px] font-bold text-[#1d4ed8] border border-[#bfdbfe] shadow-xs cursor-pointer whitespace-nowrap"
+                      >
+                        All Regions ↗
+                      </button>
+                    )}
+                    <select
+                      id="movie-detail-country"
                     name="country"
                     aria-label="Select streaming country"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
                     className="bg-white text-xs font-bold text-[#0b1220] px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-xs cursor-pointer"
                   >
-                    {COUNTRIES.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.flag} {c.name}
-                      </option>
-                    ))}
-                  </select>
+                      {COUNTRIES.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.flag} {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 {providers?.message && (

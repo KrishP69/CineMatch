@@ -204,10 +204,7 @@ export default function PersonalizationQuizModal({
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0b1220]/90 via-[#0b1220]/30 to-[#0b1220]/10" />
 
-                      <div className="relative z-10 flex items-center justify-between">
-                        <span className="text-[9px] font-bold uppercase tracking-wider text-white bg-white/20 backdrop-blur-md border border-white/25 px-1.5 py-0.5 rounded-md">
-                          {m.type}
-                        </span>
+                      <div className="relative z-10 flex items-center justify-end">
                         <div className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
                           isSelected
                             ? 'bg-[#2563eb] text-white shadow-md scale-105'
@@ -218,10 +215,15 @@ export default function PersonalizationQuizModal({
                       </div>
 
                       <div className="relative z-10">
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <span className="text-[8.5px] font-bold uppercase tracking-wider text-white bg-white/20 backdrop-blur-md border border-white/25 px-1.5 py-0.5 rounded shrink-0">
+                            {m.type}
+                          </span>
+                        </div>
                         <h4 className="font-display text-xs font-bold text-white line-clamp-1 drop-shadow">
                           {m.title}
                         </h4>
-                        <p className="text-[10px] text-slate-200 line-clamp-1 opacity-90">
+                        <p className="text-[10px] text-slate-200 line-clamp-2 leading-tight opacity-95">
                           {m.desc}
                         </p>
                       </div>
@@ -263,7 +265,7 @@ export default function PersonalizationQuizModal({
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {GENRE_OPTIONS.map((g) => {
                   const isSelected = selectedGenres.includes(g.name);
                   return (
@@ -279,7 +281,7 @@ export default function PersonalizationQuizModal({
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="text-lg shrink-0">{g.icon}</span>
-                        <span className="text-xs font-bold text-[#0b1220] truncate">{g.name}</span>
+                        <span className="text-xs font-bold text-[#0b1220] whitespace-nowrap">{g.name}</span>
                       </div>
                       <div className={`w-4.5 h-4.5 rounded-full flex items-center justify-center shrink-0 ${
                         isSelected ? 'bg-[#2563eb] text-white' : 'border border-slate-300'

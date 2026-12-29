@@ -208,7 +208,7 @@ class NeuralRecommenderService:
             m_copy = dict(movie)
             m_copy["neural_score"] = round(float(rank_score), 4)
             m_copy["similarity_score"] = round(float(pct / 100.0), 4)
-            m_copy["recommendation_reason"] = f"MovieLens 32M ({pct}% Match)"
+            m_copy["recommendation_reason"] = f"ML32M • {pct}% Match"
             scored_candidates.append(m_copy)
 
         scored_candidates.sort(key=lambda x: x["neural_score"], reverse=True)

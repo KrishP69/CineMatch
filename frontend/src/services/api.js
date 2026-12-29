@@ -91,7 +91,13 @@ export const api = {
   getGenres: () => fetchJSON('/genres'),
 
   // Content-Based ML Recommender for single movie
-  getSimilarMovies: (id, count = 10) => fetchJSON(`/recommend/${id}?count=${count}`),
+  getSimilarMovies: (id, count = 10, excludeIds = []) => {
+    const qs = new URLSearchParams({ count: String(count) });
+    if (Array.isArray(excludeIds) && excludeIds.length > 0) {
+      qs.append('exclude_ids', excludeIds.join(','));
+    }
+    return fetchJSON(`/recommend/${id}?${qs.toString()}`);
+  },
 
   // Personalized Content-Based ML Recommender from taste profile
   getPersonalizedRecommendations: ({ liked_movie_ids = [], watched_movie_ids = [], favorite_genres = [], count = 12 }) =>

@@ -313,6 +313,7 @@ export default function App() {
             liked={watchlistState.liked}
             onToggleLiked={watchlistState.toggleLiked}
             onSelectMovie={(movie) => handleSelectMovie(movie)}
+            onWatchProviders={handleWatchProviders}
             user={user}
             onOpenAuth={() => setAuthModalOpen(true)}
           />

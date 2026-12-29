@@ -287,7 +287,9 @@ def recommend_similar(movie_id):
     """
     try:
         count = _parse_int(request.args.get("count", 10), 10, min_val=1, max_val=50)
-        recommendations = recommender.recommend_similar_by_id(movie_id, top_n=count)
+        raw_excl = request.args.get("exclude_ids", "")
+        exclude_ids = [int(x) for x in raw_excl.split(",") if x.strip().isdigit()] if raw_excl else None
+        recommendations = recommender.recommend_similar_by_id(movie_id, top_n=count, exclude_ids=exclude_ids)
         return jsonify({
             "success": True,
             "target_movie_id": movie_id,
