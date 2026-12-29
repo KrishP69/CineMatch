@@ -216,15 +216,21 @@ class DiscoveryService:
                     if matched_t_count:
                         score += matched_t_count * inv_themes
 
-            score += (vote_avg / 10.0) * 0.15
+            # Weighted Bayesian rating prevents 1-vote 10.0 films from dominating Pulp Fiction / Dark Knight
+            vote_cnt = _safe_float(m.get("vote_count"), 0.0)
+            bayes_avg = (vote_cnt / (vote_cnt + 350.0)) * vote_avg + (350.0 / (vote_cnt + 350.0)) * 6.8
+            score += (bayes_avg / 10.0) * 0.15
+            # Strongly favor poster-bearing real movies in discovery results so Page 1 & Page 2 look rich
+            if m.get("poster_path"):
+                score += 0.28
             if mid in liked_set:
-                score += 0.10
+                score += 0.04
 
             pop = _safe_float(m.get("popularity"), 0.0)
             if sort_by == "rating":
-                sort_key = vote_avg
+                sort_key = bayes_avg + (0.5 if m.get("poster_path") else 0.0)
             elif sort_by == "release_date":
-                sort_key = year
+                sort_key = year + (0.5 if m.get("poster_path") else 0.0)
             elif sort_by == "popularity":
                 sort_key = pop
             else:

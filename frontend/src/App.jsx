@@ -134,17 +134,33 @@ export default function App() {
     }
   }, [hasOnboarded]);
 
-  // Global keyboard shortcut: Ctrl+K or Cmd+K to trigger instant search
+  // Global keyboard shortcuts: Ctrl/Cmd+K -> search, Escape -> close top-most modal (LIFO stack!)
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setActiveTab('search');
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (authModalOpen) {
+          setAuthModalOpen(false);
+        } else if (onboardingOpen) {
+          setOnboardingOpen(false);
+        } else if (selectedOttMovie) {
+          setSelectedOttMovie(null);
+        } else if (selectedTVId) {
+          setSelectedTVId(null);
+          navigate(TAB_TO_PATH[activeTab] || '/', true);
+        } else if (selectedMovieId) {
+          setSelectedMovieId(null);
+          navigate(TAB_TO_PATH[activeTab] || '/', true);
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [setActiveTab]);
+  }, [authModalOpen, onboardingOpen, selectedOttMovie, selectedTVId, selectedMovieId, activeTab, navigate, setActiveTab]);
 
   const handleSelectMovie = (movie) => {
     if (movie.number_of_seasons || (movie.name && !movie.title)) {
@@ -264,6 +280,7 @@ export default function App() {
               onWatchProviders={handleWatchProviders}
               watchlistState={watchlistState}
               onNavigateDiscover={() => setActiveTab('discover')}
+              onNavigateSeries={() => setActiveTab('series')}
             />
             </div>
           )}

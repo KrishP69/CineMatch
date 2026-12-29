@@ -157,7 +157,13 @@ class NeuralRecommenderService:
             self.is_loaded = False
 
     def _score_with_numpy(self, liked_tmdb_ids, candidate_movies, exclude_set):
-        liked_rows = [self.np_tmdb_to_row[int(mid)] for mid in liked_tmdb_ids if int(mid) in self.np_tmdb_to_row]
+        import datetime
+        today_str = datetime.date.today().isoformat()
+        liked_int = {int(mid) for mid in (liked_tmdb_ids or [])}
+        # Always exclude liked movies as well so we never recommend Interstellar after liking Interstellar
+        full_exclude = set(exclude_set).union(liked_int)
+
+        liked_rows = [self.np_tmdb_to_row[mid] for mid in liked_int if mid in self.np_tmdb_to_row]
         if liked_rows:
             user_vec = self.np_embeddings[liked_rows].mean(axis=0)
         else:
@@ -169,25 +175,40 @@ class NeuralRecommenderService:
 
         scores_all = self.np_embeddings @ user_vec
 
-        scored_candidates = []
-        for movie in candidate_movies:
-            mid = int(movie["id"])
-            if mid in exclude_set:
-                continue
+        # Prefer high-quality, poster-bearing, released movies with real votes (eliminates Looper blank cards & 1-vote 10.0s!)
+        rich_candidates = [
+            m for m in candidate_movies
+            if int(m["id"]) not in full_exclude
+            and m.get("poster_path")
+            and int(m.get("vote_count") or 0) >= 50
+            and (not m.get("release_date") or str(m.get("release_date")) <= today_str)
+        ]
+        pool = rich_candidates if len(rich_candidates) >= 20 else [
+            m for m in candidate_movies if int(m["id"]) not in full_exclude and m.get("poster_path")
+        ]
 
+        scored_candidates = []
+        for movie in pool:
+            mid = int(movie["id"])
             row_idx = self.np_tmdb_to_row.get(mid)
+            vote_avg = float(movie.get("vote_average") or 7.0)
+            vote_cnt = float(movie.get("vote_count") or 0.0)
+            bayes_r = (vote_cnt / (vote_cnt + 500.0)) * vote_avg + (500.0 / (vote_cnt + 500.0)) * 7.0
+
             if row_idx is not None:
                 raw_score = float(scores_all[row_idx])
+                # Slight quality tie-break
+                rank_score = raw_score * 0.85 + (bayes_r / 10.0) * 0.15
             else:
-                raw_score = float(movie.get("vote_average") or 7.5) / 10.0 * 0.72
+                raw_score = (bayes_r / 10.0) * 0.65
+                rank_score = raw_score * 0.72
 
             display_match = min(0.98, max(0.68, 0.65 + raw_score * 0.33))
+            pct = int(round(display_match * 100))
             m_copy = dict(movie)
-            m_copy["neural_score"] = round(float(raw_score), 4)
-            m_copy["similarity_score"] = round(float(display_match), 4)
-            m_copy["recommendation_reason"] = (
-                f"MovieLens 32M Collaborative Embedding ({int(display_match * 100)}% Match)"
-            )
+            m_copy["neural_score"] = round(float(rank_score), 4)
+            m_copy["similarity_score"] = round(float(pct / 100.0), 4)
+            m_copy["recommendation_reason"] = f"MovieLens 32M ({pct}% Match)"
             scored_candidates.append(m_copy)
 
         scored_candidates.sort(key=lambda x: x["neural_score"], reverse=True)

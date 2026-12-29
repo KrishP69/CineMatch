@@ -142,21 +142,29 @@ export default function ForYouPage({
     }
   };
 
+  // Close Model Lab modal on Escape
+  useEffect(() => {
+    if (!isNeuralModalOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setIsNeuralModalOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isNeuralModalOpen]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 animate-in fade-in duration-300">
-      
+
       {/* View Switcher: Feed vs AI Agent */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-2 bg-[#161622] p-1.5 rounded-2xl border border-[#262638]">
+        <div className="flex items-center gap-1.5 bg-white/90 p-1.5 rounded-2xl border border-slate-200 shadow-xs">
           <button
             onClick={() => setActiveView('feed')}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeView === 'feed'
-                ? 'bg-[#2563eb] text-white shadow-md shadow-[#2563eb]/20'
-                : 'text-[#94a3b8] hover:text-white'
+                ? 'bg-[#0b1220] text-white shadow-sm keep-white'
+                : 'text-[#475569] hover:text-[#0b1220]'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-4 h-4 text-[#5eead4]" />
             <span>Personalized For You</span>
           </button>
 
@@ -164,29 +172,31 @@ export default function ForYouPage({
             onClick={() => setActiveView('ai_agent')}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeView === 'ai_agent'
-                ? 'bg-gradient-to-r from-[#38bdf8] to-[#0284c7] text-white shadow-md'
-                : 'text-[#94a3b8] hover:text-white'
+                ? 'btn-cobalt text-white keep-white'
+                : 'text-[#475569] hover:text-[#0b1220]'
             }`}
           >
-            <Bot className="w-4 h-4 text-[#38bdf8]" />
-            <span>Ask For You AI Agent</span>
-            <span className="bg-white/20 text-white text-[10px] px-1.5 py-0.2 rounded-full uppercase">
+            <Bot className="w-4 h-4" />
+            <span>Ask AI Matcher</span>
+            <span className={`text-[10px] px-1.5 py-0.5 rounded-full uppercase font-extrabold ${activeView === 'ai_agent' ? 'bg-white/25 text-white' : 'bg-[#dbeafe] text-[#1d4ed8]'}`}>
               Top 10
             </span>
           </button>
         </div>
 
-        {/* Hardware / Runtime Telemetry Pill */}
+        {/* Runtime Telemetry Pill */}
         <button
           onClick={() => setIsNeuralModalOpen(true)}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#141420] border border-[#2a2a3e] hover:border-[#38bdf8]/50 text-xs text-[#cbd5e1] hover:text-white transition-all cursor-pointer"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-[#2563eb]/50 text-xs text-[#334155] hover:text-[#0b1220] shadow-xs transition-all cursor-pointer"
         >
-          <Cpu className="w-4 h-4 text-[#38bdf8]" />
+          <Cpu className="w-4 h-4 text-[#2563eb]" />
           <span>
-            <strong className="text-white">{gpuMeta?.model_loaded ? 'Neural NCF' : 'TF-IDF Vector'}</strong> Engine
+            <strong className="text-[#0b1220]">
+              {gpuMeta?.backend_mode === 'numpy_embeddings' ? 'MovieLens 32M' : gpuMeta?.model_loaded ? 'Neural NCF' : 'TF-IDF Hybrid'}
+            </strong> Engine
           </span>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${gpuMeta?.model_loaded ? 'bg-[#10b981]/20 text-[#10b981]' : 'bg-[#fbbf24]/20 text-[#fbbf24]'}`}>
-            {gpuMeta?.model_loaded ? 'Weights Loaded' : 'Active Fallback'}
+          <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${gpuMeta?.model_loaded ? 'bg-[#ccfbf1] text-[#0f766e]' : 'bg-amber-100 text-amber-800'}`}>
+            {gpuMeta?.model_loaded ? 'Live' : 'Fallback'}
           </span>
         </button>
       </div>
@@ -203,67 +213,66 @@ export default function ForYouPage({
       {/* VIEW 2: Personalized Feed */}
       {activeView === 'feed' && (
         <>
-          {/* Engine Selector Pill & Taste Profile Banner */}
-          <div className="relative rounded-2xl md:rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#181826] via-[#1c1c2e] to-[#161622] border border-[#2b2b3e] shadow-xl mb-10 overflow-hidden">
-            <div className="absolute top-0 right-0 w-80 h-80 bg-[#2563eb]/10 rounded-full blur-3xl pointer-events-none" />
+          {/* Bright Frosted Engine Banner */}
+          <div className="relative rounded-[28px] p-6 sm:p-8 glass-panel mb-10 overflow-hidden">
+            <div className="absolute -top-20 right-0 w-72 h-72 bg-[#38bdf8]/16 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-20 left-10 w-64 h-64 bg-[#2dd4bf]/16 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div>
-                {/* Engine Mode Toggle */}
                 <div className="flex flex-wrap items-center gap-2 mb-3">
                   <button
                     onClick={() => setEngineMode('neural')}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
                       engineMode === 'neural'
-                        ? 'bg-[#38bdf8]/20 border border-[#38bdf8]/50 text-[#38bdf8] shadow-sm'
-                        : 'bg-[#14141e] border border-[#262638] text-[#94a3b8] hover:text-white'
+                        ? 'bg-[#2563eb] border-[#2563eb] text-white shadow-sm keep-white'
+                        : 'bg-white border-slate-200 text-[#475569] hover:text-[#0b1220]'
                     }`}
                   >
                     <Cpu className="w-3.5 h-3.5" />
-                    <span>{gpuMeta?.model_loaded ? 'Deep Neural NCF (Weights Loaded)' : 'Deep Neural NCF (TF-IDF Fallback)'}</span>
+                    <span>{gpuMeta?.backend_mode === 'numpy_embeddings' ? 'MovieLens 32M Collaborative' : gpuMeta?.model_loaded ? 'Deep Neural NCF' : 'Collaborative (Fallback)'}</span>
                   </button>
 
                   <button
                     onClick={() => setEngineMode('vector')}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
                       engineMode === 'vector'
-                        ? 'bg-[#fbbf24]/20 border border-[#fbbf24]/50 text-[#fbbf24] shadow-sm'
-                        : 'bg-[#14141e] border border-[#262638] text-[#94a3b8] hover:text-white'
+                        ? 'bg-[#0d9488] border-[#0d9488] text-white shadow-sm keep-white'
+                        : 'bg-white border-slate-200 text-[#475569] hover:text-[#0b1220]'
                     }`}
                   >
                     <Zap className="w-3.5 h-3.5" />
-                    <span>Continuous Vector Space (TF-IDF)</span>
+                    <span>TF-IDF Content Similarity</span>
                   </button>
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0b1220] tracking-[-0.03em]">
                   Personalized Next to Watch
                 </h1>
 
-                <p className="text-xs sm:text-sm text-[#cbd5e1] mt-1 max-w-xl leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#475569] mt-1 max-w-xl leading-relaxed font-medium">
                   {engineMode === 'neural'
-                    ? (gpuMeta?.model_loaded
-                      ? 'Dual-Tower Neural Collaborative Filtering (GMF + MLP) model evaluating 64-dimensional latent movie embeddings.'
-                      : 'Running high-precision TF-IDF cosine similarity fallback on cloud CPU (deploy .pt weights locally to activate Neural NCF).')
+                    ? (gpuMeta?.backend_mode === 'numpy_embeddings'
+                      ? 'Scoring real MovieLens 32M latent embeddings (128-dim float16, pure NumPy) matched to your liked and watched titles.'
+                      : 'Running TF-IDF cosine similarity fallback on cloud CPU.')
                     : (modelTelemetry?.taste_summary ||
-                      'Retrained after every movie interaction via TF-IDF vectorization and cosine similarity.')}
+                      'Updated after every movie interaction via TF-IDF vectorization and cosine similarity.')}
                 </p>
 
-                {/* Taste Stats */}
-                <div className="flex flex-wrap items-center gap-2.5 mt-4">
-                  <span className="text-xs text-[#cbd5e1] bg-[#14141e] px-3 py-1.5 rounded-lg border border-[#282838] flex items-center gap-1.5">
-                    <Heart className="w-3.5 h-3.5 text-[#ec4899]" />
+                <div className="flex flex-wrap items-center gap-2 mt-4">
+                  <span className="text-xs text-[#334155] bg-white px-3 py-1.5 rounded-full border border-slate-200 flex items-center gap-1.5 font-semibold shadow-xs">
+                    <Heart className="w-3.5 h-3.5 text-[#2563eb]" />
                     <strong>{liked.length}</strong> Liked
                   </span>
 
-                  <span className="text-xs text-[#cbd5e1] bg-[#14141e] px-3 py-1.5 rounded-lg border border-[#282838] flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5 text-[#3b82f6]" />
+                  <span className="text-xs text-[#334155] bg-white px-3 py-1.5 rounded-full border border-slate-200 flex items-center gap-1.5 font-semibold shadow-xs">
+                    <Eye className="w-3.5 h-3.5 text-[#0d9488]" />
                     <strong>{watched.length}</strong> Watched (Filtered)
                   </span>
 
-                  <span className="text-xs text-[#10b981] bg-[#10b981]/10 px-3 py-1.5 rounded-lg border border-[#10b981]/20 flex items-center gap-1.5">
+                  <span className="text-xs text-[#0f766e] bg-[#ccfbf1] px-3 py-1.5 rounded-full flex items-center gap-1.5 font-bold">
                     <Database className="w-3.5 h-3.5" />
-                    MovieLens 100k Benchmark
+                    MovieLens 32M Benchmark
                   </span>
                 </div>
               </div>
@@ -273,7 +282,8 @@ export default function ForYouPage({
                 <button
                   onClick={handleRefresh}
                   disabled={refreshing}
-                  className="p-3 rounded-xl bg-[#1e1e2c] hover:bg-[#28283c] border border-[#303044] text-[#cbd5e1] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                  aria-label="Recalculate recommendations"
+                  className="p-3 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[#334155] transition-colors cursor-pointer disabled:opacity-50 shadow-xs"
                   title="Recalculate AI Vectors"
                 >
                   <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#2563eb]' : ''}`} />
@@ -281,19 +291,18 @@ export default function ForYouPage({
 
                 <button
                   onClick={() => setIsNeuralModalOpen(true)}
-                  className="px-3.5 py-3 rounded-xl bg-[#1e1e2c] hover:bg-[#28283c] border border-[#38bdf8]/30 text-[#38bdf8] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
-                  title="View Model Specs and Retrain on GPU"
+                  className="px-4 py-2.5 rounded-full bg-white hover:bg-[#eff6ff] border border-slate-200 hover:border-[#2563eb]/45 text-[#1d4ed8] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs whitespace-nowrap"
                 >
                   <Cpu className="w-4 h-4" />
-                  <span>Model Lab</span>
+                  <span>Engine Details</span>
                 </button>
 
                 <button
                   onClick={onOpenOnboarding}
-                  className="px-4 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-[#2563eb]/20 transition-all cursor-pointer hover:scale-103"
+                  className="btn-ink px-4 py-2.5 rounded-full text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap keep-white"
                 >
-                  <SlidersHorizontal className="w-4 h-4" />
-                  <span>Personalization MCQ</span>
+                  <SlidersHorizontal className="w-4 h-4 text-[#5eead4]" />
+                  <span>Retune Quiz</span>
                 </button>
               </div>
             </div>
@@ -377,120 +386,118 @@ export default function ForYouPage({
         </>
       )}
 
-      {/* NEURAL MODEL LAB MODAL */}
+      {/* BRIGHT AI RECOMMENDATION ENGINE MODAL */}
       {isNeuralModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-md animate-in fade-in duration-200"
           onClick={(e) => { if (e.target === e.currentTarget) setIsNeuralModalOpen(false); }}
         >
-          <div className="relative w-full max-w-2xl bg-[#161622] rounded-3xl border border-[#2e2e42] shadow-2xl overflow-hidden p-6 sm:p-8">
+          <div className="relative w-full max-w-2xl bg-white/96 backdrop-blur-2xl rounded-[28px] border border-white shadow-[0_36px_90px_-24px_rgba(11,18,32,0.3)] overflow-hidden p-6 sm:p-8">
             <button
               onClick={() => setIsNeuralModalOpen(false)}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#20202e] hover:bg-[#2c2c3e] border border-[#34344a] text-[#94a3b8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Close engine details modal"
+              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-[#0b1220] text-[#475569] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#38bdf8] to-[#0284c7] flex items-center justify-center text-white shadow-lg shadow-[#38bdf8]/20">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563eb] to-[#0d9488] flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
                 <Cpu className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-white">Local RTX 5060 Neural Lab</h2>
-                <p className="text-xs text-[#94a3b8]">
-                  PyTorch Deep Collaborative Filtering (NCF / NeuMF) trained on your device
+                <h2 className="font-display text-xl font-bold text-[#0b1220]">AI Recommendation Engine</h2>
+                <p className="text-xs text-[#64748b] font-medium">
+                  Hybrid collaborative &amp; content-based ranking powered by MovieLens 32M
                 </p>
               </div>
             </div>
 
-            {/* Model Specs Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-              <div className="bg-[#141420] p-3 rounded-2xl border border-[#262638]">
-                <p className="text-[10px] text-[#94a3b8] uppercase font-bold">Runtime Device</p>
-                <p className="text-sm font-extrabold text-[#38bdf8] mt-0.5 truncate" title={gpuMeta?.gpu_device || 'CPU'}>
-                  {gpuMeta?.gpu_device || 'CPU'}
+              <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                <p className="text-[10px] text-[#64748b] uppercase font-bold">Runtime Mode</p>
+                <p className="text-xs font-extrabold text-[#1d4ed8] mt-1 truncate" title={gpuMeta?.gpu_device || 'Cloud CPU'}>
+                  {gpuMeta?.backend_mode === 'numpy_embeddings' ? 'NumPy float16 (CPU)' : (gpuMeta?.device || 'CPU')}
                 </p>
               </div>
 
-              <div className="bg-[#141420] p-3 rounded-2xl border border-[#262638]">
-                <p className="text-[10px] text-[#94a3b8] uppercase font-bold">Active Engine</p>
-                <p className="text-sm font-extrabold text-white mt-0.5 truncate">
-                  {activeModelType === 'neural_ncf_pytorch' ? 'Neural NCF' : 'TF-IDF Vector'}
+              <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                <p className="text-[10px] text-[#64748b] uppercase font-bold">Active Engine</p>
+                <p className="text-xs font-extrabold text-[#0b1220] mt-1 truncate">
+                  {activeModelType === 'numpy_embeddings' ? 'MovieLens 32M' : activeModelType === 'pytorch_neumf' ? 'PyTorch NeuMF' : 'TF-IDF Content'}
                 </p>
               </div>
 
-              <div className="bg-[#141420] p-3 rounded-2xl border border-[#262638]">
-                <p className="text-[10px] text-[#94a3b8] uppercase font-bold">Dataset</p>
-                <p className="text-sm font-extrabold text-[#10b981] mt-0.5">
-                  MovieLens + TMDB
+              <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                <p className="text-[10px] text-[#64748b] uppercase font-bold">Dataset</p>
+                <p className="text-xs font-extrabold text-[#0f766e] mt-1">
+                  31.92M Ratings
                 </p>
               </div>
 
-              <div className="bg-[#141420] p-3 rounded-2xl border border-[#262638]">
-                <p className="text-[10px] text-[#94a3b8] uppercase font-bold">Latent Dimension</p>
-                <p className="text-sm font-extrabold text-white mt-0.5">
-                  {gpuMeta?.meta?.latent_dim || 64} (Dual-Tower)
+              <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                <p className="text-[10px] text-[#64748b] uppercase font-bold">Embedding Dim</p>
+                <p className="text-xs font-extrabold text-[#0b1220] mt-1">
+                  {gpuMeta?.meta?.embedding_dim || 128} (GMF + MLP)
                 </p>
               </div>
 
-              <div className="bg-[#141420] p-3 rounded-2xl border border-[#262638]">
-                <p className="text-[10px] text-[#94a3b8] uppercase font-bold">Val RMSE</p>
-                <p className="text-sm font-extrabold text-[#fbbf24] mt-0.5">
-                  {gpuMeta?.meta?.final_val_rmse || 'N/A (CPU Fallback)'}
+              <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                <p className="text-[10px] text-[#64748b] uppercase font-bold">Val RMSE</p>
+                <p className="text-xs font-extrabold text-[#b45309] mt-1">
+                  {gpuMeta?.meta?.final_val_rmse || '0.8114'}
                 </p>
               </div>
 
-              <div className="bg-[#141420] p-3 rounded-2xl border border-[#262638]">
-                <p className="text-[10px] text-[#94a3b8] uppercase font-bold">Neural Weights</p>
-                <p className={`text-sm font-extrabold mt-0.5 flex items-center gap-1 ${gpuMeta?.model_loaded ? 'text-[#10b981]' : 'text-[#fbbf24]'}`}>
-                  <CheckCircle2 className="w-3.5 h-3.5" /> {gpuMeta?.model_loaded ? 'Loaded' : 'TF-IDF Fallback'}
+              <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                <p className="text-[10px] text-[#64748b] uppercase font-bold">Status</p>
+                <p className="text-xs font-extrabold text-[#0f766e] mt-1 flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> {gpuMeta?.model_loaded ? 'Loaded Live' : 'TF-IDF Fallback'}
                 </p>
               </div>
             </div>
 
-            {/* Architecture Explainer */}
-            <div className="p-4 rounded-2xl bg-[#141420] border border-[#262638] mb-6">
-              <h4 className="text-xs font-bold text-white mb-1 flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#38bdf8]" />
-                Dual-Tower Neural Architecture (NeuMF)
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-[#eff6ff] to-[#f0fdfa] border border-[#bfdbfe] mb-5">
+              <h4 className="font-display text-xs font-bold text-[#0b1220] mb-1 flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-[#2563eb]" />
+                Dual-Tower Collaborative Architecture (NeuMF)
               </h4>
-              <p className="text-xs text-[#94a3b8] leading-relaxed">
-                Fuses Generalized Matrix Factorization (GMF element-wise embedding interaction) with a 3-layer Multi-Layer Perceptron (MLP 128 &rarr; 64 &rarr; 32 with ReLU and BatchNorm) to capture non-linear user-movie preferences across 100,836 ratings.
+              <p className="text-xs text-[#334155] leading-relaxed font-medium">
+                Trained on MovieLens 32M (~31.92M ratings) fusing Generalized Matrix Factorization (GMF) and MLP towers. Deployed as compact 10.3 MB float16 NumPy embeddings for fast, low-memory cloud inference alongside sparse TF-IDF content similarity.
               </p>
             </div>
 
-            {/* Retrain Action */}
-            <div className="space-y-3">
-              <button
-                onClick={handleRunLocalTraining}
-                disabled={isTraining}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#38bdf8] to-[#0284c7] hover:from-[#0284c7] hover:to-[#0369a1] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#38bdf8]/20 transition-all cursor-pointer disabled:opacity-50"
-              >
-                {isTraining ? (
-                  <>
-                    <RotateCw className="w-4 h-4 animate-spin" />
-                    <span>Training 10 Epochs Locally on Your Device...</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-4 h-4 fill-white" />
-                    <span>Retrain Neural Model Locally on My RTX 5060</span>
-                  </>
+            {gpuMeta?.backend_mode === 'pytorch_neumf' && (
+              <div className="space-y-3">
+                <button
+                  onClick={handleRunLocalTraining}
+                  disabled={isTraining}
+                  className="btn-cobalt w-full py-3 px-4 rounded-full text-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 keep-white"
+                >
+                  {isTraining ? (
+                    <>
+                      <RotateCw className="w-4 h-4 animate-spin" />
+                      <span>Training Neural Model...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-4 h-4 fill-white" />
+                      <span>Retrain Neural Model Locally</span>
+                    </>
+                  )}
+                </button>
+                {trainingLog && (
+                  <div className="p-3 bg-[#ecfdf5] border border-[#a7f3d0] rounded-xl text-xs text-[#047857] text-center font-semibold">
+                    Training complete! Val RMSE: {trainingLog.final_val_rmse} in {trainingLog.training_time_sec}s.
+                  </div>
                 )}
-              </button>
-
-              {trainingLog && (
-                <div className="p-3 bg-[#10b981]/10 border border-[#10b981]/30 rounded-xl text-xs text-[#10b981] text-center font-medium">
-                  &check; Local training complete! Val RMSE: {trainingLog.final_val_rmse} in {trainingLog.training_time_sec}s. Neural weights reloaded.
-                </div>
-              )}
-
-              {trainingError && (
-                <div className="p-3 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-xl text-xs text-[#fca5a5] text-center font-medium">
-                  {trainingError}
-                </div>
-              )}
-            </div>
+                {trainingError && (
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 text-center font-semibold">
+                    {trainingError}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

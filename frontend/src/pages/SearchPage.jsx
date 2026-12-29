@@ -102,6 +102,9 @@ export default function SearchPage({
           <Search className="absolute left-4.5 w-5 h-5 text-[#94a3b8] pointer-events-none" />
           <input
             ref={inputRef}
+            id="search-query"
+            name="search_query"
+            aria-label="Search movies and web series"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -111,6 +114,7 @@ export default function SearchPage({
           {query && (
             <button
               onClick={clearQuery}
+              aria-label="Clear search query"
               className="absolute right-4 w-7 h-7 rounded-full bg-[#252538] hover:bg-[#34344e] text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -139,7 +143,7 @@ export default function SearchPage({
           <button
             onClick={() => setMediaTab('movies')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-              mediaTab === 'movies' ? 'bg-[#2563eb] text-white' : 'text-[#94a3b8] hover:text-white'
+              mediaTab === 'movies' ? 'bg-[#2563eb] text-white keep-white' : 'text-[#94a3b8] hover:text-white'
             }`}
           >
             <Film className="w-3.5 h-3.5" />
@@ -148,7 +152,7 @@ export default function SearchPage({
           <button
             onClick={() => setMediaTab('series')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-              mediaTab === 'series' ? 'bg-[#6366f1] text-white' : 'text-[#94a3b8] hover:text-white'
+              mediaTab === 'series' ? 'bg-[#6366f1] text-white keep-white' : 'text-[#94a3b8] hover:text-white'
             }`}
           >
             <Tv className="w-3.5 h-3.5" />
@@ -157,12 +161,14 @@ export default function SearchPage({
         </div>
 
         {/* Left: Filters (Movies) */}
-        {mediaTab === 'movies' && (
+        {mediaTab === 'movies' ? (
           <div className="flex flex-wrap items-center gap-3">
           {/* Genre Filter */}
           <div className="flex items-center gap-1.5 text-xs text-[#cbd5e1]">
-            <span className="text-[#94a3b8]">Genre:</span>
+            <label htmlFor="search-genre" className="text-[#94a3b8]">Genre:</label>
             <select
+              id="search-genre"
+              name="genre"
               value={selectedGenre}
               onChange={(e) => setSelectedGenre(e.target.value)}
               className="bg-[#1c1c28] border border-[#2e2e40] text-xs font-semibold text-white px-2.5 py-1.5 rounded-xl focus:outline-none cursor-pointer"
@@ -176,8 +182,10 @@ export default function SearchPage({
 
           {/* Rating Filter */}
           <div className="flex items-center gap-1.5 text-xs text-[#cbd5e1]">
-            <span className="text-[#94a3b8]">Min Rating:</span>
+            <label htmlFor="search-min-rating" className="text-[#94a3b8]">Min Rating:</label>
             <select
+              id="search-min-rating"
+              name="min_rating"
               value={minRating}
               onChange={(e) => setMinRating(e.target.value)}
               className="bg-[#1c1c28] border border-[#2e2e40] text-xs font-semibold text-white px-2.5 py-1.5 rounded-xl focus:outline-none cursor-pointer"
@@ -189,13 +197,19 @@ export default function SearchPage({
             </select>
           </div>
         </div>
+        ) : (
+          <span className="text-xs text-[#64748b] font-medium">
+            Genre, rating, and sort filters apply to Movies.
+          </span>
         )}
 
         {/* Right: Sort */}
         {mediaTab === 'movies' && (
         <div className="flex items-center gap-1.5 text-xs text-[#cbd5e1]">
-          <span className="text-[#94a3b8]">Sort By:</span>
+          <label htmlFor="search-sort" className="text-[#94a3b8]">Sort By:</label>
           <select
+            id="search-sort"
+            name="sort_by"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             className="bg-[#1c1c28] border border-[#2e2e40] text-xs font-semibold text-white px-2.5 py-1.5 rounded-xl focus:outline-none cursor-pointer"
@@ -265,7 +279,7 @@ export default function SearchPage({
               <button
                 onClick={() => runSearch(page + 1, true)}
                 disabled={loadingMore}
-                className="px-6 py-2.5 rounded-xl bg-[#1e1e2c] hover:bg-[#2563eb] disabled:opacity-60 border border-[#2e2e42] hover:border-[#2563eb] text-white text-xs font-bold transition-colors cursor-pointer"
+                className="btn-ink keep-white px-6 py-2.5 rounded-xl disabled:opacity-60 text-xs font-bold transition-all cursor-pointer"
               >
                 {loadingMore ? 'Loading more...' : `Load More Results (${results.length} of ${totalResults})`}
               </button>

@@ -22,10 +22,34 @@ def clean_str(val):
 
 def clean_entity(name):
     """Normalize multi-word entity like 'Christopher Nolan' to 'christopher_nolan' to prevent word splitting."""
-    if not name or pd.isna(name):
+    if name is None or (isinstance(name, float) and np.isnan(name)):
         return ""
     clean = re.sub(r"[^a-zA-Z0-9\s]", "", str(name).strip().lower())
     return clean.replace(" ", "_")
+
+
+def _safe_list(val):
+    if isinstance(val, list):
+        return [str(x) for x in val if x is not None and not (isinstance(x, float) and np.isnan(x)) and str(x).strip()]
+    return []
+
+
+def _dedupe_keywords(keywords):
+    """Removes repeated-word bigrams ('Drama Drama') and unigrams already inside a selected bigram."""
+    out = []
+    seen = set()
+    for kw in keywords:
+        low = kw.lower().strip()
+        if not low or low in seen:
+            continue
+        parts = low.split()
+        if len(parts) >= 2 and len(set(parts)) == 1:
+            continue
+        if any(low != existing.lower() and low in existing.lower().split() for existing in out):
+            continue
+        seen.add(low)
+        out.append(kw)
+    return out
 
 
 class MovieRecommender:
@@ -314,7 +338,7 @@ class MovieRecommender:
         disliked_ids = [int(i) for i in (disliked_ids or []) if int(i) in self.id_to_idx]
         watchlist_ids = [int(i) for i in (watchlist_ids or []) if int(i) in self.id_to_idx]
         favorite_genres = favorite_genres or []
-        exclude_set = set(watched_ids).union(set(disliked_ids))
+        exclude_set = set(liked_ids).union(set(watched_ids)).union(set(disliked_ids))
 
         if self.tfidf_matrix is None or len(self.movies_df) == 0:
             return {"recommendations": [], "model_telemetry": {}}
@@ -409,7 +433,7 @@ class MovieRecommender:
 
             score = float(sim_scores[r_idx])
             row = self.movies_df.iloc[r_idx]
-            row_genres = row.get("genres", [])
+            row_genres = _safe_list(row.get("genres"))
             shared_genres = [g for g in row_genres if g in favorite_genres] if favorite_genres else []
 
             if shared_genres:
@@ -425,14 +449,16 @@ class MovieRecommender:
             if len(recommendations) >= top_n:
                 break
 
-        # Extract top 6 learned keywords from user vector
+        # Extract top 6 deduplicated learned keywords from user vector (no 'Mind Bending, Bending')
         feature_names = self.vectorizer.get_feature_names_out()
-        top_feature_indices = np.argsort(user_vector[0])[::-1][:8]
-        learned_keywords = [
+        top_feature_indices = np.argsort(user_vector[0])[::-1][:16]
+        raw_keywords = [
             feature_names[i].replace("_", " ").title()
             for i in top_feature_indices
             if user_vector[0][i] > 0.01
-        ][:6]
+        ]
+        # Prefer bigrams/genres over redundant single trailing words
+        learned_keywords = _dedupe_keywords(raw_keywords)[:6]
 
         total_signals = len(liked_ids) + len(watched_ids) + len(disliked_ids) + len(watchlist_ids) + len(favorite_genres)
         taste_summary = (
@@ -477,20 +503,21 @@ class MovieRecommender:
         query_vec = self.vectorizer.transform([full_query])
         sim_scores = cosine_similarity(query_vec, self.tfidf_matrix)[0].copy()
 
-        # Hybrid scoring: add explicit genre and director/keyword match bonuses
+        # Hybrid scoring: add explicit genre and director/keyword match bonuses (NaN-safe!)
         for idx, row in self.movies_df.iterrows():
-            row_genres = [str(g).lower() for g in row.get("genres", [])]
+            row_genres = [g.lower() for g in _safe_list(row.get("genres"))]
             for pg in preferred_genres:
-                if pg.lower() in row_genres:
+                pg_low = clean_str(pg)
+                if pg_low and pg_low in row_genres:
                     sim_scores[idx] += 0.08
 
-            # Check if director or key actor was mentioned in the description
-            director = str(row.get("director", "")).lower()
+            # Check if director or title was mentioned in the description
+            director = clean_str(row.get("director"))
             if director and len(director) > 4 and director in clean_desc:
                 sim_scores[idx] += 0.15
 
-            title = str(row.get("title", "")).lower()
-            if title and len(title) > 3 and title in clean_desc:
+            title_low = clean_str(row.get("title"))
+            if title_low and len(title_low) > 3 and title_low in clean_desc:
                 sim_scores[idx] += 0.20
 
         ranked_indices = np.argsort(sim_scores)[::-1]
@@ -502,23 +529,21 @@ class MovieRecommender:
                 continue
 
             raw_score = float(sim_scores[r_idx])
-            # Scale score into natural human percentage (78% - 99%)
             display_score = min(0.99, max(0.72, 0.65 + raw_score * 0.70))
 
             row = self.movies_df.iloc[r_idx]
-            title = row.get("title", "This title")
-            director = row.get("director", "")
-            genres = row.get("genres", [])
+            director_raw = row.get("director")
+            director_str = "" if (director_raw is None or (isinstance(director_raw, float) and np.isnan(director_raw))) else str(director_raw).strip()
+            genres = _safe_list(row.get("genres"))
             genre_str = ", ".join(genres[:2]) if genres else "Drama"
 
-            # Construct personalized AI justification
             reasons = []
-            if director and director.lower() in clean_desc:
-                reasons.append(f"Directed by {director} as mentioned")
-            if any(pg.lower() in [g.lower() for g in genres] for pg in preferred_genres):
+            if director_str and director_str.lower() in clean_desc:
+                reasons.append(f"Directed by {director_str} as mentioned")
+            if any(clean_str(pg) in [g.lower() for g in genres] for pg in preferred_genres):
                 reasons.append(f"Fits your {genre_str} preference")
             if not reasons:
-                reasons.append(f"Strongly matches the themes and narrative pacing of your prompt")
+                reasons.append("Strongly matches the themes and pacing of your prompt")
 
             ai_reason = f"CineMatch AI: {'; '.join(reasons)}"
 

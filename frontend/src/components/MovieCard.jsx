@@ -95,7 +95,7 @@ export default function MovieCard({
             ? 'transform 110ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease, border-color 220ms ease'
             : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease, border-color 300ms ease',
         }}
-        className={`group relative preserve-3d rounded-[20px] bg-white border flex flex-col overflow-hidden cursor-pointer select-none h-full ${
+        className={`group/card relative preserve-3d rounded-[20px] bg-white border flex flex-col overflow-hidden cursor-pointer select-none h-full ${
           tilt.hovering
             ? 'border-[#2563eb]/45 shadow-[0_28px_50px_-16px_rgba(11,18,32,0.22),0_12px_28px_-12px_rgba(37,99,235,0.3)] z-20'
             : 'border-slate-200/80 shadow-[0_12px_28px_-14px_rgba(11,18,32,0.12)]'
@@ -111,7 +111,7 @@ export default function MovieCard({
               src={currentPoster}
               alt={title}
               loading="lazy"
-              className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-108"
+              className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-108"
               onError={handleImageError}
             />
           ) : (
@@ -154,7 +154,7 @@ export default function MovieCard({
             <div className="flex items-center gap-1">
               {isUpcoming && (
                 <div className="bg-[#0d9488] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md tracking-wider keep-white">
-                  {shortReleaseBadge}
+                  {movie.is_date_tba ? 'TBA' : shortReleaseBadge}
                 </div>
               )}
 
@@ -180,8 +180,8 @@ export default function MovieCard({
             </div>
           </div>
 
-          {/* Hover Quick Action Tray */}
-          <div className="absolute inset-0 z-30 flex flex-col items-center justify-end gap-1.5 bg-gradient-to-t from-[#0b1220]/88 via-[#0b1220]/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-220 p-3">
+          {/* Hover Quick Action Tray (strictly scoped to THIS card via group-hover/card!) */}
+          <div className="absolute inset-0 z-30 flex flex-col items-center justify-end gap-1.5 bg-gradient-to-t from-[#0b1220]/88 via-[#0b1220]/45 to-transparent opacity-0 pointer-events-none group-hover/card:opacity-100 group-hover/card:pointer-events-auto transition-opacity duration-200 p-3">
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -193,16 +193,18 @@ export default function MovieCard({
               View Details
             </button>
 
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onWatchProviders(movie);
-              }}
-              className="btn-cobalt w-full py-2 px-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer keep-white"
-            >
-              <Tv className="w-3.5 h-3.5" />
-              Stream Now
-            </button>
+            {!isUpcoming && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onWatchProviders(movie);
+                }}
+                className="btn-cobalt w-full py-2 px-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer keep-white"
+              >
+                <Tv className="w-3.5 h-3.5" />
+                Stream Now
+              </button>
+            )}
 
             <div className="grid grid-cols-2 gap-1.5 w-full">
               <button
@@ -245,16 +247,21 @@ export default function MovieCard({
           <div>
             <h3
               onClick={() => onSelect(movie)}
-              className="font-display text-[13.5px] font-bold text-[#0b1220] tracking-tight line-clamp-1 group-hover:text-[#2563eb] transition-colors"
+              className="font-display text-[13.5px] font-bold text-[#0b1220] tracking-tight line-clamp-1 group-hover/card:text-[#2563eb] transition-colors"
               title={title}
             >
               {title}
             </h3>
 
             <div className="flex items-center gap-1.5 mt-1 text-[11px] text-[#64748b] font-medium">
-              {isUpcoming && formattedReleaseDate ? (
+              {isUpcoming && (movie.is_date_tba ? (
+                <span className="text-[#0f766e] font-bold">TBA {year || '2027'}</span>
+              ) : formattedReleaseDate ? (
                 <span className="text-[#0f766e] font-bold">{formattedReleaseDate}</span>
               ) : (
+                <span className="text-[#0f766e] font-bold">Coming Soon</span>
+              ))}
+              {!isUpcoming && (
                 <>
                   {year && <span className="font-semibold text-[#334155]">{year}</span>}
                   {year && primaryGenre && <span className="opacity-40">•</span>}

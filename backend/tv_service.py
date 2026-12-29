@@ -318,20 +318,17 @@ class TVService:
         with get_db() as conn:
             tv_show_id = self.upsert_tv_show(details, conn=conn)
 
-            # Insert / update all seasons listed in the details
             for s in details.get("seasons", []):
                 s_num = s.get("season_number", 0)
-                # Skip specials (season 0) if desired, or keep them
                 tv_season_id = self.upsert_tv_season(tv_show_id, s, conn=conn)
 
-                # If requested, fetch episode details for this season
                 if fetch_episodes_for_season is not None and s_num == fetch_episodes_for_season:
                     season_details = self.fetch_tmdb_season_details(tmdb_id, s_num)
                     if season_details and "episodes" in season_details:
                         for ep in season_details["episodes"]:
                             self.upsert_tv_episode(tv_season_id, ep, conn=conn)
 
-        return self.get_tv_by_tmdb_id(tmdb_id)
+        return self.get_tv_by_tmdb_id(tmdb_id, auto_heal=False)
 
     # -------------------------------------------------------------
     # CATALOG QUERY METHODS
@@ -348,8 +345,8 @@ class TVService:
                     d[key] = []
         return d
 
-    def get_tv_by_tmdb_id(self, tmdb_id: int) -> Optional[Dict[str, Any]]:
-        """Retrieves a TV show by TMDB ID from the database."""
+    def get_tv_by_tmdb_id(self, tmdb_id: int, auto_heal: bool = True) -> Optional[Dict[str, Any]]:
+        """Retrieves a TV show by TMDB ID, auto-healing corrupted empty stub rows (e.g. 'TV Show 1399')."""
         with get_db() as conn:
             cursor = conn.cursor()
             row = cursor.execute("SELECT * FROM tv_shows WHERE tmdb_id = ?", (tmdb_id,)).fetchone()
@@ -357,7 +354,16 @@ class TVService:
                 return None
             show = self._format_show_row(row)
 
-            # Attach seasons
+            # Detect corrupt stub records created when offline tests inserted placeholder rows
+            is_stub = (
+                (show.get("name") or "").strip() == f"TV Show {tmdb_id}"
+                or (not show.get("poster_path") and not show.get("overview"))
+            )
+            if is_stub and auto_heal:
+                healed = self.sync_full_tv_show(tmdb_id)
+                if healed and (healed.get("name") or "").strip() != f"TV Show {tmdb_id}":
+                    return healed
+
             seasons = cursor.execute("""
             SELECT * FROM tv_seasons WHERE tv_show_id = ? ORDER BY season_number ASC
             """, (show["id"],)).fetchall()
@@ -381,13 +387,16 @@ class TVService:
         per_page = max(1, min(100, int(per_page)))
         with get_db() as conn:
             cursor = conn.cursor()
-            conditions = []
+            # Never show corrupt 'TV Show <id>' placeholder rows in catalog listings
+            conditions = ["name NOT LIKE 'TV Show %'", "poster_path IS NOT NULL", "poster_path != ''"]
             params = []
 
             if category == "top_rated" or sort_by == "rating":
-                order_by = "tmdb_rating DESC, tmdb_vote_count DESC"
+                # Bayesian weighted score so real classics (Breaking Bad, Chernobyl) outrank low-vote 2026 shows
+                order_by = "((tmdb_vote_count * 1.0) / (tmdb_vote_count + 500.0)) * tmdb_rating + (500.0 / (tmdb_vote_count + 500.0)) * 7.0 DESC, tmdb_vote_count DESC"
             elif category == "trending" or sort_by == "popularity":
-                order_by = "popularity DESC, tmdb_rating DESC"
+                # Demote daytime talk, news, and reality shows below scripted series on Trending
+                order_by = "CASE WHEN genres LIKE '%Talk%' OR genres LIKE '%News%' OR genres LIKE '%Reality%' THEN 1 ELSE 0 END ASC, popularity DESC, tmdb_rating DESC"
             elif sort_by == "newest":
                 order_by = "first_air_date DESC"
             elif sort_by == "name":
@@ -424,8 +433,47 @@ class TVService:
                 "total_pages": max(1, (total + per_page - 1) // per_page)
             }
 
+    def _search_tmdb_and_cache(self, query: str):
+        """Live-searches TMDB /search/tv when local catalog has few hits (e.g. 'Dark' 2017)."""
+        api_key = self._get_api_key()
+        if not api_key or len(query.strip()) < 2:
+            return
+        cache_key = f"tv_search_{query.strip().lower()}"
+        if cache_key in self._cache:
+            return
+        self._cache[cache_key] = True
+        try:
+            resp = requests.get(
+                f"{self.base_url}/search/tv",
+                params={"api_key": api_key, "query": query.strip(), "language": "en-US", "page": 1},
+                headers={"User-Agent": "CineMatch/1.0"},
+                timeout=8,
+            )
+            if resp.status_code != 200:
+                return
+            results = (resp.json().get("results") or [])[:10]
+            if not results:
+                return
+            # Fetch genre names once for clean storage
+            gmap = self._cache.get("tv_genre_map")
+            if gmap is None:
+                gr = requests.get(f"{self.base_url}/genre/tv/list", params={"api_key": api_key}, timeout=6)
+                gmap = {int(g["id"]): g["name"] for g in (gr.json().get("genres") or [])} if gr.status_code == 200 else {}
+                self._cache["tv_genre_map"] = gmap
+            with get_db() as conn:
+                for item in results:
+                    if not item.get("id") or not item.get("poster_path"):
+                        continue
+                    item_copy = dict(item)
+                    if not item_copy.get("genres") and item_copy.get("genre_ids"):
+                        item_copy["genres"] = [gmap[int(gid)] for gid in item_copy["genre_ids"] if int(gid) in gmap]
+                    self.upsert_tv_show(item_copy, conn=conn)
+        except Exception as e:
+            err_msg = str(e).replace(api_key, "***")
+            logger.warning(f"Live TMDB TV search skipped for '{query}': {err_msg}")
+
     def search_tv(self, query: str, page: int = 1, per_page: int = 20) -> Dict[str, Any]:
-        """Efficient full text / keyword search on name, original_name, overview, genres."""
+        """Efficient keyword search across DB, augmented live from TMDB when local hits are sparse."""
         page = max(1, int(page))
         per_page = max(1, min(100, int(per_page)))
         query = query.strip()
@@ -436,22 +484,35 @@ class TVService:
             cursor = conn.cursor()
             like_pat = f"%{query}%"
             where_sql = """
-            WHERE name LIKE ? OR original_name LIKE ? OR overview LIKE ? OR genres LIKE ? OR creators LIKE ?
+            WHERE name NOT LIKE 'TV Show %'
+              AND (name LIKE ? OR original_name LIKE ? OR overview LIKE ? OR genres LIKE ? OR creators LIKE ?)
+            """
+            params = [like_pat, like_pat, like_pat, like_pat, like_pat]
+            total = cursor.execute(f"SELECT COUNT(*) FROM tv_shows {where_sql}", params).fetchone()[0]
+
+        # If local catalog has fewer than 5 matches on page 1, pull real matches from TMDB (e.g. Dark 2017!)
+        if total < 5 and page == 1:
+            self._search_tmdb_and_cache(query)
+
+        with get_db() as conn:
+            cursor = conn.cursor()
+            like_pat = f"%{query}%"
+            where_sql = """
+            WHERE name NOT LIKE 'TV Show %'
+              AND (name LIKE ? OR original_name LIKE ? OR overview LIKE ? OR genres LIKE ? OR creators LIKE ?)
             """
             params = [like_pat, like_pat, like_pat, like_pat, like_pat]
 
-            count_sql = f"SELECT COUNT(*) FROM tv_shows {where_sql}"
-            total = cursor.execute(count_sql, params).fetchone()[0]
-
+            total = cursor.execute(f"SELECT COUNT(*) FROM tv_shows {where_sql}", params).fetchone()[0]
             offset = (page - 1) * per_page
             data_sql = f"""
             SELECT * FROM tv_shows {where_sql}
             ORDER BY
-                CASE WHEN name LIKE ? THEN 0 ELSE 1 END,
+                CASE WHEN LOWER(name) = LOWER(?) THEN 0 WHEN name LIKE ? THEN 1 ELSE 2 END,
                 popularity DESC
             LIMIT ? OFFSET ?
             """
-            rows = cursor.execute(data_sql, params + [f"{query}%", per_page, offset]).fetchall()
+            rows = cursor.execute(data_sql, params + [query, f"{query}%", per_page, offset]).fetchall()
             shows = [self._format_show_row(r) for r in rows]
 
             return {

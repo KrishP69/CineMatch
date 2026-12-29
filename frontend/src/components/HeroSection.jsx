@@ -94,7 +94,7 @@ export default function HeroSection({
         <div className="relative z-10 w-full grid grid-cols-1 md:grid-cols-12 items-center gap-7 p-6 sm:p-9">
 
           {/* Editorial Copy */}
-          <div className="md:col-span-7 flex flex-col justify-center">
+          <div className="md:col-span-8 flex flex-col justify-center">
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold tracking-[0.14em] uppercase text-white bg-gradient-to-r from-[#2563eb] to-[#0d9488] shadow-[0_6px_18px_-6px_rgba(37,99,235,0.6)]">
                 <Sparkles className="w-3 h-3" />
@@ -144,19 +144,19 @@ export default function HeroSection({
               {movie.overview}
             </p>
 
-            {/* Clean Action Row */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Clean Action Row (fits comfortably on ONE row at 1440px) */}
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
               <button
                 onClick={() => onExplore(movie)}
-                className="btn-ink flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-transform whitespace-nowrap"
+                className="btn-ink flex items-center gap-1.5 px-4 py-2.5 rounded-full text-[13px] font-bold cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-transform whitespace-nowrap shrink-0"
               >
                 <span>Open Feature</span>
-                <ArrowUpRight className="w-4 h-4 text-[#5eead4]" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#5eead4]" />
               </button>
 
               <button
                 onClick={() => onWatchProviders(movie)}
-                className="btn-cobalt flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-bold cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-transform whitespace-nowrap"
+                className="btn-cobalt flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-[13px] font-bold cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-transform whitespace-nowrap shrink-0"
               >
                 <Tv className="w-3.5 h-3.5" />
                 <span>Stream</span>
@@ -164,7 +164,7 @@ export default function HeroSection({
 
               <button
                 onClick={() => onToggleWatchlist(movie)}
-                className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border text-xs font-bold cursor-pointer transition-all whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-2.5 rounded-full border text-xs font-bold cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                   inWatchlist
                     ? 'bg-[#ecfdf5] border-[#10b981]/60 text-[#047857]'
                     : 'bg-white/95 hover:bg-slate-50 border-slate-200 text-[#0b1220]'
@@ -176,7 +176,7 @@ export default function HeroSection({
 
               <button
                 onClick={() => onToggleWatched && onToggleWatched(movie.id)}
-                className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border text-xs font-bold cursor-pointer transition-all whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-2.5 rounded-full border text-xs font-bold cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                   isWatched
                     ? 'bg-[#eff6ff] border-[#2563eb]/50 text-[#1d4ed8]'
                     : 'bg-white/95 hover:bg-slate-50 border-slate-200 text-[#0b1220]'
@@ -190,7 +190,7 @@ export default function HeroSection({
           </div>
 
           {/* 3D Floating Poster Frame */}
-          <div className="hidden md:flex md:col-span-5 items-center justify-center relative perspective-1200 py-2">
+          <div className="hidden md:flex md:col-span-4 items-center justify-center relative perspective-1200 py-2">
             {/* Soft Cobalt-Teal Aura */}
             <div
               className="absolute w-52 h-72 rounded-full blur-[54px] opacity-50 pointer-events-none"
@@ -218,7 +218,11 @@ export default function HeroSection({
                 <img
                   src={mainPosterUrl}
                   alt={title}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover bg-slate-200"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%232563eb"/><stop offset="100%" stop-color="%230d9488"/></linearGradient></defs><rect width="300" height="450" fill="url(%23g)"/></svg>';
+                  }}
                 />
                 <div
                   className="pointer-events-none absolute inset-0"
@@ -278,13 +282,17 @@ export default function HeroSection({
                   onClick={() => onExplore(item)}
                   className="w-full text-left flex items-center gap-3 p-2.5 rounded-2xl bg-white/80 hover:bg-white border border-slate-200/70 hover:border-[#2563eb]/40 hover:shadow-[0_12px_24px_-12px_rgba(37,99,235,0.28)] hover:-translate-y-0.5 transition-all cursor-pointer group"
                 >
-                  <span className="font-display text-xs font-bold text-[#94a3b8] w-4 text-center shrink-0">
+                  <span className="font-display text-xs font-bold text-[#64748b] w-4 text-center shrink-0">
                     0{idx + 1}
                   </span>
                   <img
                     src={formatImg(item.poster_path || item.backdrop_path, 'w500')}
                     alt={itemTitle}
-                    className="w-11 h-16 rounded-xl object-cover bg-slate-100 shrink-0 shadow-sm group-hover:scale-105 transition-transform"
+                    className="w-11 h-16 rounded-xl object-cover bg-slate-200 shrink-0 shadow-sm group-hover:scale-105 transition-transform"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%23dbeafe"/><stop offset="100%" stop-color="%23ccfbf1"/></linearGradient></defs><rect width="110" height="160" fill="url(%23g)"/></svg>';
+                    }}
                   />
                   <div className="min-w-0 flex-grow">
                     <div className="font-display text-[13px] font-bold text-[#0b1220] truncate group-hover:text-[#2563eb] transition-colors">

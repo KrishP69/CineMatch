@@ -24,7 +24,7 @@ export default function MovieCarousel({
   if (!movies || movies.length === 0) return null;
 
   return (
-    <section className="mb-10 relative group">
+    <section className="mb-10 relative">
       <div className="flex items-end justify-between mb-2 px-1">
         <div>
           <div className="flex items-center gap-2.5">

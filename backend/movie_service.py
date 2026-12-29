@@ -66,30 +66,28 @@ class MovieService:
         # Merge daily synced upcoming / new / trending movies (fresh dates & ratings)
         self.load_daily_snapshot()
 
-        # Fit TF-IDF on curated + daily synced + top 2,000 popular/rated expanded movies
-        # (sparse on-demand cosine similarity keeps memory low on 512 MB hosts)
-        corpus_map = {int(m["id"]): m for m in self.curated_movies}
-        for mid in (self.upcoming_ids + self.now_playing_ids + self.trending_ids):
+        # Fit TF-IDF on high-quality, poster-bearing, overview-bearing RELEASED movies only
+        # (prevents blank-poster 90s B-movies & unreleased placeholder titles from polluting AI recommendations)
+        import datetime
+        today_str = datetime.date.today().isoformat()
+        corpus_map = {int(m["id"]): m for m in self.curated_movies if m.get("poster_path")}
+        for mid in (self.now_playing_ids + self.trending_ids):
             dm = self.movies_dict.get(int(mid))
-            if dm and int(mid) not in corpus_map:
+            if (
+                dm
+                and int(mid) not in corpus_map
+                and dm.get("poster_path")
+                and dm.get("overview")
+                and int(dm.get("vote_count") or 0) >= 20
+                and (not dm.get("release_date") or str(dm.get("release_date")) <= today_str)
+            ):
                 corpus_map[int(mid)] = dm
-
-        remaining = [
-            m for m in self.movies
-            if int(m["id"]) not in corpus_map
-        ]
-        remaining.sort(
-            key=lambda m: (float(m.get("popularity") or 0.0) * 0.5 + float(m.get("vote_average") or 0.0) * 2.0),
-            reverse=True,
-        )
-        for m in remaining[:2000]:
-            corpus_map[int(m["id"])] = m
 
         corpus_list = list(corpus_map.values())
         recommender.fit(corpus_list)
         logger.info(
             f"Initialized catalog with {len(self.movies)} total movies "
-            f"({len(self.curated_movies)} curated; TF-IDF fitted on {len(corpus_list)} titles)."
+            f"({len(self.curated_movies)} curated; TF-IDF fitted on {len(corpus_list)} rich poster-bearing titles)."
         )
 
     def enrich_movie_metadata(self, movie):
@@ -241,6 +239,25 @@ class MovieService:
 
         if sort_by_date_asc:
             items.sort(key=lambda x: (x.get("release_date") or "9999-99-99", -(float(x.get("popularity") or 0))))
+
+        # Detect TMDB mass placeholder dates (e.g. >= 4 movies sharing exact YYYY-01-01)
+        if feed_type == "upcoming":
+            from collections import Counter
+            jan1_counts = Counter(
+                str(m.get("release_date"))
+                for m in items
+                if str(m.get("release_date") or "").endswith("-01-01")
+            )
+            for m in items:
+                rdate = str(m.get("release_date") or "")
+                if rdate.endswith("-01-01") and jan1_counts[rdate] >= 4:
+                    m["is_date_tba"] = True
+
+        # Keep New & Now Playing genuinely recent (release year >= 2025)
+        if feed_type == "now_playing":
+            recent = [m for m in items if int(m.get("release_year") or 0) >= 2025]
+            if recent:
+                items = recent
 
         total = len(items)
         start = (page - 1) * per_page
@@ -397,6 +414,8 @@ class MovieService:
                 score += 5
 
             if score > 0:
+                if m.get("poster_path"):
+                    score += 15
                 scored_results.append((score, m))
 
         # Sort by score or chosen sort
@@ -422,22 +441,35 @@ class MovieService:
         }
 
     def get_genres(self):
-        """Returns distinct genres with count of available movies."""
+        """Returns normalized, deduplicated distinct genres with counts (excludes MovieLens noise tags)."""
+        alias_map = {
+            "sci-fi": "Science Fiction",
+            "science fiction": "Science Fiction",
+            "music": "Musical",
+            "children": "Family",
+        }
+        ignored = {"cinema", "imax", "(no genres listed)", "tv movie"}
         counts = {}
         for m in self.movies:
+            seen_for_movie = set()
             for g in m.get("genres", []):
-                counts[g] = counts.get(g, 0) + 1
+                g_str = str(g or "").strip()
+                low = g_str.lower()
+                if not g_str or low in ignored:
+                    continue
+                canonical = alias_map.get(low, g_str)
+                if canonical not in seen_for_movie:
+                    seen_for_movie.add(canonical)
+                    counts[canonical] = counts.get(canonical, 0) + 1
 
         genre_list = [{"id": g.lower().replace(" ", "-"), "name": g, "count": counts[g]} for g in sorted(counts.keys())]
         return genre_list
 
     def get_featured_content(self):
         """
-        Constructs a cinematic homepage bundle:
-        - Hero movie (high impact, visual, popular)
-        - Curated horizontal shelf rows
+        Constructs a cinematic homepage bundle with cross-shelf deduplication
+        so users don't see Interstellar/Inception repeated 5-6 times on the same page.
         """
-        # Hero candidate (Interstellar, Oppenheimer, Dune or Inception)
         hero_candidates = [157336, 872585, 27205, 438631, 155]
         hero = None
         for hid in hero_candidates:
@@ -447,48 +479,79 @@ class MovieService:
         if not hero and self.movies:
             hero = self.movies[0]
 
-        pool = self.curated_movies if self.curated_movies else self.movies
+        pool = [m for m in (self.curated_movies or self.movies) if m.get("poster_path")]
+        used_global = {int(hero["id"])} if hero else set()
 
-        # Trending Now: sorted by popularity
-        trending = sorted(pool, key=lambda m: float(m.get("popularity", 0)), reverse=True)[:14]
+        def pick_unique(candidates, limit=12, min_fresh=6):
+            picked = []
+            picked_ids = set()
+            for m in candidates:
+                mid = int(m["id"])
+                if mid not in used_global and mid not in picked_ids:
+                    picked.append(m)
+                    picked_ids.add(mid)
+                    used_global.add(mid)
+                if len(picked) >= limit:
+                    return picked
+            # Backfill gently only if strictly fewer than min_fresh unique titles exist
+            if len(picked) < min_fresh:
+                for m in candidates:
+                    mid = int(m["id"])
+                    if mid not in picked_ids and (not hero or mid != int(hero["id"])):
+                        picked.append(m)
+                        picked_ids.add(mid)
+                    if len(picked) >= min_fresh:
+                        break
+            return picked
 
-        # Top Rated: sorted by vote_average
-        top_rated = sorted(pool, key=lambda m: (float(m.get("vote_average", 0)), float(m.get("vote_count", 0))), reverse=True)[:14]
+        # Trending Now: sorted by popularity (excluding hero)
+        trending = pick_unique(sorted(pool, key=lambda m: float(m.get("popularity", 0)), reverse=True), limit=12)
 
-        # Hidden Gems: vote_average >= 8.0, high ratings
-        hidden_gems = [m for m in pool if float(m.get("vote_average", 0)) >= 8.0]
-        # sort by release year or distinct vibe
-        hidden_gems.sort(key=lambda m: (m.get("release_year", 0), float(m.get("vote_average", 0))), reverse=True)
-        hidden_gems = hidden_gems[4:18] if len(hidden_gems) > 10 else hidden_gems
-
-        # Sci-Fi & Mind Benders
-        scifi = [m for m in pool if "Science Fiction" in m.get("genres", []) or "Mystery" in m.get("genres", [])][:14]
-
-        # Action & Adrenaline
-        action = [m for m in pool if "Action" in m.get("genres", [])][:14]
+        # Top Rated: Bayesian weighted vote_average
+        def bayesian(m):
+            v = float(m.get("vote_count", 0))
+            r = float(m.get("vote_average", 0))
+            return (v / (v + 1500.0)) * r + (1500.0 / (v + 1500.0)) * 7.5
+        top_rated = pick_unique(sorted(pool, key=bayesian, reverse=True), limit=12)
 
         # Indian Cinema Gems
-        indian = [m for m in pool if any(kw in ["india", "bihar", "pune", "maharashtra", "haryana", "mahishmati kingdom", "british raj"] for kw in m.get("keywords", [])) or m.get("director") in ["S.S. Rajamouli", "Rajkumar Hirani", "Anurag Kashyap", "Sriram Raghavan", "Nitesh Tiwari", "Rahi Anil Barve", "Aditya Chopra"]][:14]
-
-        # Award Winning Drama
-        drama = [m for m in pool if "Drama" in m.get("genres", []) and float(m.get("vote_average", 0)) >= 8.1][:14]
+        indian_cands = [
+            m for m in pool
+            if any(kw in ["india", "bihar", "pune", "maharashtra", "haryana", "mahishmati kingdom", "british raj"] for kw in m.get("keywords", []))
+            or m.get("director") in ["S.S. Rajamouli", "Rajkumar Hirani", "Anurag Kashyap", "Sriram Raghavan", "Nitesh Tiwari", "Rahi Anil Barve", "Aditya Chopra"]
+        ]
+        indian = pick_unique(indian_cands, limit=12)
 
         # Animation & Family
-        animation = [m for m in pool if "Animation" in m.get("genres", [])][:14]
+        animation = pick_unique([m for m in pool if "Animation" in m.get("genres", [])], limit=12)
 
-        return {
-            "hero": hero,
-            "sections": [
-                {"id": "trending", "title": "Trending Now", "subtitle": "Most watched and popular titles right now", "movies": trending},
-                {"id": "top_rated", "title": "Top Rated Masterpieces", "subtitle": "Highest rated films by global audiences & critics", "movies": top_rated},
-                {"id": "scifi", "title": "Sci-Fi & Mind Benders", "subtitle": "Expand your consciousness across time & space", "movies": scifi},
-                {"id": "indian_gems", "title": "Indian Cinema Gems", "subtitle": "Acclaimed blockbusters and cinematic milestones", "movies": indian},
-                {"id": "hidden_gems", "title": "Hidden Gems & Modern Classics", "subtitle": "Overlooked cinematic treasures worth your time", "movies": hidden_gems},
-                {"id": "action", "title": "High Octane & Adrenaline", "subtitle": "Action-packed spectacles and thrilling adventures", "movies": action},
-                {"id": "drama", "title": "Critically Acclaimed Dramas", "subtitle": "Compelling human stories and powerful performances", "movies": drama},
-                {"id": "animation", "title": "Animated Brilliance", "subtitle": "Visually stunning stories for all ages", "movies": animation}
-            ]
-        }
+        # Sci-Fi & Mind Benders
+        scifi = pick_unique([m for m in pool if "Science Fiction" in m.get("genres", []) or "Mystery" in m.get("genres", [])], limit=12)
+
+        # High Octane & Adrenaline
+        action = pick_unique([m for m in pool if "Action" in m.get("genres", [])], limit=12)
+
+        # Hidden Gems & Modern Classics: genuinely lower-popularity, high-rated films (never Avengers/Interstellar!)
+        gems_cands = sorted(
+            [m for m in pool if float(m.get("vote_average", 0)) >= 7.6],
+            key=lambda m: float(m.get("popularity", 0))
+        )
+        hidden_gems = pick_unique(gems_cands, limit=12)
+
+        # Critically Acclaimed Dramas
+        drama = pick_unique([m for m in pool if "Drama" in m.get("genres", []) and float(m.get("vote_average", 0)) >= 7.8], limit=12)
+
+        sections = [
+            {"id": "trending", "title": "Trending Now", "subtitle": "Most watched and popular titles right now", "movies": trending},
+            {"id": "top_rated", "title": "Top Rated Masterpieces", "subtitle": "Highest rated films by global audiences & critics", "movies": top_rated},
+            {"id": "scifi", "title": "Sci-Fi & Mind Benders", "subtitle": "Expand your consciousness across time & space", "movies": scifi},
+            {"id": "indian_gems", "title": "Indian Cinema Gems", "subtitle": "Acclaimed blockbusters and cinematic milestones", "movies": indian},
+            {"id": "hidden_gems", "title": "Hidden Gems & Modern Classics", "subtitle": "Lesser-known high-rated treasures worth discovering", "movies": hidden_gems},
+            {"id": "action", "title": "High Octane & Adrenaline", "subtitle": "Action-packed spectacles and thrilling adventures", "movies": action},
+            {"id": "drama", "title": "Critically Acclaimed Dramas", "subtitle": "Compelling human stories and powerful performances", "movies": drama},
+            {"id": "animation", "title": "Animated Brilliance", "subtitle": "Visually stunning stories for all ages", "movies": animation},
+        ]
+        return {"hero": hero, "sections": [s for s in sections if len(s["movies"]) >= 3]}
 
 
 # Singleton instance

@@ -15,6 +15,16 @@ const COUNTRIES = [
   { code: 'AU', name: 'Australia', flag: '🇦🇺' },
 ];
 
+const POSTER_FALLBACK_SVG =
+  'data:image/svg+xml;charset=UTF-8,' +
+  encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='450' viewBox='0 0 300 450'>
+      <rect width='300' height='450' fill='#e2e8f0'/>
+      <text x='150' y='218' fill='#475569' font-family='sans-serif' font-size='18' font-weight='700' text-anchor='middle'>Poster</text>
+      <text x='150' y='244' fill='#64748b' font-family='sans-serif' font-size='13' text-anchor='middle'>Unavailable</text>
+    </svg>`
+  );
+
 export default function MovieDetailModal({
   movieId,
   onClose,
@@ -55,15 +65,6 @@ export default function MovieDetailModal({
 
   // Unblurred spoilers set
   const [revealedSpoilers, setRevealedSpoilers] = useState(new Set());
-
-  // Close on Escape key
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
 
   // Load Movie Details & Ratings
   const fetchMovieData = async () => {
@@ -109,15 +110,6 @@ export default function MovieDetailModal({
   useEffect(() => {
     fetchRatingsAndReviews();
   }, [movieId, reviewSort]);
-
-  // Handle escape key
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
 
   if (!movieId) return null;
 
@@ -257,54 +249,56 @@ export default function MovieDetailModal({
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 md:p-8 animate-in fade-in duration-200">
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className="relative z-10 w-full max-w-4xl bg-[#14141e] border border-[#2c2c3c] rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col my-auto">
+      <div className="relative z-10 w-full max-w-4xl bg-[#f8fafc] border border-white/80 rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col my-auto text-[#0b1220]">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center transition-colors cursor-pointer border border-white/10"
+          aria-label="Close movie details modal"
+          className="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center transition-colors cursor-pointer border border-white/15"
         >
           <X className="w-4 h-4" />
         </button>
 
         {loading || !movie ? (
-          <div className="p-8 space-y-6">
+          <div className="p-8 space-y-6 bg-[#f8fafc]">
             <div className="w-full h-64 skeleton rounded-2xl" />
             <div className="w-2/3 h-8 skeleton rounded" />
             <div className="w-full h-24 skeleton rounded" />
           </div>
         ) : (
-          <div className="overflow-y-auto flex-1">
+          <div className="overflow-y-auto flex-1 custom-scrollbar">
             {/* Backdrop Banner */}
-            <div className="relative h-64 sm:h-80 md:h-96 w-full overflow-hidden bg-[#1a1a24]">
+            <div className="relative h-64 sm:h-80 md:h-96 w-full overflow-hidden bg-[#0b1220]">
               <img
                 src={movie.backdrop_path}
                 alt={movie.title}
                 className="w-full h-full object-cover"
                 onError={(e) => {
+                  e.currentTarget.onerror = null;
                   e.currentTarget.src =
                     'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1200&q=80';
                 }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#14141e] via-[#14141e]/60 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#14141e] via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0b1220] via-[#0b1220]/55 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0b1220]/85 via-transparent to-transparent" />
 
               <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight drop-shadow-md">
+                  <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight drop-shadow-md">
                     {movie.title}
                   </h1>
                   {movie.tagline && (
-                    <p className="text-xs sm:text-sm text-[#cbd5e1] italic mt-1 drop-shadow">
+                    <p className="text-xs sm:text-sm text-slate-200 italic mt-1 drop-shadow">
                       "{movie.tagline}"
                     </p>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
-                    onClick={() => onToggleWatched(movie)}
+                    onClick={() => onToggleWatched(movie.id)}
                     className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-md ${
                       isWatched
-                        ? 'bg-[#3b82f6] text-white shadow-lg shadow-[#3b82f6]/30'
+                        ? 'bg-[#2563eb] text-white shadow-lg shadow-[#2563eb]/30'
                         : 'bg-black/60 hover:bg-black/80 text-white border border-white/20'
                     }`}
                   >
@@ -313,10 +307,11 @@ export default function MovieDetailModal({
                   </button>
 
                   <button
-                    onClick={() => onToggleLiked(movie)}
+                    onClick={() => onToggleLiked(movie.id)}
+                    aria-label={isLiked ? 'Remove from liked movies' : 'Like movie'}
                     className={`p-2.5 rounded-xl transition-all cursor-pointer backdrop-blur-md ${
                       isLiked
-                        ? 'bg-[#ec4899] text-white shadow-lg shadow-[#ec4899]/30'
+                        ? 'bg-[#db2777] text-white shadow-lg shadow-[#db2777]/30'
                         : 'bg-black/60 hover:bg-black/80 text-white border border-white/20'
                     }`}
                   >
@@ -327,7 +322,7 @@ export default function MovieDetailModal({
                     onClick={() => onToggleWatchlist(movie)}
                     className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                       inWatchlist
-                        ? 'bg-[#10b981] text-white shadow-md'
+                        ? 'bg-[#047857] hover:bg-[#065f46] text-white shadow-md'
                         : 'bg-[#2563eb] hover:bg-[#1d4ed8] text-white shadow-lg shadow-[#2563eb]/25'
                     }`}
                   >
@@ -337,52 +332,53 @@ export default function MovieDetailModal({
 
                   <button
                     onClick={handleShare}
+                    aria-label="Copy share link"
                     className="p-2.5 rounded-xl bg-black/60 hover:bg-black/80 text-white border border-white/20 transition-all cursor-pointer"
                     title="Copy Share Link"
                   >
-                    {copied ? <Check className="w-4 h-4 text-[#10b981]" /> : <Share2 className="w-4 h-4" />}
+                    {copied ? <Check className="w-4 h-4 text-[#34d399]" /> : <Share2 className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
             </div>
 
-            <div className="p-6 sm:p-8 space-y-8">
+            <div className="p-6 sm:p-8 space-y-8 bg-[#f8fafc]">
               {/* Ratings Breakdown Grid (TMDB vs Community vs User) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-[#181826] border border-[#26263a]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
                 {/* 1. TMDB Verified Rating */}
-                <div className="flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-[#26263a] pb-3 sm:pb-0 sm:pr-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#032541] flex items-center justify-center font-black text-[#01b4e4] text-xs">
+                <div className="flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-slate-200 pb-3 sm:pb-0 sm:pr-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#032541] flex items-center justify-center font-black text-[#01b4e4] text-xs shrink-0">
                     TMDB
                   </div>
                   <div>
                     <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 text-[#fbbf24] fill-current" />
-                      <span className="text-base font-extrabold text-white">
-                        {Number(movie.vote_average || 8.0).toFixed(1)}
+                      <Star className="w-4 h-4 text-[#f59e0b] fill-current" />
+                      <span className="text-base font-extrabold text-[#0b1220]">
+                        {Number(movie.vote_average || 0) > 0 ? Number(movie.vote_average).toFixed(1) : '—'}
                       </span>
-                      <span className="text-xs text-[#94a3b8]">/ 10</span>
+                      <span className="text-xs text-[#64748b]">/ 10</span>
                     </div>
-                    <p className="text-[10px] text-[#94a3b8] uppercase font-semibold">
-                      {(movie.vote_count || 1000).toLocaleString()} Verified TMDB Votes
+                    <p className="text-[10px] text-[#64748b] uppercase font-bold">
+                      {(movie.vote_count || 0).toLocaleString()} Verified TMDB Votes
                     </p>
                   </div>
                 </div>
 
                 {/* 2. CineMatch Community Average */}
-                <div className="flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-[#26263a] pb-3 sm:pb-0 sm:pr-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#2563eb]/20 border border-[#2563eb]/40 flex items-center justify-center text-[#2563eb] font-black text-xs">
+                <div className="flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-slate-200 pb-3 sm:pb-0 sm:pr-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#eff6ff] border border-[#bfdbfe] flex items-center justify-center text-[#1d4ed8] font-black text-xs shrink-0">
                     CM
                   </div>
                   <div>
                     <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 text-[#2563eb] fill-current" />
-                      <span className="text-base font-extrabold text-white">
-                        {communityAvg ? communityAvg.toFixed(1) : '8.6'}
+                      <Star className={`w-4 h-4 ${communityCount > 0 ? 'text-[#2563eb] fill-current' : 'text-slate-300'}`} />
+                      <span className="text-base font-extrabold text-[#0b1220]">
+                        {communityCount > 0 && communityAvg ? communityAvg.toFixed(1) : '—'}
                       </span>
-                      <span className="text-xs text-[#94a3b8]">/ 10</span>
+                      {communityCount > 0 && <span className="text-xs text-[#64748b]">/ 10</span>}
                     </div>
-                    <p className="text-[10px] text-[#94a3b8] uppercase font-semibold">
-                      {communityCount > 0 ? `${communityCount} Community Ratings` : 'Community CineMatch Score'}
+                    <p className="text-[10px] text-[#64748b] uppercase font-bold">
+                      {communityCount > 0 ? `${communityCount} Community Ratings` : 'No reviews yet'}
                     </p>
                   </div>
                 </div>
@@ -390,34 +386,35 @@ export default function MovieDetailModal({
                 {/* 3. Your Personal Rating */}
                 <div className="flex flex-col justify-center">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[10px] uppercase font-bold text-[#cbd5e1]">
+                    <span className="text-[10px] uppercase font-bold text-[#334155]">
                       Your Rating:
                     </span>
                     {userPersonalRating && (
                       <button
                         onClick={handleDeleteRating}
-                        className="text-[10px] text-[#ef4444] hover:underline cursor-pointer"
+                        className="text-[10px] font-bold text-[#b91c1c] hover:underline cursor-pointer"
                       >
                         Remove ({userPersonalRating}/10)
                       </button>
                     )}
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-0.5">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((starVal) => (
                       <button
                         key={starVal}
                         type="button"
+                        aria-label={`Rate ${starVal} out of 10`}
                         onClick={() => handleRate(starVal)}
                         onMouseEnter={() => setHoverRating(starVal)}
                         onMouseLeave={() => setHoverRating(0)}
-                        className="p-0.5 transition-transform hover:scale-120 cursor-pointer"
+                        className="p-0.5 transition-transform hover:scale-125 cursor-pointer"
                         title={`Rate ${starVal}/10`}
                       >
                         <Star
                           className={`w-3.5 h-3.5 ${
                             (hoverRating || userPersonalRating || 0) >= starVal
-                              ? 'text-[#fbbf24] fill-current'
-                              : 'text-[#475569]'
+                              ? 'text-[#f59e0b] fill-current'
+                              : 'text-slate-300'
                           }`}
                         />
                       </button>
@@ -427,74 +424,85 @@ export default function MovieDetailModal({
               </div>
 
               {/* Movie Info & Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="md:col-span-2 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_200px] gap-6 items-start">
+                <div className="space-y-4">
                   <div className="flex flex-wrap items-center gap-2">
                     {movie.genres?.map((g) => (
                       <span
                         key={g}
-                        className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#20202e] text-[#cbd5e1] border border-[#2e2e40]"
+                        className="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#334155] border border-slate-200 shadow-xs"
                       >
                         {g}
                       </span>
                     ))}
-                    <span className="text-xs text-[#94a3b8] flex items-center gap-1 ml-2">
-                      <Clock className="w-3.5 h-3.5" /> {movie.runtime || 120} min
+                    <span className="text-xs text-[#475569] font-medium flex items-center gap-1 ml-1">
+                      <Clock className="w-3.5 h-3.5 text-[#64748b]" /> {movie.runtime ? `${movie.runtime} min` : 'Runtime N/A'}
                     </span>
-                    <span className="text-xs text-[#94a3b8] flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5" /> {movie.release_year || movie.release_date?.slice(0, 4)}
+                    <span className="text-xs text-[#475569] font-medium flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-[#64748b]" /> {movie.release_year || movie.release_date?.slice(0, 4) || 'TBA'}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-1.5">Overview</h3>
-                    <p className="text-xs sm:text-sm text-[#cbd5e1] leading-relaxed">
-                      {movie.overview}
+                    <h3 className="text-xs font-extrabold text-[#0b1220] uppercase tracking-wider mb-1.5">Overview</h3>
+                    <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+                      {movie.overview || 'No synopsis available for this title.'}
                     </p>
                   </div>
 
-                  {movie.director && (
-                    <p className="text-xs text-[#94a3b8]">
-                      <strong className="text-white">Director:</strong> {movie.director}
-                    </p>
-                  )}
-                  {movie.cast && movie.cast.length > 0 && (
-                    <p className="text-xs text-[#94a3b8]">
-                      <strong className="text-white">Cast:</strong> {movie.cast.join(', ')}
-                    </p>
+                  {(movie.director || (movie.cast && movie.cast.length > 0)) && (
+                    <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2 text-xs">
+                      {movie.director && (
+                        <p className="text-[#475569]">
+                          <strong className="text-[#0b1220]">Director:</strong> {movie.director}
+                        </p>
+                      )}
+                      {movie.cast && movie.cast.length > 0 && (
+                        <p className="text-[#475569]">
+                          <strong className="text-[#0b1220]">Cast:</strong> {movie.cast.join(', ')}
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
 
                 {/* Poster Card */}
                 <div className="hidden md:block">
                   <img
-                    src={movie.poster_path}
+                    src={movie.poster_path || POSTER_FALLBACK_SVG}
                     alt={movie.title}
-                    className="w-full aspect-[2/3] rounded-2xl object-cover shadow-xl border border-[#2a2a3c]"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = POSTER_FALLBACK_SVG;
+                    }}
+                    className="w-full max-w-[200px] aspect-[2/3] rounded-2xl object-cover shadow-lg border border-slate-200 bg-slate-200"
                   />
                 </div>
               </div>
 
               {/* Where to Watch (OTT) */}
-              <div className="pt-6 border-t border-[#242434]">
-                <div className="flex items-center justify-between mb-2">
+              <div className="pt-6 border-t border-slate-200">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2">
                     <Tv className="w-5 h-5 text-[#2563eb]" />
-                    <h3 className="text-base font-bold text-white">Where to Watch in {selectedCountry.name}</h3>
+                    <h3 className="text-base font-bold text-[#0b1220]">Where to Watch in {selectedCountry.name}</h3>
                     {providers?.is_live ? (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#10b981]/20 text-[#10b981] border border-[#10b981]/30">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#d1fae5] text-[#065f46] border border-[#6ee7b7]">
                         ● Live TMDB
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#64748b]/20 text-[#94a3b8] border border-[#64748b]/30">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-[#334155]">
                         Catalogue
                       </span>
                     )}
                   </div>
                   <select
+                    id="movie-detail-country"
+                    name="country"
+                    aria-label="Select streaming country"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    className="bg-[#1e1e2c] text-xs font-semibold text-white px-2.5 py-1.5 rounded-xl border border-[#323246]"
+                    className="bg-white text-xs font-bold text-[#0b1220] px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-xs cursor-pointer"
                   >
                     {COUNTRIES.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -505,7 +513,7 @@ export default function MovieDetailModal({
                 </div>
 
                 {providers?.message && (
-                  <p className="text-[11px] text-[#94a3b8] mb-3 leading-relaxed">
+                  <p className="text-[11px] text-[#64748b] mb-3 leading-relaxed">
                     {providers.message}
                   </p>
                 )}
@@ -518,13 +526,20 @@ export default function MovieDetailModal({
                         href={p.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-between p-3 rounded-xl bg-[#1a1a26] hover:bg-[#222234] border border-[#2c2c3e] hover:border-[#2563eb] transition-all"
+                        className="flex items-center justify-between p-3 rounded-xl bg-white hover:bg-[#eff6ff] border border-slate-200 hover:border-[#2563eb] shadow-xs transition-all"
                       >
                         <div className="flex items-center gap-3">
-                          {p.logo && <img src={p.logo} alt={p.name} className="w-8 h-8 rounded-lg object-cover" />}
+                          {p.logo && (
+                            <img
+                              src={p.logo}
+                              alt={p.name}
+                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                              className="w-8 h-8 rounded-lg object-cover"
+                            />
+                          )}
                           <div>
-                            <p className="text-xs font-bold text-white">{p.name}</p>
-                            <span className="text-[10px] text-[#10b981]">Subscription</span>
+                            <p className="text-xs font-bold text-[#0b1220]">{p.name}</p>
+                            <span className="text-[10px] font-semibold text-[#047857]">Subscription</span>
                           </div>
                         </div>
                         <ExternalLink className="w-3.5 h-3.5 text-[#2563eb]" />
@@ -532,13 +547,13 @@ export default function MovieDetailModal({
                     ))}
                   </div>
                 ) : (
-                  <div className="p-4 rounded-xl bg-[#181824] border border-[#262638] text-xs text-[#cbd5e1] flex items-center justify-between">
-                    <span>Available on Rent or Buy via Apple TV, Google Play & Amazon.</span>
+                  <div className="p-4 rounded-xl bg-white border border-slate-200 text-xs text-[#334155] flex flex-wrap items-center justify-between gap-2 shadow-xs">
+                    <span>Available on Rent or Buy via Apple TV, Google Play &amp; Amazon.</span>
                     <a
                       href={providers?.justwatch_url || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#fbbf24] hover:underline"
+                      className="text-[#1d4ed8] font-bold hover:underline"
                     >
                       Check JustWatch ↗
                     </a>
@@ -546,25 +561,25 @@ export default function MovieDetailModal({
                 )}
               </div>
 
-              {/* ========================================================== */}
-              {/* COMMUNITY REVIEWS & VADER SENTIMENT CLASSIFICATION        */}
-              {/* ========================================================== */}
-              <div className="pt-6 border-t border-[#242434] space-y-5">
+              {/* COMMUNITY REVIEWS & VADER SENTIMENT CLASSIFICATION */}
+              <div className="pt-6 border-t border-slate-200 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <MessageSquare className="w-5 h-5 text-[#38bdf8]" />
-                    <h3 className="text-base font-bold text-white">Community Reviews & Critic Reactions</h3>
-                    <span className="text-xs text-[#94a3b8]">
+                    <MessageSquare className="w-5 h-5 text-[#0284c7]" />
+                    <h3 className="text-base font-bold text-[#0b1220]">Community Reviews &amp; Critic Reactions</h3>
+                    <span className="text-xs text-[#64748b] font-medium">
                       ({reviewsData.reviews?.length || 0} reviews)
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    {/* Sort Selector */}
                     <select
+                      id="movie-review-sort"
+                      name="review_sort"
+                      aria-label="Sort movie reviews"
                       value={reviewSort}
                       onChange={(e) => setReviewSort(e.target.value)}
-                      className="bg-[#1a1a28] border border-[#2e2e42] text-xs font-semibold text-white px-3 py-1.5 rounded-xl cursor-pointer"
+                      className="bg-white border border-slate-200 text-xs font-bold text-[#0b1220] px-3 py-1.5 rounded-xl cursor-pointer shadow-xs"
                     >
                       <option value="most_helpful">Most Helpful</option>
                       <option value="newest">Newest</option>
@@ -577,7 +592,7 @@ export default function MovieDetailModal({
                         if (!user || !user.isLoggedIn) onOpenAuth();
                         else setIsWritingReview((prev) => !prev);
                       }}
-                      className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#38bdf8] to-[#0284c7] hover:from-[#0284c7] hover:to-[#0369a1] text-white text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
+                      className="btn-cobalt px-3.5 py-1.5 rounded-xl text-white text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Write Review</span>
@@ -589,34 +604,37 @@ export default function MovieDetailModal({
                 {isWritingReview && (
                   <form
                     onSubmit={handleSubmitReview}
-                    className="p-4 sm:p-5 rounded-2xl bg-[#181826] border border-[#323248] space-y-3.5 animate-in fade-in"
+                    className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3.5 animate-in fade-in"
                   >
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                      <h4 className="text-xs font-extrabold text-[#0b1220] uppercase tracking-wider">
                         Share Your Cinephile Verdict
                       </h4>
-                      <span className="text-[10px] text-[#38bdf8] font-mono">
+                      <span className="text-[10px] text-[#0369a1] bg-[#e0f2fe] px-2 py-0.5 rounded-full font-mono font-bold">
                         VADER NLP Sentiment Enabled
                       </span>
                     </div>
 
                     {reviewError && (
-                      <p className="text-xs text-[#ef4444] bg-[#ef4444]/10 p-2 rounded-lg">{reviewError}</p>
+                      <p className="text-xs text-[#991b1b] bg-red-50 border border-red-200 p-2 rounded-lg font-medium">{reviewError}</p>
                     )}
 
                     <div>
                       <input
+                        id="movie-review-title"
+                        name="review_title"
+                        aria-label="Review headline"
                         type="text"
                         required
                         placeholder="Headline / Summary (e.g. A visual masterpiece of sci-fi cinema)"
                         value={formTitle}
                         onChange={(e) => setFormTitle(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#12121c] border border-[#28283a] text-xs text-white placeholder-[#64748b] focus:outline-none focus:border-[#38bdf8]"
+                        className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-[#0b1220] placeholder-[#64748b] focus:outline-none focus:bg-white focus:border-[#2563eb]"
                       />
                     </div>
 
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-[#cbd5e1] font-semibold">Your Rating:</span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="text-xs text-[#334155] font-bold">Your Rating:</span>
                       <div className="flex items-center gap-1">
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
                           <button
@@ -626,7 +644,7 @@ export default function MovieDetailModal({
                             className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                               formRating === num
                                 ? 'bg-[#2563eb] text-white'
-                                : 'bg-[#1e1e2c] text-[#94a3b8] hover:text-white'
+                                : 'bg-slate-100 text-[#475569] hover:text-[#0b1220]'
                             }`}
                           >
                             {num}
@@ -637,22 +655,27 @@ export default function MovieDetailModal({
 
                     <div>
                       <textarea
+                        id="movie-review-content"
+                        name="review_content"
+                        aria-label="Review body"
                         required
                         rows={3}
                         placeholder="Write your in-depth review, thoughts on performance, pacing, cinematography..."
                         value={formContent}
                         onChange={(e) => setFormContent(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#12121c] border border-[#28283a] text-xs text-white placeholder-[#64748b] focus:outline-none focus:border-[#38bdf8]"
+                        className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-[#0b1220] placeholder-[#64748b] focus:outline-none focus:bg-white focus:border-[#2563eb]"
                       />
                     </div>
 
-                    <div className="flex items-center justify-between pt-1">
-                      <label className="flex items-center gap-2 text-xs text-[#cbd5e1] cursor-pointer">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <label htmlFor="movie-review-spoilers" className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer font-medium">
                         <input
+                          id="movie-review-spoilers"
+                          name="contains_spoilers"
                           type="checkbox"
                           checked={formSpoilers}
                           onChange={(e) => setFormSpoilers(e.target.checked)}
-                          className="rounded bg-[#12121c] border-[#38384a] text-[#2563eb] focus:ring-0"
+                          className="rounded accent-[#2563eb]"
                         />
                         <span>Contains Spoilers (Will blur text for other users)</span>
                       </label>
@@ -661,7 +684,7 @@ export default function MovieDetailModal({
                         <button
                           type="button"
                           onClick={() => setIsWritingReview(false)}
-                          className="px-3 py-1.5 rounded-xl bg-[#20202e] text-xs font-semibold text-[#cbd5e1] hover:text-white cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-[#334155] hover:bg-slate-200 cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -686,66 +709,63 @@ export default function MovieDetailModal({
                       return (
                         <div
                           key={rev.id}
-                          className="p-4 rounded-2xl bg-[#181826] border border-[#262638] space-y-2.5 transition-colors"
+                          className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2.5 transition-colors"
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2.5">
                               <span className="text-xl">{rev.avatar || '🎬'}</span>
                               <div>
                                 <div className="flex items-center gap-2">
-                                  <span className="text-xs font-bold text-white">{rev.username}</span>
-                                  {/* Sentiment Badge */}
+                                  <span className="text-xs font-bold text-[#0b1220]">{rev.username}</span>
                                   <span
                                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
                                       rev.sentiment === 'positive'
-                                        ? 'bg-[#10b981]/15 text-[#10b981]'
+                                        ? 'bg-[#d1fae5] text-[#065f46]'
                                         : rev.sentiment === 'negative'
-                                        ? 'bg-[#ef4444]/15 text-[#ef4444]'
-                                        : 'bg-[#94a3b8]/15 text-[#cbd5e1]'
+                                        ? 'bg-red-100 text-red-800'
+                                        : 'bg-slate-100 text-[#334155]'
                                     }`}
                                   >
                                     {rev.sentiment} ({rev.sentiment_score > 0 ? `+${rev.sentiment_score}` : rev.sentiment_score})
                                   </span>
                                 </div>
-                                <span className="text-[10px] text-[#94a3b8]">{rev.created_at?.slice(0, 10)}</span>
+                                <span className="text-[10px] text-[#64748b]">{rev.created_at?.slice(0, 10)}</span>
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-1 bg-[#101018] px-2.5 py-1 rounded-lg border border-[#2a2a3e]">
-                              <Star className="w-3.5 h-3.5 text-[#fbbf24] fill-current" />
-                              <span className="text-xs font-bold text-white">{rev.rating}/10</span>
+                            <div className="flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200">
+                              <Star className="w-3.5 h-3.5 text-[#f59e0b] fill-current" />
+                              <span className="text-xs font-bold text-[#0b1220]">{rev.rating}/10</span>
                             </div>
                           </div>
 
-                          <h4 className="text-xs font-bold text-white">{rev.title}</h4>
+                          <h4 className="text-xs font-bold text-[#0b1220]">{rev.title}</h4>
 
-                          {/* Content with Spoiler Mask */}
                           {isSpoilerHidden ? (
                             <div
                               onClick={() => toggleRevealSpoiler(rev.id)}
-                              className="p-3 rounded-xl bg-[#20202e] border border-[#34344a] text-xs text-[#cbd5e1] cursor-pointer hover:bg-[#28283a] flex items-center justify-between"
+                              className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-[#92400e] cursor-pointer hover:bg-amber-100 flex items-center justify-between font-medium"
                             >
-                              <span className="flex items-center gap-1.5 text-[#fbbf24]">
+                              <span className="flex items-center gap-1.5">
                                 <ShieldAlert className="w-4 h-4" />
                                 Review contains spoilers. Click to reveal.
                               </span>
-                              <ChevronDown className="w-4 h-4 text-[#94a3b8]" />
+                              <ChevronDown className="w-4 h-4" />
                             </div>
                           ) : (
-                            <p className="text-xs text-[#cbd5e1] leading-relaxed whitespace-pre-line">
+                            <p className="text-xs text-[#334155] leading-relaxed whitespace-pre-line">
                               {rev.content}
                             </p>
                           )}
 
-                          {/* Footer Actions: Helpful / Unhelpful & Report */}
-                          <div className="pt-2 border-t border-[#222232] flex items-center justify-between text-[11px] text-[#94a3b8]">
+                          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-[#64748b]">
                             <div className="flex items-center gap-3">
                               <button
                                 onClick={() => handleVoteReview(rev.id, 1)}
-                                className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors cursor-pointer ${
+                                className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors cursor-pointer font-semibold ${
                                   rev.user_vote === 1
-                                    ? 'bg-[#10b981]/20 text-[#10b981]'
-                                    : 'hover:text-white'
+                                    ? 'bg-[#d1fae5] text-[#065f46]'
+                                    : 'hover:text-[#0b1220] hover:bg-slate-100'
                                 }`}
                               >
                                 <ThumbsUp className="w-3 h-3" />
@@ -754,10 +774,10 @@ export default function MovieDetailModal({
 
                               <button
                                 onClick={() => handleVoteReview(rev.id, -1)}
-                                className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors cursor-pointer ${
+                                className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors cursor-pointer font-semibold ${
                                   rev.user_vote === -1
-                                    ? 'bg-[#ef4444]/20 text-[#ef4444]'
-                                    : 'hover:text-white'
+                                    ? 'bg-red-100 text-red-800'
+                                    : 'hover:text-[#0b1220] hover:bg-slate-100'
                                 }`}
                               >
                                 <ThumbsDown className="w-3 h-3" />
@@ -767,7 +787,7 @@ export default function MovieDetailModal({
 
                             <button
                               onClick={() => handleReportReview(rev.id)}
-                              className="hover:text-[#ef4444] transition-colors flex items-center gap-1 cursor-pointer"
+                              className="hover:text-[#b91c1c] transition-colors flex items-center gap-1 cursor-pointer font-medium"
                               title="Flag review for moderation"
                             >
                               <Flag className="w-3 h-3" />
@@ -778,8 +798,8 @@ export default function MovieDetailModal({
                       );
                     })
                   ) : (
-                    <div className="p-6 text-center rounded-2xl bg-[#161622] border border-[#242436]">
-                      <p className="text-xs text-[#94a3b8]">
+                    <div className="p-6 text-center rounded-2xl bg-white border border-slate-200 shadow-xs">
+                      <p className="text-xs text-[#64748b] font-medium">
                         No community reviews yet. Be the first cinephile to share your thoughts!
                       </p>
                     </div>
@@ -789,25 +809,29 @@ export default function MovieDetailModal({
 
               {/* Similar Movies Carousel */}
               {similarMovies && similarMovies.length > 0 && (
-                <div className="pt-6 border-t border-[#242434]">
+                <div className="pt-6 border-t border-slate-200">
                   <div className="flex items-center gap-2 mb-4">
-                    <Sparkles className="w-4 h-4 text-[#fbbf24]" />
-                    <h3 className="text-base font-bold text-white">More Like This</h3>
+                    <Sparkles className="w-4 h-4 text-[#d97706]" />
+                    <h3 className="text-base font-bold text-[#0b1220]">More Like This</h3>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
                     {similarMovies.slice(0, 6).map((sim) => (
                       <div
                         key={sim.id}
                         onClick={() => onSelectMovie(sim)}
-                        className="group bg-[#181824] rounded-xl overflow-hidden border border-[#28283a] hover:border-[#2563eb] p-1.5 cursor-pointer transition-all"
+                        className="group/sim bg-white rounded-xl overflow-hidden border border-slate-200 hover:border-[#2563eb] shadow-xs hover:shadow-md p-1.5 cursor-pointer transition-all"
                       >
                         <img
-                          src={sim.poster_path}
+                          src={sim.poster_path || POSTER_FALLBACK_SVG}
                           alt={sim.title}
-                          className="w-full aspect-[2/3] object-cover rounded-lg group-hover:scale-105 transition-transform"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = POSTER_FALLBACK_SVG;
+                          }}
+                          className="w-full aspect-[2/3] object-cover rounded-lg bg-slate-200 group-hover/sim:scale-105 transition-transform"
                         />
-                        <p className="text-xs font-semibold text-white mt-1.5 truncate">{sim.title}</p>
-                        <p className="text-[10px] text-[#94a3b8]">★ {Number(sim.vote_average || 8).toFixed(1)}</p>
+                        <p className="text-xs font-bold text-[#0b1220] mt-1.5 truncate">{sim.title}</p>
+                        <p className="text-[10px] font-semibold text-[#64748b]">★ {Number(sim.vote_average || 0) > 0 ? Number(sim.vote_average).toFixed(1) : '—'}</p>
                       </div>
                     ))}
                   </div>

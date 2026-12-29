@@ -48,6 +48,15 @@ const STREAMING_PLATFORMS = [
   'Zee5'
 ];
 
+const normalizeGenreChip = (g) => {
+  if (!g || g === 'All') return null;
+  const low = String(g).toLowerCase().trim();
+  if (low === 'science fiction' || low === 'sci-fi') return 'Sci-Fi';
+  if (low === 'musical') return 'Music';
+  const exact = GENRES_LIST.find((x) => x.toLowerCase() === low);
+  return exact || g;
+};
+
 export default function GenresPage({
   initialGenre = 'All',
   onSelectMovie,
@@ -57,8 +66,9 @@ export default function GenresPage({
   const { watchlist, toggleWatchlist, watched, toggleWatched, liked } = watchlistState;
 
   // Multi-Filter Inputs
+  const normalizedInitial = normalizeGenreChip(initialGenre);
   const [selectedGenres, setSelectedGenres] = useState(
-    initialGenre && initialGenre !== 'All' ? [initialGenre] : []
+    normalizedInitial ? [normalizedInitial] : []
   );
   const [selectedMoods, setSelectedMoods] = useState(['Mind-bending']);
   const [selectedThemes, setSelectedThemes] = useState(['Plot twists']);
@@ -80,9 +90,11 @@ export default function GenresPage({
 
   // Sync initialGenre
   useEffect(() => {
-    if (initialGenre && initialGenre !== 'All' && !selectedGenres.includes(initialGenre)) {
-      setSelectedGenres([initialGenre]);
+    const next = normalizeGenreChip(initialGenre);
+    if (next && !selectedGenres.includes(next)) {
+      setSelectedGenres([next]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialGenre]);
 
   const toggleItem = (list, setList, item) => {
@@ -182,6 +194,9 @@ export default function GenresPage({
           <div className="flex items-center gap-1.5 bg-[#181824] px-3 py-2 rounded-xl border border-[#2e2e42]">
             <ArrowUpDown className="w-3.5 h-3.5 text-[#94a3b8]" />
             <select
+              id="genres-sort-by"
+              name="sort_by"
+              aria-label="Sort discovery results"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer"
@@ -207,8 +222,9 @@ export default function GenresPage({
             </span>
             {selectedGenres.length > 0 && (
               <button
+                type="button"
                 onClick={() => setSelectedGenres([])}
-                className="text-[10px] text-[#2563eb] hover:underline cursor-pointer"
+                className="text-[11px] font-bold text-[#1d4ed8] hover:underline cursor-pointer"
               >
                 Clear
               </button>
@@ -245,8 +261,9 @@ export default function GenresPage({
             </span>
             {selectedMoods.length > 0 && (
               <button
+                type="button"
                 onClick={() => setSelectedMoods([])}
-                className="text-[10px] text-[#fbbf24] hover:underline cursor-pointer"
+                className="text-[11px] font-bold text-[#b45309] hover:underline cursor-pointer"
               >
                 Clear
               </button>
@@ -283,8 +300,9 @@ export default function GenresPage({
             </span>
             {selectedThemes.length > 0 && (
               <button
+                type="button"
                 onClick={() => setSelectedThemes([])}
-                className="text-[10px] text-[#38bdf8] hover:underline cursor-pointer"
+                className="text-[11px] font-bold text-[#0369a1] hover:underline cursor-pointer"
               >
                 Clear
               </button>
@@ -317,12 +335,15 @@ export default function GenresPage({
           {/* Min Rating */}
           <div>
             <div className="flex items-center justify-between text-xs font-semibold text-[#cbd5e1] mb-1.5">
-              <span className="flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 text-[#fbbf24]" /> Min Rating:
-              </span>
+              <label htmlFor="genres-min-rating" className="flex items-center gap-1">
+                <Star className="w-3.5 h-3.5 text-[#d97706]" /> Min Rating:
+              </label>
               <span className="text-white font-bold">{minRating.toFixed(1)}+</span>
             </div>
             <input
+              id="genres-min-rating"
+              name="min_rating"
+              aria-label="Minimum movie rating"
               type="range"
               min="5.0"
               max="9.0"
@@ -336,11 +357,14 @@ export default function GenresPage({
           {/* Release Year Range */}
           <div>
             <div className="flex items-center justify-between text-xs font-semibold text-[#cbd5e1] mb-1.5">
-              <span>Release Era:</span>
+              <label htmlFor="genres-year-min">Release Era:</label>
               <span className="text-white font-bold">{yearMin} &ndash; {yearMax}</span>
             </div>
             <div className="flex items-center gap-2">
               <input
+                id="genres-year-min"
+                name="year_min"
+                aria-label="Minimum release year"
                 type="number"
                 min="1950"
                 max="2026"
@@ -350,6 +374,9 @@ export default function GenresPage({
               />
               <span className="text-[#94a3b8]">-</span>
               <input
+                id="genres-year-max"
+                name="year_max"
+                aria-label="Maximum release year"
                 type="number"
                 min="1950"
                 max="2026"
@@ -362,10 +389,12 @@ export default function GenresPage({
 
           {/* Streaming Platform */}
           <div>
-            <label className="block text-xs font-semibold text-[#cbd5e1] mb-1.5 flex items-center gap-1.5">
-              <Tv className="w-3.5 h-3.5 text-[#10b981]" /> Authorized OTT Platform:
+            <label htmlFor="genres-platform" className="text-xs font-semibold text-[#cbd5e1] mb-1.5 flex items-center gap-1.5">
+              <Tv className="w-3.5 h-3.5 text-[#059669]" /> Authorized OTT Platform:
             </label>
             <select
+              id="genres-platform"
+              name="streaming_platform"
               value={streamingPlatform}
               onChange={(e) => setStreamingPlatform(e.target.value)}
               className="w-full bg-[#14141e] border border-[#2e2e42] text-xs font-semibold text-white px-3 py-2 rounded-xl focus:outline-none focus:border-[#2563eb] cursor-pointer"
@@ -438,7 +467,7 @@ export default function GenresPage({
               <button
                 onClick={() => fetchDiscoveryMovies(page + 1, true)}
                 disabled={loadingMore}
-                className="px-6 py-2.5 rounded-xl bg-[#1e1e2c] hover:bg-[#2563eb] disabled:opacity-60 border border-[#2e2e42] hover:border-[#2563eb] text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2"
+                className="btn-ink keep-white px-6 py-2.5 rounded-xl disabled:opacity-60 text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2"
               >
                 {loadingMore ? 'Loading more...' : `Load More Titles (${movies.length} of ${totalCount})`}
               </button>

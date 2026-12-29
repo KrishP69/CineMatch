@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   X, User, Sparkles, LogOut, Heart, Eye,
   Bookmark, ShieldCheck, Cpu, KeyRound, Mail, AlertCircle, ArrowRight, Layers
@@ -25,16 +25,15 @@ export default function AuthModal({
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
-
   if (!isOpen) return null;
+
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
+    setError('');
+    setUsername('');
+    setEmail('');
+    setPassword('');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -70,7 +69,7 @@ export default function AuthModal({
   const handleGuestLogin = () => {
     onLoginSuccess({
       id: 9999,
-      username: 'Guest Cinephile',
+      username: 'Guest',
       email: 'guest@cinematch.ai',
       avatar: '🎬',
       isGuest: true,
@@ -91,6 +90,7 @@ export default function AuthModal({
 
         <button
           onClick={onClose}
+          aria-label="Close authentication modal"
           className="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-[#0b1220] text-[#475569] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
@@ -190,7 +190,7 @@ export default function AuthModal({
             <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-full border border-slate-200/80 mb-5">
               <button
                 type="button"
-                onClick={() => { setMode('login'); setError(''); }}
+                onClick={() => switchMode('login')}
                 className={`flex-1 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                   mode === 'login' ? 'bg-[#0b1220] text-white shadow-sm' : 'text-[#64748b] hover:text-[#0b1220]'
                 }`}
@@ -199,7 +199,7 @@ export default function AuthModal({
               </button>
               <button
                 type="button"
-                onClick={() => { setMode('register'); setError(''); }}
+                onClick={() => switchMode('register')}
                 className={`flex-1 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                   mode === 'register' ? 'bg-[#0b1220] text-white shadow-sm' : 'text-[#64748b] hover:text-[#0b1220]'
                 }`}
@@ -239,11 +239,14 @@ export default function AuthModal({
               )}
 
               <div>
-                <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                <label htmlFor="auth-username" className="block text-[11px] font-bold text-[#334155] mb-1">
                   {mode === 'login' ? 'Username or Email' : 'Username'}
                 </label>
                 <div className="relative">
                   <input
+                    id="auth-username"
+                    name="username"
+                    autoComplete="username"
                     type="text"
                     required
                     placeholder={mode === 'login' ? 'alex or alex@cinematch.ai' : 'alex_cinephile'}
@@ -257,11 +260,14 @@ export default function AuthModal({
 
               {mode === 'register' && (
                 <div>
-                  <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                  <label htmlFor="auth-email" className="block text-[11px] font-bold text-[#334155] mb-1">
                     Email Address
                   </label>
                   <div className="relative">
                     <input
+                      id="auth-email"
+                      name="email"
+                      autoComplete="email"
                       type="email"
                       required
                       placeholder="alex@example.com"
@@ -275,11 +281,14 @@ export default function AuthModal({
               )}
 
               <div>
-                <label className="block text-[11px] font-bold text-[#334155] mb-1">
+                <label htmlFor="auth-password" className="block text-[11px] font-bold text-[#334155] mb-1">
                   Password
                 </label>
                 <div className="relative">
                   <input
+                    id="auth-password"
+                    name="password"
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                     type="password"
                     required
                     placeholder="••••••••"

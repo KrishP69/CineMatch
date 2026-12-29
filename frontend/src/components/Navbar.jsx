@@ -172,8 +172,8 @@ export default function Navbar({
           </div>
         </div>
 
-        {/* Mobile Nav Strip */}
-        <div className="flex md:hidden items-center justify-around py-2 border-t border-slate-200/70 gap-1">
+        {/* Mobile Nav Strip (fits all 5 tabs + badge cleanly on 390px) */}
+        <div className="flex md:hidden items-center justify-between py-2 border-t border-slate-200/70 gap-0.5 overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -181,13 +181,13 @@ export default function Navbar({
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`text-[11px] font-semibold py-1.5 px-2.5 rounded-full flex items-center gap-1 whitespace-nowrap ${
+                className={`text-[10.5px] font-semibold py-1.5 px-2 rounded-full flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   active ? 'bg-[#0b1220] text-white' : 'text-[#64748b]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3 h-3 shrink-0" />
                 <span>{item.label}</span>
-                {item.count > 0 && <span className="opacity-80">({item.count})</span>}
+                {item.count > 0 && <span className="text-[10px] opacity-90">({item.count})</span>}
               </button>
             );
           })}

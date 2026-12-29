@@ -48,12 +48,6 @@ export default function WhereToWatchModal({ movie, onClose, country = 'IN', setC
     return () => { isMounted = false; };
   }, [movie, itemId, country, isTV]);
 
-  useEffect(() => {
-    const onKeyDown = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
-
   if (!movie) return null;
   const selectedCountry = COUNTRIES.find(c => c.code === country) || COUNTRIES[0];
 
@@ -77,6 +71,7 @@ export default function WhereToWatchModal({ movie, onClose, country = 'IN', setC
 
           <button
             onClick={onClose}
+            aria-label="Close streaming options modal"
             className="w-8 h-8 rounded-full bg-slate-100 hover:bg-[#0b1220] text-[#475569] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -84,11 +79,13 @@ export default function WhereToWatchModal({ movie, onClose, country = 'IN', setC
         </div>
 
         <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 mb-5">
-          <span className="text-xs text-[#334155] flex items-center gap-1.5 font-semibold">
+          <label htmlFor="wtw-country" className="text-xs text-[#334155] flex items-center gap-1.5 font-semibold">
             <Globe className="w-3.5 h-3.5 text-[#2563eb]" />
             Streaming Country:
-          </span>
+          </label>
           <select
+            id="wtw-country"
+            name="country"
             value={country}
             onChange={(e) => setCountry(e.target.value)}
             className="bg-white text-xs font-bold text-[#0b1220] px-2.5 py-1 rounded-lg border border-slate-200 focus:outline-none focus:border-[#2563eb] cursor-pointer"
@@ -204,7 +201,7 @@ export default function WhereToWatchModal({ movie, onClose, country = 'IN', setC
         ) : null}
 
         <p className="text-[10px] text-[#64748b] text-center mt-5 font-medium">
-          Links open official streaming platforms directly. Safe &amp; legal.
+          Links open verified TMDB / JustWatch streaming pages. Safe &amp; legal.
         </p>
       </div>
     </div>

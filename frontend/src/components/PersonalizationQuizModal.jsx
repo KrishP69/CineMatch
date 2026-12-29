@@ -160,24 +160,24 @@ export default function PersonalizationQuizModal({
         )}
 
         {/* Scrollable Content */}
-        <div className="p-6 overflow-y-auto custom-scrollbar flex-grow relative z-10">
+        <div className="px-6 py-4 overflow-y-auto custom-scrollbar flex-grow relative z-10">
 
           {/* STEP 1: Anchor Title */}
           {step === 1 && (
             <div className="animate-in fade-in duration-200">
-              <div className="mb-5">
+              <div className="mb-3.5">
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#1d4ed8] bg-[#eff6ff] border border-[#bfdbfe] px-2.5 py-0.5 rounded-full uppercase tracking-[0.12em]">
                   Question 1 / 4
                 </span>
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0b1220] tracking-[-0.03em] mt-2">
+                <h3 className="font-display text-lg sm:text-xl font-bold text-[#0b1220] tracking-[-0.03em] mt-1.5">
                   Which movie or series did you love most recently?
                 </h3>
-                <p className="text-xs sm:text-sm text-[#475569] mt-1 font-medium">
+                <p className="text-xs text-[#475569] mt-0.5 font-medium">
                   We anchor your recommendations around its director, themes, and storytelling tone.
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 perspective-1200">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3.5 perspective-1200">
                 {POPULAR_ANCHORS.map((m) => {
                   const isSelected = !customLastWatched && lastWatched.toLowerCase() === m.title.toLowerCase();
                   return (
@@ -188,7 +188,7 @@ export default function PersonalizationQuizModal({
                         setLastWatched(m.title);
                         setCustomLastWatched('');
                       }}
-                      className={`group relative rounded-2xl overflow-hidden text-left transition-all duration-200 cursor-pointer flex flex-col justify-between aspect-[3/4] p-2.5 ${
+                      className={`group relative rounded-2xl overflow-hidden text-left transition-all duration-200 cursor-pointer flex flex-col justify-between aspect-[4/5] p-2.5 bg-slate-800 ${
                         isSelected
                           ? 'ring-2 ring-[#2563eb] ring-offset-2 ring-offset-white shadow-[0_18px_36px_-12px_rgba(37,99,235,0.45)] -translate-y-1'
                           : 'border border-slate-200 shadow-sm hover:shadow-[0_16px_30px_-14px_rgba(11,18,32,0.28)] hover:-translate-y-1'
@@ -197,7 +197,10 @@ export default function PersonalizationQuizModal({
                       <img
                         src={m.poster}
                         alt={m.title}
-                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        onError={(e) => {
+                          e.currentTarget.style.opacity = '0';
+                        }}
+                        className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0b1220]/90 via-[#0b1220]/30 to-[#0b1220]/10" />
 
@@ -227,16 +230,19 @@ export default function PersonalizationQuizModal({
                 })}
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <label className="block text-xs font-bold text-[#334155] mb-1.5">
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <label htmlFor="quiz-custom-title" className="block text-xs font-bold text-[#334155] mb-1.5">
                   Or enter any custom movie or series title:
                 </label>
                 <input
+                  id="quiz-custom-title"
+                  name="custom_last_watched"
+                  aria-label="Custom movie or series title"
                   type="text"
                   placeholder="e.g. Breaking Bad, Dune 2, Succession, Dark, Shutter Island..."
                   value={customLastWatched}
                   onChange={(e) => setCustomLastWatched(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-[#0b1220] placeholder-[#94a3b8] focus:outline-none focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/15 transition-all"
+                  className="w-full px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm text-[#0b1220] placeholder-[#94a3b8] focus:outline-none focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/15 transition-all"
                 />
               </div>
             </div>
@@ -265,15 +271,15 @@ export default function PersonalizationQuizModal({
                       key={g.name}
                       type="button"
                       onClick={() => toggleGenre(g.name)}
-                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between ${
+                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
                         isSelected
                           ? 'border-[#2563eb] bg-[#eff6ff] shadow-[0_10px_22px_-12px_rgba(37,99,235,0.4)] -translate-y-0.5'
                           : 'border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300'
                       }`}
                     >
-                      <div className="flex items-center gap-2">
-                        <span className="text-lg">{g.icon}</span>
-                        <span className="text-xs font-bold text-[#0b1220]">{g.name}</span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-lg shrink-0">{g.icon}</span>
+                        <span className="text-xs font-bold text-[#0b1220] truncate">{g.name}</span>
                       </div>
                       <div className={`w-4.5 h-4.5 rounded-full flex items-center justify-center shrink-0 ${
                         isSelected ? 'bg-[#2563eb] text-white' : 'border border-slate-300'
@@ -431,8 +437,16 @@ export default function PersonalizationQuizModal({
                           onClick={() => { onClose(); onSelectMovie(m); }}
                           className="group bg-white rounded-2xl overflow-hidden border border-slate-200 hover:border-[#2563eb] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col p-1.5"
                         >
-                          <div className="relative aspect-[2/3] rounded-xl overflow-hidden mb-2 bg-slate-100">
-                            <img src={m.poster_path} alt={m.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                          <div className="relative aspect-[2/3] rounded-xl overflow-hidden mb-2 bg-slate-800">
+                            <img
+                              src={m.poster_path}
+                              alt={m.title}
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='450' viewBox='0 0 300 450'><rect width='300' height='450' fill='#1e293b'/><text x='150' y='215' fill='#94a3b8' font-family='sans-serif' font-size='18' text-anchor='middle'>Poster</text><text x='150' y='240' fill='#64748b' font-family='sans-serif' font-size='14' text-anchor='middle'>Unavailable</text></svg>`);
+                              }}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            />
                             {m.similarity_score && (
                               <div className="absolute top-1.5 right-1.5 bg-gradient-to-r from-[#2563eb] to-[#0d9488] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow">
                                 {Math.round(m.similarity_score * 100)}%
@@ -463,8 +477,16 @@ export default function PersonalizationQuizModal({
                             onClick={() => { onClose(); onSelectMovie(m); }}
                             className="bg-white rounded-2xl overflow-hidden border border-slate-200 hover:border-[#0d9488] shadow-sm hover:-translate-y-0.5 transition-all cursor-pointer p-1.5 flex flex-col"
                           >
-                            <div className="aspect-[2/3] rounded-xl overflow-hidden mb-2 bg-slate-100">
-                              <img src={m.poster_path} alt={m.title} className="w-full h-full object-cover" />
+                            <div className="aspect-[2/3] rounded-xl overflow-hidden mb-2 bg-slate-800">
+                              <img
+                                src={m.poster_path}
+                                alt={m.title}
+                                onError={(e) => {
+                                  e.currentTarget.onerror = null;
+                                  e.currentTarget.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='450' viewBox='0 0 300 450'><rect width='300' height='450' fill='#1e293b'/><text x='150' y='215' fill='#94a3b8' font-family='sans-serif' font-size='18' text-anchor='middle'>Poster</text><text x='150' y='240' fill='#64748b' font-family='sans-serif' font-size='14' text-anchor='middle'>Unavailable</text></svg>`);
+                                }}
+                                className="w-full h-full object-cover"
+                              />
                             </div>
                             <h5 className="font-display text-xs font-bold text-[#0b1220] line-clamp-1 px-0.5">{m.title}</h5>
                             <p className="text-[10px] text-[#64748b] font-semibold px-0.5 pb-1">★ {Number(m.vote_average || 8).toFixed(1)}</p>
@@ -480,11 +502,11 @@ export default function PersonalizationQuizModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-slate-200/80 flex items-center justify-between relative z-10 bg-slate-50/90">
+        <div className="px-6 py-4 border-t border-slate-200/80 flex items-center justify-between gap-3 relative z-10 bg-slate-50/90">
           {step > 1 && step <= 4 ? (
             <button
               onClick={() => setStep(step - 1)}
-              className="px-4 py-2.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-[#334155] transition-colors cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-[#334155] transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back
@@ -492,7 +514,7 @@ export default function PersonalizationQuizModal({
           ) : (
             <button
               onClick={onClose}
-              className="text-xs font-semibold text-[#64748b] hover:text-[#0b1220] cursor-pointer px-2 py-1"
+              className="text-xs font-semibold text-[#64748b] hover:text-[#0b1220] cursor-pointer px-2 py-1 whitespace-nowrap shrink-0"
             >
               Skip for now
             </button>

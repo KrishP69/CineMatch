@@ -8,6 +8,7 @@ export default function WatchlistPage({
   onWatchProviders,
   watchlistState,
   onNavigateDiscover,
+  onNavigateSeries,
 }) {
   const {
     user,
@@ -126,59 +127,61 @@ export default function WatchlistPage({
             <strong>{watched.length}</strong> Watched
           </div>
           <span className="text-[#3a3a52]">•</span>
-          <div className="flex items-center gap-1.5 text-xs text-[#cbd5e1]">
-            <Clock className="w-4 h-4 text-[#38bdf8]" />
-            <span>{totalHours}h {totalMin}m</span>
+          <div className="flex items-center gap-1.5 text-xs text-[#334155]">
+            <Clock className="w-4 h-4 text-[#0284c7]" />
+            <span>To Watch: <strong>{totalHours}h {totalMin}m</strong></span>
           </div>
         </div>
       </div>
 
       {/* Tabs Switcher: Want to Watch vs Watched */}
-      <div className="flex items-center gap-2 border-b border-[#242434] pb-4 mb-6">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-4 mb-6">
         <button
           onClick={() => setActiveTab('watchlist')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 border ${
             activeTab === 'watchlist'
-              ? 'bg-[#a855f7]/20 border border-[#a855f7] text-white shadow-sm'
-              : 'text-[#94a3b8] hover:text-white hover:bg-[#181824]'
+              ? 'bg-[#7c3aed] border-[#7c3aed] text-white keep-white shadow-sm'
+              : 'text-[#475569] border-transparent hover:text-[#0b1220] hover:bg-white'
           }`}
         >
-          <Bookmark className="w-4 h-4 text-[#a855f7]" />
+          <Bookmark className="w-4 h-4" />
           <span>Want to Watch ({watchlist.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('history')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 border ${
             activeTab === 'history'
-              ? 'bg-[#3b82f6]/20 border border-[#3b82f6] text-white shadow-sm'
-              : 'text-[#94a3b8] hover:text-white hover:bg-[#181824]'
+              ? 'bg-[#2563eb] border-[#2563eb] text-white keep-white shadow-sm'
+              : 'text-[#475569] border-transparent hover:text-[#0b1220] hover:bg-white'
           }`}
         >
-          <Eye className="w-4 h-4 text-[#3b82f6]" />
+          <Eye className="w-4 h-4" />
           <span>Already Watched ({watched.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('series')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2 border ${
             activeTab === 'series'
-              ? 'bg-[#6366f1]/20 border border-[#6366f1] text-white shadow-sm'
-              : 'text-[#94a3b8] hover:text-white hover:bg-[#181824]'
+              ? 'bg-[#4f46e5] border-[#4f46e5] text-white keep-white shadow-sm'
+              : 'text-[#475569] border-transparent hover:text-[#0b1220] hover:bg-white'
           }`}
         >
-          <Tv className="w-4 h-4 text-[#6366f1]" />
+          <Tv className="w-4 h-4" />
           <span>Saved Series ({savedSeries.length})</span>
         </button>
 
         {/* Genre Filter if multiple genres in watchlist */}
         {activeTab === 'watchlist' && watchlistGenres.length > 1 && (
           <div className="ml-auto flex items-center gap-2">
-            <span className="text-xs text-[#94a3b8] hidden sm:inline">Filter Genre:</span>
+            <label htmlFor="wl-genre-filter" className="text-xs text-[#64748b] hidden sm:inline font-medium">Filter Genre:</label>
             <select
+              id="wl-genre-filter"
+              name="watchlist_genre"
               value={filterGenre}
               onChange={(e) => setFilterGenre(e.target.value)}
-              className="bg-[#181824] border border-[#2e2e40] text-xs font-semibold text-white px-2.5 py-1.5 rounded-xl focus:outline-none cursor-pointer"
+              className="bg-white border border-slate-200 text-xs font-bold text-[#0b1220] px-2.5 py-1.5 rounded-xl focus:outline-none cursor-pointer"
             >
               <option value="All">All ({watchlist.length})</option>
               {watchlistGenres.map((g) => (
@@ -191,13 +194,13 @@ export default function WatchlistPage({
 
       {/* Watched info callout */}
       {activeTab === 'history' && (
-        <div className="mb-6 p-4 rounded-2xl bg-[#141424] border border-[#2a2a40] flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#3b82f6]/20 flex items-center justify-center flex-shrink-0">
-            <Zap className="w-5 h-5 text-[#3b82f6]" />
+        <div className="mb-6 p-4 rounded-2xl bg-[#eff6ff] border border-[#bfdbfe] flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-[#dbeafe] flex items-center justify-center flex-shrink-0">
+            <Zap className="w-5 h-5 text-[#2563eb]" />
           </div>
           <div>
-            <p className="text-xs font-bold text-white">Continuous Learning Negative Filtering Active</p>
-            <p className="text-[11px] text-[#94a3b8]">
+            <p className="text-xs font-bold text-[#0b1220]">Continuous Learning Negative Filtering Active</p>
+            <p className="text-[11px] text-[#334155]">
               Titles marked as Already Watched are automatically excluded from your recommendation pools while positively reinforcing your taste vector.
             </p>
           </div>
@@ -283,10 +286,10 @@ export default function WatchlistPage({
               : 'Mark films as seen from movie cards while browsing to train your continuous learning recommendation profile.'}
           </p>
           <button
-            onClick={onNavigateDiscover}
-            className="px-6 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#2563eb]/20 transition-all cursor-pointer"
+            onClick={() => (activeTab === 'series' && onNavigateSeries ? onNavigateSeries() : onNavigateDiscover())}
+            className="btn-cobalt keep-white px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer"
           >
-            Explore Discover Catalog
+            {activeTab === 'series' ? 'Browse Web Series' : 'Explore Discover Catalog'}
           </button>
         </div>
       )}
