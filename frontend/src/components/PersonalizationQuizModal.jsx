@@ -188,7 +188,7 @@ export default function PersonalizationQuizModal({
                         setLastWatched(m.title);
                         setCustomLastWatched('');
                       }}
-                      className={`group relative rounded-2xl overflow-hidden text-left transition-all duration-200 cursor-pointer flex flex-col justify-between aspect-[4/5] p-2.5 bg-slate-800 ${
+                      className={`group relative rounded-2xl overflow-hidden text-left transition-all duration-200 cursor-pointer flex flex-col justify-end aspect-[4/5] p-2.5 bg-slate-800 ${
                         isSelected
                           ? 'ring-2 ring-[#2563eb] ring-offset-2 ring-offset-white shadow-[0_18px_36px_-12px_rgba(37,99,235,0.45)] -translate-y-1'
                           : 'border border-slate-200 shadow-sm hover:shadow-[0_16px_30px_-14px_rgba(11,18,32,0.28)] hover:-translate-y-1'
@@ -202,30 +202,27 @@ export default function PersonalizationQuizModal({
                         }}
                         className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0b1220]/90 via-[#0b1220]/30 to-[#0b1220]/10" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0b1220]/95 via-[#0b1220]/40 to-transparent" />
 
-                      <div className="relative z-10 flex items-center justify-end">
-                        <div className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
+                      <div className="relative z-10 flex items-end justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="inline-block text-[8.5px] font-bold uppercase tracking-wider text-white bg-white/20 backdrop-blur-md border border-white/25 px-1.5 py-0.5 rounded mb-0.5">
+                            {m.type}
+                          </span>
+                          <h4 className="font-display text-xs font-bold text-white line-clamp-1 drop-shadow">
+                            {m.title}
+                          </h4>
+                          <p className="text-[10px] text-slate-200 line-clamp-2 leading-tight opacity-95">
+                            {m.desc}
+                          </p>
+                        </div>
+                        <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
                           isSelected
                             ? 'bg-[#2563eb] text-white shadow-md scale-105'
-                            : 'bg-white/25 backdrop-blur-md border border-white/40 text-transparent'
+                            : 'bg-white/25 backdrop-blur-md border border-white/45 text-transparent'
                         }`}>
                           <Check className="w-3 h-3 stroke-[3]" />
                         </div>
-                      </div>
-
-                      <div className="relative z-10">
-                        <div className="flex items-center gap-1.5 mb-0.5">
-                          <span className="text-[8.5px] font-bold uppercase tracking-wider text-white bg-white/20 backdrop-blur-md border border-white/25 px-1.5 py-0.5 rounded shrink-0">
-                            {m.type}
-                          </span>
-                        </div>
-                        <h4 className="font-display text-xs font-bold text-white line-clamp-1 drop-shadow">
-                          {m.title}
-                        </h4>
-                        <p className="text-[10px] text-slate-200 line-clamp-2 leading-tight opacity-95">
-                          {m.desc}
-                        </p>
                       </div>
                     </button>
                   );
@@ -240,6 +237,7 @@ export default function PersonalizationQuizModal({
                   id="quiz-custom-title"
                   name="custom_last_watched"
                   aria-label="Custom movie or series title"
+                  autoComplete="off"
                   type="text"
                   placeholder="e.g. Breaking Bad, Dune 2, Succession, Dark, Shutter Island..."
                   value={customLastWatched}

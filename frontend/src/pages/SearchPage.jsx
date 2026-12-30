@@ -105,6 +105,7 @@ export default function SearchPage({
             id="search-query"
             name="search_query"
             aria-label="Search movies and web series"
+            autoComplete="off"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

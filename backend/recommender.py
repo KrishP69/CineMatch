@@ -212,12 +212,20 @@ class MovieRecommender:
 
         idx = self.id_to_idx[movie_id]
         target_title = self.movies_df.iloc[idx].get("title", "this movie")
+        target_genres = {g.lower() for g in _safe_list(self.movies_df.iloc[idx].get("genres"))}
         if self.cosine_sim is not None:
-            sim_scores = self.cosine_sim[idx]
+            sim_scores = self.cosine_sim[idx].copy()
         else:
-            sim_scores = cosine_similarity(self.tfidf_matrix[idx], self.tfidf_matrix)[0]
+            sim_scores = cosine_similarity(self.tfidf_matrix[idx], self.tfidf_matrix)[0].copy()
 
-        # Rank all movies by cosine similarity score
+        # Softly suppress unrelated Horror recommendations when the target movie is NOT Horror
+        if "horror" not in target_genres:
+            for j, row in self.movies_df.iterrows():
+                r_genres = {g.lower() for g in _safe_list(row.get("genres"))}
+                if "horror" in r_genres:
+                    sim_scores[j] -= 0.12
+
+        # Rank all movies by adjusted similarity score
         ranked_indices = np.argsort(sim_scores)[::-1]
 
         recommendations = []

@@ -813,6 +813,7 @@ export default function TVDetailModal({
                     id="tv-review-title"
                     name="tv_review_title"
                     aria-label="Review headline"
+                    autoComplete="off"
                     type="text"
                     placeholder="Headline or summary (e.g., Mindblowing plot twist!)"
                     value={formTitle}

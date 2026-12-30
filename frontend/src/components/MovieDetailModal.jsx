@@ -636,6 +636,7 @@ export default function MovieDetailModal({
                         id="movie-review-title"
                         name="review_title"
                         aria-label="Review headline"
+                        autoComplete="off"
                         type="text"
                         required
                         placeholder="Headline / Summary (e.g. A visual masterpiece of sci-fi cinema)"

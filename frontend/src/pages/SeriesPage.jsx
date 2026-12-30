@@ -167,6 +167,7 @@ export default function SeriesPage({
               id="series-search-input"
               name="series_search"
               type="text"
+              autoComplete="off"
               aria-label="Search web series"
               placeholder="Search series (e.g. Dark, Breaking Bad)..."
               value={searchQuery}

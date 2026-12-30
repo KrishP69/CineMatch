@@ -526,11 +526,11 @@ class TVService:
             rows = cursor.execute(data_sql, params + [query, f"{query}%", per_page, offset]).fetchall()
             shows = [self._format_show_row(r) for r in rows]
 
-        # Backfill full metadata for any top 5 search hit missing episode count/genres (e.g. previously cached live search rows)
+        # Backfill full metadata for top 12 page-1 search hits missing episode count or genres (e.g. 'Into the Dark')
         if page == 1:
             missing_meta_ids = [
                 int(s["tmdb_id"])
-                for s in shows[:5]
+                for s in shows[:12]
                 if s.get("tmdb_id") and (not s.get("number_of_episodes") or not s.get("genres"))
                 and f"tv_enrich_tried_{s['tmdb_id']}" not in self._cache
             ]

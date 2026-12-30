@@ -142,6 +142,7 @@ export default function ForYouAIAgent({
                 <button
                   key={g}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => toggleGenre(g)}
                   className={`text-xs px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer border flex items-center gap-1.5 ${
                     active
@@ -184,7 +185,7 @@ export default function ForYouAIAgent({
                 key={idx}
                 type="button"
                 onClick={() => setDescription(p)}
-                className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#eff6ff] text-[#334155] hover:text-[#1d4ed8] border border-slate-200 hover:border-[#bfdbfe] transition-colors cursor-pointer text-left line-clamp-1 max-w-xs font-medium"
+                className="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-[#eff6ff] text-[#334155] hover:text-[#1d4ed8] border border-slate-200 hover:border-[#bfdbfe] transition-colors cursor-pointer text-left truncate whitespace-nowrap max-w-[260px] leading-normal font-medium"
                 title={p}
               >
                 "{p}"
@@ -313,14 +314,20 @@ export default function ForYouAIAgent({
 
                     {/* Action Buttons Tray */}
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => onWatchProviders(movie)}
-                        className="py-1.5 px-2.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white keep-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition-colors cursor-pointer"
-                      >
-                        <Tv className="w-3 h-3" />
-                        Where to Watch
-                      </button>
+                      {movie.in_theatres_only || movie.is_upcoming ? (
+                        <span className="py-1.5 px-2.5 rounded-lg bg-[#0b1220] text-[#5eead4] keep-white text-[11px] font-bold flex items-center gap-1">
+                          {movie.is_upcoming ? 'Coming Soon' : 'In Theatres'}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onWatchProviders(movie)}
+                          className="py-1.5 px-2.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white keep-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition-colors cursor-pointer"
+                        >
+                          <Tv className="w-3 h-3" />
+                          Where to Watch
+                        </button>
+                      )}
 
                       <button
                         type="button"
