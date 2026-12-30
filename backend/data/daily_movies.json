@@ -1,41 +1,29 @@
 {
   "meta": {
-    "last_synced_at": "2026-12-29T23:53:19.239474+00:00",
+    "last_synced_at": "2026-12-30T23:55:17.936237+00:00",
     "schedule": "Daily 12:00 AM IST (18:30 UTC)",
     "source": "TMDB Official API",
     "region": "IN",
-    "upcoming_count": 40,
+    "upcoming_count": 37,
     "now_playing_count": 53,
     "trending_count": 20,
-    "total_unique_movies": 99
+    "total_unique_movies": 96
   },
   "upcoming_ids": [
-    1260649,
-    1888647,
-    1819995,
-    1504630,
-    1607621,
-    1827631,
-    1692461,
-    1403738,
-    1771335,
-    1079927,
-    1887457,
-    1873541,
-    1767120,
-    1424261,
-    1528042,
+    1888634,
     1300926,
     1492198,
     1214368,
     1370456,
-    1691340,
     1783023,
+    1691340,
     1874510,
     1569041,
     1882559,
     1754975,
     1887213,
+    1711229,
+    1889888,
     1216701,
     1632665,
     1424955,
@@ -46,566 +34,120 @@
     1518104,
     1555799,
     1730271,
+    1889895,
     1391239,
-    976521,
     1703718,
-    1566144
+    976521,
+    1566144,
+    1631474,
+    1701755,
+    1890351,
+    1235057,
+    1755813,
+    1652778,
+    1884062,
+    1738613
   ],
   "now_playing_ids": [
     1003596,
     1620334,
     1170608,
+    1300968,
     969681,
     1457866,
-    1300968,
     1260649,
     1145110,
     1562642,
     1567605,
-    940009,
     693134,
-    1421903,
     1623160,
+    1421903,
+    940009,
     438631,
     687163,
-    1322273,
-    656908,
     1318314,
+    656908,
+    1400336,
     1400940,
     1765072,
     1585239,
-    1400336,
-    1381071,
     1381273,
     1395627,
     1713187,
-    1384528,
-    1504729,
-    1704200,
-    1179380,
     1619638,
+    1704200,
+    1504729,
+    1179380,
     1489396,
-    1533928,
     1654912,
-    1505644,
     1209723,
     1306500,
     1213227,
-    1494621,
     1675315,
-    1540824,
+    1494621,
     1443139,
     1475768,
     1876429,
-    1680033,
     1503283,
+    1510775,
     1555984,
     1713050,
-    1510775,
     1634545,
+    1596658,
+    718833,
+    1450342,
+    1504630,
     1728047,
-    1596658
+    1752428,
+    1404362,
+    1859873,
+    1763356
   ],
   "trending_ids": [
     1003596,
     1170608,
     1300968,
     1248832,
+    969681,
+    1368337,
     1567605,
     1457866,
-    969681,
-    1400336,
-    1368337,
     1562642,
     1421903,
+    1400336,
     940009,
-    1585239,
-    791523,
     1339713,
-    1145110,
     1260649,
-    1579433,
+    1585239,
+    1375441,
     1423191,
-    1375441
+    791523,
+    1400940,
+    1145110
   ],
   "movies": [
     {
-      "id": 1260649,
-      "title": "Jumanji: Open World",
-      "original_title": "Jumanji: Open World",
-      "tagline": "Two worlds collide. One final game.",
-      "overview": "Our heroes have escaped the ever-changing jungles of Jumanji before, but this time, the game comes home—as Jumanji breaks free of its console, unleashing its chaos into our world.",
-      "release_date": "2026-12-23",
-      "release_year": 2026,
-      "runtime": 121,
-      "original_language": "en",
-      "vote_average": 6.9,
-      "vote_count": 118,
-      "popularity": 205.53,
-      "genres": [
-        "Adventure",
-        "Comedy",
-        "Fantasy",
-        "Action"
-      ],
-      "director": "Jake Kasdan",
-      "cast": [
-        "Dwayne Johnson",
-        "Kevin Hart",
-        "Jack Black",
-        "Karen Gillan",
-        "Alex Wolff",
-        "Morgan Turner"
-      ],
-      "keywords": [
-        "based on novel or book",
-        "video game",
-        "winter",
-        "sequel",
-        "jungle",
-        "snow",
-        "body swap",
-        "christmas",
-        "animal",
-        "based on game"
-      ],
-      "poster_path": "https://image.tmdb.org/t/p/w500/qGFuvcXqQdXS5ZNblDlVTOmK6mq.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/a8xudyesPoFALJ7l56MY27MJivu.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1888647,
-      "title": "Jhimma 3",
-      "original_title": "झिम्मा ३",
+      "id": 1888634,
+      "title": "Eme Subbamma Idiye Eme Katha",
+      "original_title": "Eme Subbamma Idiye Eme Katha",
       "tagline": "",
-      "overview": "The third installment of the superhit Jhimma franchise, Jhimma 3, celebrates friendship, self-discovery, and the beautiful surprises life brings along the way",
-      "release_date": "2026-12-31",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "mr",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 1.04,
-      "genres": [
-        "Adventure",
-        "Comedy",
-        "Drama"
-      ],
-      "director": "Hemant Dhome",
-      "cast": [
-        "Siddharth Chandekar",
-        "Amey Wagh",
-        "Nirmiti Sawant",
-        "Garima Yajnik",
-        "Sonalee Kulkarni",
-        "Suchitra Bandekar"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/9Bq1lm9xkEgQks3Mm0bci3MpiwV.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/hmUQ8D1VTQ6utqLVXwFHwZHzphr.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1819995,
-      "title": "Sangeetha Bar & Restaurant",
-      "original_title": "ಸಂಗೀತ ಬಾರ್ & ರೆಸ್ಟೋರೆಂಟ್",
-      "tagline": "",
-      "overview": "An ancient king's invasion of a sacred Ganesha temple buries deep secrets across history. Centuries later, these hidden truths unexpectedly resurface inside a modern local bar, sparking a thrilling hunt for a lost heritage.",
-      "release_date": "2026-12-31",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "kn",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 0.9,
-      "genres": [
-        "Comedy",
-        "Mystery",
-        "Thriller"
-      ],
-      "director": "Sandesh Shetty Ajri",
-      "cast": [
-        "Komal Kumar",
-        "Meghana Raj",
-        "Anusha Rai",
-        "Sandesh Shetty Ajri",
-        "Prakash K Thuminadu"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/sLJPottU7v9YHKL8TFolRd9opDO.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/2OYWup9tkeWEB8aSU7yTluYu4f9.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1504630,
-      "title": "Mysaa",
-      "original_title": "మైసా",
-      "tagline": "",
-      "overview": "A fearless young police officer faces institutional corruption and political unrest in her pursuit of a serial killer with links to her own tragic past.",
-      "release_date": "2027-01-01",
+      "overview": "After being rejected by the girl he loves, an overthinker struggles to move on, even as another girl falls for him. Though he initially pushes her away, destiny brings them together in marriage.",
+      "release_date": "2027-01-06",
       "release_year": 2027,
-      "runtime": 150,
+      "runtime": null,
       "original_language": "te",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 2.95,
+      "popularity": 0.23,
       "genres": [
         "Action",
-        "Drama",
-        "Thriller"
-      ],
-      "director": "Rawindra Pulle",
-      "cast": [
-        "Rashmika Mandanna",
-        "Easwari Rao",
-        "Rahul Ravindran",
-        "Samuthirakani",
-        "Rao Ramesh",
-        "Shiva Kandukuri"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/rJa7VbffwJcGatv7bFISTlma5FQ.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/9izlbZYeFAciUgUFRY1hrXPEDc2.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1607621,
-      "title": "Arjunan Per Paththu",
-      "original_title": "அர்ஜுனன்  பேர் பத்து",
-      "tagline": "",
-      "overview": "Arjunan, who witnessed his parents being killed by lightning in front of his eyes, cannot bear the shock and arrives in Chennai from his hometown Madurai. Arjunan, who joined a kayalang shop in Chennai, starts to love a woman. Before marrying that woman, he was a worker and wanted to become an entrepreneur. He gave away all the money he had saved up until then and bought an old Tata Ace and married the woman he loved. Arjuna happily starts driving the vehicle, thinking that his life has become as happy as he thought it would be. Arjuna, who has been facing constant problems with that old vehicle, realizes that he has been completely cheated in buying the vehicle. He brings together all those who have been affected like him and exposes all the frauds in buying and selling old vehicles, seeking justice for himself and all those who have been cheated like him.",
-      "release_date": "2027-01-01",
-      "release_year": 2027,
-      "runtime": null,
-      "original_language": "ta",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 2.86,
-      "genres": [
-        "Crime",
-        "Drama"
-      ],
-      "director": "R Rajmohan",
-      "cast": [
-        "Yogi Babu",
-        "Anamika Mahi",
-        "Kaali Venkat",
-        "Aruldoss",
-        "Madhan Kumar Dhakshinamoorthy",
-        "Subramaniam Siva"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/bhTfgftrdyo8doIfEPHlnkfZ9pB.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/bI9hY9LOpegpsDCXq4B4UFf5ukr.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1827631,
-      "title": "Navoria",
-      "original_title": "நவோரியா",
-      "tagline": "The Game For Life",
-      "overview": "Adhi and his friends travel to their native place and enter a mountainous cave, where they discover mystical elements and a Yogi who tells them they've been chosen for a mission by a force called Navoria.",
-      "release_date": "2027-01-01",
-      "release_year": 2027,
-      "runtime": null,
-      "original_language": "ta",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 2.1,
-      "genres": [
-        "Adventure",
-        "Comedy",
-        "Fantasy"
-      ],
-      "director": "Chimbu Deven",
-      "cast": [
-        "Vimal",
-        "Ann Sheetal",
-        "Aari Arujunan",
-        "Balasaravanan",
-        "Nizhalgal Ravi",
-        "Thambi Ramaiah"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/zaVVxC1i3chs8ZX0GN38Bhdy91o.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/yPYox9qokh0W9haw6Q74Dh0BV5R.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1692461,
-      "title": "Marriage Story",
-      "original_title": "Marriage Story",
-      "tagline": "",
-      "overview": "Set in 2015, the story follows Darshan and Kavi, long-time lovers who met in college. When Kavi's family arranges her marriage, the couple decides to elope. With the help of his friends, Darshan plans to take Kavi away from Chennai, but betrayal and deception threaten their relationship. Even Kavi's closest friend, Rinisha, becomes caught in the conflict. The story culminates in an emotional climax that reveals whether Darshan and Kavi are able to get married.",
-      "release_date": "2027-01-01",
-      "release_year": 2027,
-      "runtime": 117,
-      "original_language": "ta",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 1.96,
-      "genres": [
-        "Drama",
-        "Comedy"
-      ],
-      "director": "Sunil Dev",
-      "cast": [
-        "S. P. Siddharth",
-        "Shabanaa Shahjahan",
-        "Deepika Venkatachalam",
-        "Nassar",
-        "Nizhalgal Ravi",
-        "Vatsan M Natarajan"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/dHm0rBFVjzP88lbkrH5AQuQ85Td.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/67j6kFwjJeBgjRaBHBqx8OzAcxq.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1403738,
-      "title": "VISA - Vintara Saradaga",
-      "original_title": "వీసా - వింటారా సరదాగా",
-      "tagline": "",
-      "overview": "",
-      "release_date": "2027-01-01",
-      "release_year": 2027,
-      "runtime": null,
-      "original_language": "te",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 1.75,
-      "genres": [
         "Romance",
-        "Drama"
-      ],
-      "director": "Udbhav Raghunandan",
-      "cast": [
-        "Ashok Galla",
-        "Sri Gouri Priya Reddy",
-        "Rahul Vijay",
-        "Shivathmika",
-        "Satya",
-        "Harsha Chemudu"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/xFtZJlvvdYn4sU7YyoxQNpLdpua.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/hEM5xBJhcAZO0M42pN7UySg973Z.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1771335,
-      "title": "Manikanda",
-      "original_title": "மணிகண்டா",
-      "tagline": "",
-      "overview": "",
-      "release_date": "2027-01-01",
-      "release_year": 2027,
-      "runtime": null,
-      "original_language": "ta",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 1.35,
-      "genres": [
-        "Action",
-        "Drama"
-      ],
-      "director": "Vishnu Sasi Shankar",
-      "cast": [
-        "Vaibhav",
-        "Meenakshi Govindarajan",
-        "Aravind Akash",
-        "Aadukalam Naren",
-        "Ravi Mohan",
-        "Shiva"
-      ],
-      "keywords": [
-        "faith",
-        "spirituality",
-        "devotion"
-      ],
-      "poster_path": "https://image.tmdb.org/t/p/w500/yLv1P8Er0KkQzyomlbRXNCjcFDj.jpg",
-      "backdrop_path": "",
-      "watch_providers": {}
-    },
-    {
-      "id": 1079927,
-      "title": "Vedaat Marathe Veer Daudale Saat",
-      "original_title": "वेडात मराठे वीर दौडले सात",
-      "tagline": "",
-      "overview": "It shows the inspirational story of the extraordinary bravery of seven Maratha warriors of Maratha Empire to achieve dream of Swaraj in 1674.",
-      "release_date": "2027-01-01",
-      "release_year": 2027,
-      "runtime": null,
-      "original_language": "mr",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 1.23,
-      "genres": [
-        "Drama",
-        "Action",
-        "History",
-        "War"
-      ],
-      "director": "Mahesh Manjrekar",
-      "cast": [
-        "Akshay Kumar",
-        "Pravin Tarde",
-        "Vishal Nikam",
-        "Hardik Joshi",
-        "Satya Manjrekar",
-        "Utkarsh Shinde"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/4yBdRdcY07MTyb78OCCqszRbN2z.jpg",
-      "backdrop_path": "",
-      "watch_providers": {}
-    },
-    {
-      "id": 1887457,
-      "title": "Dear Astronaut",
-      "original_title": "Dear Astronaut",
-      "tagline": "",
-      "overview": "",
-      "release_date": "2027-01-01",
-      "release_year": 2027,
-      "runtime": null,
-      "original_language": "te",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 1.19,
-      "genres": [
-        "Science Fiction",
-        "Drama"
-      ],
-      "director": "Karthik Bhagyaraja",
-      "cast": [
-        "Geeta Bhaskar",
-        "Shreyasi Sen",
-        "Gautham Vasudev Menon"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/vXG8WVb7UU2xu9QqOf9sbApKbNd.jpg",
-      "backdrop_path": "",
-      "watch_providers": {}
-    },
-    {
-      "id": 1873541,
-      "title": "Premaku Namaskaram",
-      "original_title": "ప్రేమకు నమస్కారం",
-      "tagline": "",
-      "overview": "",
-      "release_date": "2027-01-01",
-      "release_year": 2027,
-      "runtime": null,
-      "original_language": "te",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 0.89,
-      "genres": [
-        "Romance",
-        "Comedy"
-      ],
-      "director": "Bhima Shankar",
-      "cast": [
-        "Shanmukh Jaswanth kandregupa",
-        "Ulka Gupta",
-        "Sivaji Sontineni",
-        "Bhumika Chawla",
-        "Thrigun"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/3v0rbwZbXzzONpgK8ZUFej3S8vK.jpg",
-      "backdrop_path": "",
-      "watch_providers": {}
-    },
-    {
-      "id": 1767120,
-      "title": "Father",
-      "original_title": "ಫಾದರ್",
-      "tagline": "",
-      "overview": "The son who tries to kill his father. The father who fights to protect his son. The story of every father and son.",
-      "release_date": "2027-01-01",
-      "release_year": 2027,
-      "runtime": 131,
-      "original_language": "kn",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 0.86,
-      "genres": [
-        "Drama",
-        "Family"
-      ],
-      "director": "Rajamohan",
-      "cast": [
-        "Prakash Raj",
-        "Darling Krishna",
-        "Amrutha Iyengar",
-        "Nagabhushana N S",
-        "Ramesh Indira",
-        "Avinash"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/uPqn5lBtEkYeOhYa8J6IIgLvUfb.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/cpoKEj1sIsUHNg0NPfU8dQ40JMJ.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1424261,
-      "title": "UK Holiday",
-      "original_title": "UK Holiday",
-      "tagline": "",
-      "overview": "A UK Holiday is not just a journey; it’s an adventure filled with love, laughter, and unforgettable memories. The story revolves around Aakash, a kind-hearted and adventurous young man, who invites his sister Rekha from the USA to visit the UK for a long-awaited family reunion. Rekha, excited to escape her routine, is thrilled to meet their mother, Subhadra, and sisters Priyanka and Deepika, who already reside in the UK. Aakash ensures this holiday becomes a truly special experience. Together, they explore London’s iconic landmarks like the London Eye and Tower Bridge. The journey takes them to the natural wonder of Durdle Door in Dorset and the charming town of Aldershot. Along the way, they share stories, laughter, and moments of deep connection. This feature film captures the essence of holidays—taking a break, reconnecting with loved ones, and creating memories that last a lifetime. UK Holiday is a celebration of family, adventure, and the joy of togetherness.",
-      "release_date": "2027-01-01",
-      "release_year": 2027,
-      "runtime": 120,
-      "original_language": "en",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 0.77,
-      "genres": [],
-      "director": "Kumud Pant",
-      "cast": [
-        "Kumud Pant",
-        "Atul Sharma",
-        "Bharat Mistri",
-        "Nilu Pant",
-        "Bidhyabati Pant",
-        "Puspa Pant"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/4y6dhG9XPTMeO8IcaMjROJp5gGU.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/h4UtXeYGHyMjQB930nRN8nteHTF.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1528042,
-      "title": "Mouthwashing : The Film",
-      "original_title": "Mouthwashing : The Film",
-      "tagline": "",
-      "overview": "The Indian Film Adaptation Of The Bone-Chilling Video Game - Mouthwashing",
-      "release_date": "2027-01-05",
-      "release_year": 2027,
-      "runtime": null,
-      "original_language": "hi",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 0.92,
-      "genres": [
-        "Horror",
         "Thriller"
       ],
       "director": "",
-      "cast": [
-        "Aksh",
-        "Umair M",
-        "Qandeel"
-      ],
-      "keywords": [
-        "psychological thriller",
-        "psychological horror"
-      ],
-      "poster_path": "https://image.tmdb.org/t/p/w500/tBeQoLRLMKdiqh1K5KdjXwfv18N.jpg",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "",
       "backdrop_path": "",
       "watch_providers": {}
     },
@@ -619,9 +161,9 @@
       "release_year": 2026,
       "runtime": 98,
       "original_language": "en",
-      "vote_average": 7.1,
+      "vote_average": 6.9,
       "vote_count": 17,
-      "popularity": 51.19,
+      "popularity": 50.25,
       "genres": [
         "Adventure",
         "Animation",
@@ -659,14 +201,14 @@
       "title": "Artificial",
       "original_title": "Artificial",
       "tagline": "Trust us.",
-      "overview": "In November 2023, amidst the height of a global AI boom, OpenAI co-founder Ilya Sutskever teamed with the company board to make one of the defining decisions that has drastically reshaped the company as we know it, the firing of current CEO Sam Altman. This controversial decision would lead to immense backlash, ultimately resulting in Altman's return five days later.",
+      "overview": "When a brilliant computer scientist makes an historic breakthrough, he partners with tech entrepreneur Sam Altman, which kicks off an AI arms race.",
       "release_date": "2026-12-25",
       "release_year": 2026,
       "runtime": 141,
       "original_language": "en",
       "vote_average": 7.2,
       "vote_count": 4,
-      "popularity": 22.86,
+      "popularity": 23.36,
       "genres": [
         "Drama",
         "Comedy"
@@ -693,7 +235,7 @@
         "bay area"
       ],
       "poster_path": "https://image.tmdb.org/t/p/w500/zxsXhi17ItiLakD3mDFgU1C6SFf.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/ovHvZm64SPWJyE3xbEFfDsFmaR8.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/Aq3Tlm44enzAL8imUMskqRLQbrw.jpg",
       "watch_providers": {}
     },
     {
@@ -708,7 +250,7 @@
       "original_language": "hi",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 8.12,
+      "popularity": 7.05,
       "genres": [
         "Action",
         "Comedy",
@@ -743,7 +285,7 @@
       "original_language": "te",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 2.47,
+      "popularity": 2.21,
       "genres": [
         "Fantasy",
         "Action"
@@ -763,34 +305,6 @@
       "watch_providers": {}
     },
     {
-      "id": 1691340,
-      "title": "Happiloop",
-      "original_title": "ഹാപ്പിലൂപ്പ്",
-      "tagline": "",
-      "overview": "",
-      "release_date": "2027-01-08",
-      "release_year": 2027,
-      "runtime": null,
-      "original_language": "ml",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 1.92,
-      "genres": [],
-      "director": "Anand Menen",
-      "cast": [
-        "Manju Warrier",
-        "Mukesh",
-        "JP Tuminad",
-        "Madhu Warrier",
-        "V. K. Prakash",
-        "Neeraja Rajendran"
-      ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/z5pNwPyvqMu2mKhozC3lj4WzQeG.jpg",
-      "backdrop_path": "",
-      "watch_providers": {}
-    },
-    {
       "id": 1783023,
       "title": "Pocket Rockkets",
       "original_title": "Pocket Rockkets",
@@ -802,7 +316,7 @@
       "original_language": "te",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 1.92,
+      "popularity": 1.84,
       "genres": [
         "Drama"
       ],
@@ -815,8 +329,36 @@
         "Nirmal"
       ],
       "keywords": [],
-      "poster_path": "",
+      "poster_path": "https://image.tmdb.org/t/p/w500/cLsXtDvXPhGmC8b3lIIkkPisNDq.jpg",
       "backdrop_path": "",
+      "watch_providers": {}
+    },
+    {
+      "id": 1691340,
+      "title": "Happiloop",
+      "original_title": "ഹാപ്പിലൂപ്പ്",
+      "tagline": "",
+      "overview": "",
+      "release_date": "2027-01-08",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "ml",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 1.74,
+      "genres": [],
+      "director": "Anand Menen",
+      "cast": [
+        "Manju Warrier",
+        "Mukesh",
+        "JP Tuminad",
+        "Madhu Warrier",
+        "V. K. Prakash",
+        "Neeraja Rajendran"
+      ],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/z5pNwPyvqMu2mKhozC3lj4WzQeG.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/uVpuOVANopnMGP76nktbOdIdijy.jpg",
       "watch_providers": {}
     },
     {
@@ -831,7 +373,7 @@
       "original_language": "ta",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 1.73,
+      "popularity": 1.61,
       "genres": [
         "Drama"
       ],
@@ -861,7 +403,7 @@
       "original_language": "ml",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 1.33,
+      "popularity": 1.34,
       "genres": [
         "Drama"
       ],
@@ -876,7 +418,7 @@
       ],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/AgFM1BxXqTDMD453y9w7A9w8ZZz.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/oZF81cFqfmJ9BmssRlKGYuDtvHk.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/3LhYWPOFxV4b0UNhnpjNoYwojwm.jpg",
       "watch_providers": {}
     },
     {
@@ -891,7 +433,7 @@
       "original_language": "kn",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 1.28,
+      "popularity": 1.16,
       "genres": [
         "Drama",
         "Romance"
@@ -927,15 +469,15 @@
       "director": "Sujan Aromal",
       "cast": [
         "Sudhi Koppa",
+        "Shafna",
         "Aditi Ravi",
         "Sarath Kumar",
         "Jaffer Idukki",
-        "Pramod Veliyanad",
-        "Devanandha"
+        "Pramod Veliyanad"
       ],
       "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/cZk9K4QwtafHuIPsh3QcMIVaHhs.jpg",
-      "backdrop_path": "",
+      "poster_path": "https://image.tmdb.org/t/p/w500/e8oD0w1jFXHB8Bi4NhmUfLgGhK3.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/epdzhyB0CtwKDnNIATQOaFcwtlj.jpg",
       "watch_providers": {}
     },
     {
@@ -950,15 +492,83 @@
       "original_language": "kn",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 0.64,
+      "popularity": 0.67,
       "genres": [
         "Drama",
         "Family"
       ],
-      "director": "",
-      "cast": [],
+      "director": "Vineesh Vattamkulath",
+      "cast": [
+        "Arjun Shiva",
+        "Harshitha Chudamani",
+        "Shailashree Mulki",
+        "Pushparaj Bollar",
+        "Deepak Rai Panaje",
+        "Vayu Ragava"
+      ],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/itDQSZC5aXK0xdCK7RI1GStBSWk.jpg",
+      "backdrop_path": "",
+      "watch_providers": {}
+    },
+    {
+      "id": 1711229,
+      "title": "MissMatch",
+      "original_title": "ಮಿಸ್ Match",
+      "tagline": "",
+      "overview": "Set in a small Malnad town, two people realise they are meant for each other, just not at the same time, sparking a humorous family tale of love, ego, friendship, and chaos.",
+      "release_date": "2027-01-08",
+      "release_year": 2027,
+      "runtime": 135,
+      "original_language": "kn",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 0.64,
+      "genres": [
+        "Family",
+        "Drama",
+        "Romance",
+        "Music",
+        "Comedy"
+      ],
+      "director": "Sai Shrinidhi",
+      "cast": [
+        "Koushik Gowda",
+        "Ashwitha Hegde",
+        "Nagendra Shah",
+        "Tejus Venkatesh",
+        "Tejesh S M"
+      ],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/8MOMAEziwdrH1bXlFG7N0RHMHGP.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/x2hzPeOY6xn6nUVCP7bgA2rgwSZ.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1889888,
+      "title": "Havamaana Varadhi",
+      "original_title": "Havamaana Varadhi",
+      "tagline": "",
+      "overview": "",
+      "release_date": "2027-01-08",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "kn",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 0.29,
+      "genres": [
+        "Romance",
+        "Drama"
+      ],
+      "director": "Sharath Chakravarthi",
+      "cast": [
+        "Niriksha Rao",
+        "Shivaraj KR Pate",
+        "Bala Rajwadi"
+      ],
+      "keywords": [],
+      "poster_path": "",
       "backdrop_path": "",
       "watch_providers": {}
     },
@@ -974,13 +584,23 @@
       "original_language": "mr",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 1.25,
+      "popularity": 1.19,
       "genres": [
         "Drama"
       ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
+      "director": "Nagraj Popatrao Manjule",
+      "cast": [
+        "Benedict Garrett",
+        "Mahesh Manjrekar",
+        "Girish Kulkarni",
+        "Jitendra Joshi"
+      ],
+      "keywords": [
+        "wrestler",
+        "biography",
+        "marathi",
+        "olympic sport"
+      ],
       "poster_path": "https://image.tmdb.org/t/p/w500/sel9NZp5YBjgzHvNRbYQHHY3xRv.jpg",
       "backdrop_path": "",
       "watch_providers": {}
@@ -993,18 +613,25 @@
       "overview": "Two army officers and best friends, Venkat Reddy and Bal Reddy, are very efficient in handling crises situations regarding national defense. When Bal Reddy returns to his native village, he encounters an unexpected rift in within a family divided by tradition, identity, and pride. Venkat Reddy steps in to heal the growing rift, but faces unimaginable difficulties in the process.",
       "release_date": "2027-01-12",
       "release_year": 2027,
-      "runtime": null,
+      "runtime": 150,
       "original_language": "te",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 2.42,
+      "popularity": 2.88,
       "genres": [
         "Action",
         "Comedy",
         "Family"
       ],
-      "director": "",
-      "cast": [],
+      "director": "Anil Ravipudi",
+      "cast": [
+        "Venkatesh",
+        "Nandamuri Kalyanram",
+        "Abbas",
+        "Keerthy Suresh",
+        "Krithi Shetty",
+        "Sriman"
+      ],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/m6QQ7RcgG0Hw8jyvBDFfVmIx5Qd.jpg",
       "backdrop_path": "",
@@ -1022,13 +649,20 @@
       "original_language": "te",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 1.18,
+      "popularity": 1.26,
       "genres": [
         "Action",
         "Drama"
       ],
-      "director": "",
-      "cast": [],
+      "director": "Rohith KP",
+      "cast": [
+        "Sai Durgha Tej",
+        "Aishwarya Lekshmi",
+        "Jagapati Babu",
+        "Sai Kumar",
+        "Srikanth",
+        "Ananya Nagalla"
+      ],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/bTpvKKqCAxoGVnAOK9yBlqZ0OTK.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/nZqPWueiqAYIrm47yJM9etU9sQe.jpg",
@@ -1040,43 +674,63 @@
       "original_title": "కాకా",
       "tagline": "",
       "overview": "",
-      "release_date": "2027-01-13",
+      "release_date": "2027-01-12",
       "release_year": 2027,
       "runtime": null,
       "original_language": "te",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 3.93,
+      "popularity": 3.71,
       "genres": [
         "Action",
         "Drama"
       ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
+      "director": "K.S. Ravindra",
+      "cast": [
+        "Chiranjeevi",
+        "Anaswara Rajan",
+        "Nivetha Pethuraj",
+        "Anurag Kashyap",
+        "Sunil Varma",
+        "Bandla Ganesh"
+      ],
+      "keywords": [
+        "former gangster"
+      ],
       "poster_path": "https://image.tmdb.org/t/p/w500/sbcCbQApINFCNeNiSkSov5H6txe.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/c7L332GlkV7RKqzYY5SgdwUHUW6.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/sUIL64d1Q0Emo32l4CguoasaWXV.jpg",
       "watch_providers": {}
     },
     {
       "id": 1606196,
       "title": "Gladiators",
       "original_title": "கிளாடியேட்டர்ஸ்",
-      "tagline": "",
+      "tagline": "In Pursuit of Challenges",
       "overview": "An inspiring journey of passion, perseverance, and the relentless pursuit of greatness.",
       "release_date": "2027-01-14",
       "release_year": 2027,
-      "runtime": null,
+      "runtime": 105,
       "original_language": "ta",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 2.75,
+      "popularity": 2.82,
       "genres": [
         "Documentary"
       ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
+      "director": "Vijay",
+      "cast": [
+        "Ajith Kumar",
+        "Vijay",
+        "Shalini",
+        "Silambarasan",
+        "Anoushka Kumar",
+        "Suresh Chandra"
+      ],
+      "keywords": [
+        "sports car",
+        "motor sport",
+        "car racing"
+      ],
       "poster_path": "https://image.tmdb.org/t/p/w500/p1BZNU4reLqjecKIm89qjBfMmCL.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/kQSHzIU7hg2utflBOAtbSypgc3N.jpg",
       "watch_providers": {}
@@ -1093,12 +747,19 @@
       "original_language": "te",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 2.05,
+      "popularity": 2.09,
       "genres": [
         "Comedy"
       ],
-      "director": "",
-      "cast": [],
+      "director": "Srinu Vaitla",
+      "cast": [
+        "Sharwanand",
+        "Manasa Varanasi",
+        "Satya",
+        "Vennela Kishore",
+        "Praveen",
+        "Naresh"
+      ],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/dgm73Z88OhL9zBw9OmLrWjB4n0p.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/hMC6cwS7vnKG1dJps3t0bw7oPUD.jpg",
@@ -1116,13 +777,20 @@
       "original_language": "ta",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 1.52,
+      "popularity": 1.28,
       "genres": [
         "Action",
         "Comedy"
       ],
-      "director": "",
-      "cast": [],
+      "director": "Sundar C",
+      "cast": [
+        "Vishal Krishna",
+        "Tamannaah Bhatia",
+        "Boman Irani",
+        "Yogi Babu",
+        "VTV Ganesh",
+        "Vichu Vishwanath"
+      ],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/px4pGQJvD67ZEUAyp9xxxkVGFkQ.jpg",
       "backdrop_path": "",
@@ -1140,14 +808,21 @@
       "original_language": "ta",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 1.16,
+      "popularity": 1.25,
       "genres": [
         "Crime",
         "Thriller",
         "Drama"
       ],
-      "director": "",
-      "cast": [],
+      "director": "Thiagarajan Kumararaja",
+      "cast": [
+        "Vijay Sethupathi",
+        "Raj B Shetty",
+        "Malavika Mohanan",
+        "Kishore",
+        "Karthik Subbaraj",
+        "Sai Vignesh"
+      ],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/8E9HiaM2NwGbe8ikOSm5Z0yrc28.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/uvuomjfy3mM9oWUuNCneIDd4mZi.jpg",
@@ -1165,16 +840,23 @@
       "original_language": "te",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 0.99,
+      "popularity": 1.01,
       "genres": [
         "Comedy",
         "Family"
       ],
-      "director": "",
-      "cast": [],
+      "director": "Ram Abbaraju",
+      "cast": [
+        "Sree Vishnu",
+        "Sakshi S Mhadolkar",
+        "Naresh",
+        "Abhirami",
+        "Guru Somasundaram",
+        "Vennela Kishore"
+      ],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/5rVJrUFlhshTbZ3u4o40tfacvqC.jpg",
-      "backdrop_path": "",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/AwdK5MYwZTS4981WXNTMaFmZLPK.jpg",
       "watch_providers": {}
     },
     {
@@ -1189,14 +871,52 @@
       "original_language": "kn",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 0.73,
+      "popularity": 0.87,
       "genres": [
         "Thriller"
       ],
-      "director": "",
-      "cast": [],
+      "director": "Akash Srivatsa",
+      "cast": [
+        "Ramesh Aravind",
+        "Diganth Manchale",
+        "Sal yusuf",
+        "Avinash",
+        "Alexandra Taylor",
+        "Radhika Narayan"
+      ],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/neS8LW8ycjKbCLAoxthwHowKU4o.jpg",
+      "backdrop_path": "",
+      "watch_providers": {}
+    },
+    {
+      "id": 1889895,
+      "title": "Shreeman Sandwich",
+      "original_title": "Shreeman Sandwich",
+      "tagline": "",
+      "overview": "",
+      "release_date": "2027-01-14",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "gu",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 0.6,
+      "genres": [
+        "Comedy",
+        "Drama"
+      ],
+      "director": "Vipul Sharma",
+      "cast": [
+        "Tushar Sadhu",
+        "Khushbu Trivedi",
+        "Jay Pandya",
+        "Prashant Barot",
+        "Vaishakh Rathodd",
+        "Kushal Shah"
+      ],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/3FAOPY1aO35ojo8wBNaUOHAc6r7.jpg",
       "backdrop_path": "",
       "watch_providers": {}
     },
@@ -1205,14 +925,14 @@
       "title": "The Debut",
       "original_title": "The Debut",
       "tagline": "",
-      "overview": "When Mona Friedman is cast in a bit part at a small community theater, she transforms from a shy, unassuming housewife into a zealous method actor willing to do anything to protect the artistic integrity of her marginal role—even if it means waging war against the show’s domineering director.",
+      "overview": "When Mona Friedman is cast in a bit part at a small community theater, she transforms from a shy, unassuming housewife into a zealous method actor willing to do anything to protect the artistic integrity of her marginal role—even if it means waging war against the show's domineering director.",
       "release_date": "2027-01-15",
       "release_year": 2027,
       "runtime": null,
       "original_language": "en",
-      "vote_average": 7.2,
-      "vote_count": 33,
-      "popularity": 35.05,
+      "vote_average": 7.3,
+      "vote_count": 38,
+      "popularity": 36.54,
       "genres": [
         "Music",
         "Comedy",
@@ -1223,32 +943,6 @@
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/qk8qWJxM9hZSbSjSoEz0LAzcoPb.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/7Isf0F9S7wilM37jOB51g5DHEjz.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 976521,
-      "title": "Vettuvam",
-      "original_title": "வேட்டுவம்",
-      "tagline": "",
-      "overview": "When a relentless corporate syndicate triggers nature's destruction, a tight group of clan warriors coordinates a fierce Indra Vizha defense, choosing ancestral honor over power traps to secure leadership.",
-      "release_date": "2027-01-15",
-      "release_year": 2027,
-      "runtime": null,
-      "original_language": "ta",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 1.73,
-      "genres": [
-        "Science Fiction",
-        "Action",
-        "Drama",
-        "Crime"
-      ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/x02PR8jE4KqoK7YeKZRq1vKi9Dh.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/da22plU1NspztUc7jAAxlAZ9Sor.jpg",
       "watch_providers": {}
     },
     {
@@ -1263,7 +957,7 @@
       "original_language": "ml",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 1.71,
+      "popularity": 1.68,
       "genres": [
         "Drama"
       ],
@@ -1272,6 +966,32 @@
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/qALTk0rnJy53QdidhoBciIwPeUN.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/9dlXV039rU3MY9ikDHOFmM4VLiF.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 976521,
+      "title": "Vettuvam",
+      "original_title": "வேட்டுவம்",
+      "tagline": "",
+      "overview": "When a relentless corporate syndicate triggers nature's destruction, a tight group of clan warriors coordinates a fierce Indra Vizha defense, choosing ancestral honor over power traps to secure leadership.",
+      "release_date": "2027-01-15",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "ta",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 1.6,
+      "genres": [
+        "Science Fiction",
+        "Action",
+        "Drama",
+        "Crime"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/x02PR8jE4KqoK7YeKZRq1vKi9Dh.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/da22plU1NspztUc7jAAxlAZ9Sor.jpg",
       "watch_providers": {}
     },
     {
@@ -1286,7 +1006,7 @@
       "original_language": "bn",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 0.78,
+      "popularity": 0.83,
       "genres": [
         "Drama",
         "Thriller"
@@ -1295,6 +1015,197 @@
       "cast": [],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/uMAyW3OcE01N5UfG0fneYFykXzs.jpg",
+      "backdrop_path": "",
+      "watch_providers": {}
+    },
+    {
+      "id": 1631474,
+      "title": "Vaasivaadi Tassadiyya",
+      "original_title": "వాసివాడి తస్సాదియ్యా",
+      "tagline": "",
+      "overview": "",
+      "release_date": "2027-01-15",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "te",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 0.57,
+      "genres": [
+        "Drama",
+        "Family"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "",
+      "backdrop_path": "",
+      "watch_providers": {}
+    },
+    {
+      "id": 1701755,
+      "title": "Rango Bibaaho",
+      "original_title": "রঙ্গ বিবাহ",
+      "tagline": "",
+      "overview": "A social comedy directed by Amitabha Chaterji.",
+      "release_date": "2027-01-15",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "bn",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 0.5,
+      "genres": [
+        "Comedy",
+        "Drama"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/jk37KsPGam1OaFe8svqioKqGyzA.jpg",
+      "backdrop_path": "",
+      "watch_providers": {}
+    },
+    {
+      "id": 1890351,
+      "title": "Oiii Police",
+      "original_title": "ঐ পুলিচ",
+      "tagline": "",
+      "overview": "Abhijeet Sharma, an honest police sub-inspector, gives up his dream of becoming an IPS officer following his father's death. He takes on drug traffickers, criminals and a corrupt system that punishes honesty, facing danger and personal sacrifices along the way. Through his struggles and long separations, his wife Anamika and daughter remain his greatest source of strength.",
+      "release_date": "2027-01-19",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "as",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 0.4,
+      "genres": [
+        "Action",
+        "Drama"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/oLy5kR164jjdAYqytE3JYC0qpWY.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1235057,
+      "title": "Love & War",
+      "original_title": "Love & War",
+      "tagline": "",
+      "overview": "Two strong-willed Army officers find their lives intertwined with a woman, forming a complicated love triangle.",
+      "release_date": "2027-01-21",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "hi",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 1.89,
+      "genres": [
+        "Romance",
+        "Drama",
+        "War"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/eNNsYveQyZduWb37KG8WMOlaVgJ.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/7h1Loq7Fdvtp8a1yljnoyqCNzu8.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1755813,
+      "title": "Shri Ram Janmabhoomi",
+      "original_title": "श्री राम जन्मभूमि",
+      "tagline": "",
+      "overview": "A historical drama chronicling the centuries-long Ayodhya Ram Janmabhoomi movement, karsevaks, and events leading to the Ram Mandir.",
+      "release_date": "2027-01-22",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "hi",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 1.69,
+      "genres": [
+        "History"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "",
+      "backdrop_path": "",
+      "watch_providers": {}
+    },
+    {
+      "id": 1652778,
+      "title": "Operation Tral",
+      "original_title": "Operation Tral",
+      "tagline": "",
+      "overview": "",
+      "release_date": "2027-01-22",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "ml",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 1.54,
+      "genres": [
+        "Action",
+        "Thriller"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/aP3ftOfM893CcKXt2Ej0lM8RWO6.jpg",
+      "backdrop_path": "",
+      "watch_providers": {}
+    },
+    {
+      "id": 1884062,
+      "title": "Sathya Son of Harishchandra",
+      "original_title": "ಸತ್ಯ Son of ಹರಿಶ್ಚಂದ್ರ",
+      "tagline": "",
+      "overview": "One lie leads to another as a man finds himself caught between courtroom trouble, family expectations and comic complications, where every attempt to cover the truth only makes the situation harder to escape.",
+      "release_date": "2027-01-22",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "kn",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 1.47,
+      "genres": [
+        "Family",
+        "Drama"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/tRPj99lgNuVt8jQHz1Y2UZs1swe.jpg",
+      "backdrop_path": "",
+      "watch_providers": {}
+    },
+    {
+      "id": 1738613,
+      "title": "Vaanavedikai",
+      "original_title": "வாணவேடிக்கை",
+      "tagline": "",
+      "overview": "",
+      "release_date": "2027-01-22",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "ta",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 0.81,
+      "genres": [
+        "Drama"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/dxAvO9rnuoY7UcUgdafa7FGhJWu.jpg",
       "backdrop_path": "",
       "watch_providers": {}
     },
@@ -1309,8 +1220,8 @@
       "runtime": 152,
       "original_language": "en",
       "vote_average": 6.5,
-      "vote_count": 1646,
-      "popularity": 942.73,
+      "vote_count": 1698,
+      "popularity": 922.7,
       "genres": [
         "Science Fiction",
         "Action",
@@ -1351,9 +1262,9 @@
       "release_year": 2026,
       "runtime": 96,
       "original_language": "pl",
-      "vote_average": 5.1,
-      "vote_count": 17,
-      "popularity": 337.71,
+      "vote_average": 5.4,
+      "vote_count": 18,
+      "popularity": 345.91,
       "genres": [
         "Comedy",
         "Thriller",
@@ -1373,7 +1284,7 @@
         "zemsta"
       ],
       "poster_path": "https://image.tmdb.org/t/p/w500/gZr9x7N980CwcOrTYyY90Y8vokf.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/9yYJleNiTZYsdFkHh9pV1EK3DhO.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/cKXBKO9H18tOB7L4WBnj29gH0tO.jpg",
       "watch_providers": {}
     },
     {
@@ -1387,8 +1298,8 @@
       "runtime": 151,
       "original_language": "en",
       "vote_average": 7.4,
-      "vote_count": 982,
-      "popularity": 305.39,
+      "vote_count": 1036,
+      "popularity": 299.48,
       "genres": [
         "Science Fiction",
         "Drama",
@@ -1420,6 +1331,49 @@
       "watch_providers": {}
     },
     {
+      "id": 1300968,
+      "title": "The Hunger Games: Sunrise on the Reaping",
+      "original_title": "The Hunger Games: Sunrise on the Reaping",
+      "tagline": "Welcome to the Second Quarter Quell.",
+      "overview": "24 years before The Hunger Games, Haymitch Abernathy enters the 50th Hunger Games, also known as the Second Quarter Quell, setting in motion a rebellion that will change Panem forever.",
+      "release_date": "2026-11-18",
+      "release_year": 2026,
+      "runtime": 159,
+      "original_language": "en",
+      "vote_average": 7.6,
+      "vote_count": 979,
+      "popularity": 265.56,
+      "genres": [
+        "Science Fiction",
+        "Action",
+        "Adventure"
+      ],
+      "director": "Francis Lawrence",
+      "cast": [
+        "Joseph Zada",
+        "Jesse Plemons",
+        "Mckenna Grace",
+        "Ralph Fiennes",
+        "Glenn Close",
+        "Whitney Peak"
+      ],
+      "keywords": [
+        "based on novel or book",
+        "dystopia",
+        "post-apocalyptic future",
+        "killing fields",
+        "sequel",
+        "prequel",
+        "based on young adult novel",
+        "fiction",
+        "fantasy",
+        "violent revenge"
+      ],
+      "poster_path": "https://image.tmdb.org/t/p/w500/5ffVOGY3x3Sn3jovzvycJeizpks.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/aqFZcr2dxSZ2UwWSo1WC6C0rwDf.jpg",
+      "watch_providers": {}
+    },
+    {
       "id": 969681,
       "title": "Spider-Man: Brand New Day",
       "original_title": "Spider-Man: Brand New Day",
@@ -1430,8 +1384,8 @@
       "runtime": 145,
       "original_language": "en",
       "vote_average": 8.4,
-      "vote_count": 7974,
-      "popularity": 245.41,
+      "vote_count": 7997,
+      "popularity": 254.04,
       "genres": [
         "Science Fiction",
         "Action",
@@ -1473,8 +1427,8 @@
       "runtime": 143,
       "original_language": "en",
       "vote_average": 7.3,
-      "vote_count": 487,
-      "popularity": 236.89,
+      "vote_count": 514,
+      "popularity": 232.06,
       "genres": [
         "Comedy",
         "Crime"
@@ -1505,46 +1459,47 @@
       "watch_providers": {}
     },
     {
-      "id": 1300968,
-      "title": "The Hunger Games: Sunrise on the Reaping",
-      "original_title": "The Hunger Games: Sunrise on the Reaping",
-      "tagline": "Welcome to the Second Quarter Quell.",
-      "overview": "24 years before The Hunger Games, Haymitch Abernathy enters the 50th Hunger Games, also known as the Second Quarter Quell, setting in motion a rebellion that will change Panem forever.",
-      "release_date": "2026-11-18",
+      "id": 1260649,
+      "title": "Jumanji: Open World",
+      "original_title": "Jumanji: Open World",
+      "tagline": "Two worlds collide. One final game.",
+      "overview": "Our heroes have escaped the ever-changing jungles of Jumanji before, but this time, the game comes home—as Jumanji breaks free of its console, unleashing its chaos into our world.",
+      "release_date": "2026-12-23",
       "release_year": 2026,
-      "runtime": 159,
+      "runtime": 121,
       "original_language": "en",
-      "vote_average": 7.6,
-      "vote_count": 899,
-      "popularity": 226.82,
+      "vote_average": 6.9,
+      "vote_count": 135,
+      "popularity": 215.54,
       "genres": [
-        "Science Fiction",
-        "Action",
-        "Adventure"
+        "Adventure",
+        "Comedy",
+        "Fantasy",
+        "Action"
       ],
-      "director": "Francis Lawrence",
+      "director": "Jake Kasdan",
       "cast": [
-        "Joseph Zada",
-        "Jesse Plemons",
-        "Mckenna Grace",
-        "Ralph Fiennes",
-        "Glenn Close",
-        "Whitney Peak"
+        "Dwayne Johnson",
+        "Kevin Hart",
+        "Jack Black",
+        "Karen Gillan",
+        "Alex Wolff",
+        "Morgan Turner"
       ],
       "keywords": [
         "based on novel or book",
-        "dystopia",
-        "post-apocalyptic future",
-        "killing fields",
+        "video game",
+        "winter",
         "sequel",
-        "prequel",
-        "based on young adult novel",
-        "fiction",
-        "fantasy",
-        "violent revenge"
+        "jungle",
+        "snow",
+        "body swap",
+        "christmas",
+        "animal",
+        "based on game"
       ],
-      "poster_path": "https://image.tmdb.org/t/p/w500/5ffVOGY3x3Sn3jovzvycJeizpks.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/aqFZcr2dxSZ2UwWSo1WC6C0rwDf.jpg",
+      "poster_path": "https://image.tmdb.org/t/p/w500/qGFuvcXqQdXS5ZNblDlVTOmK6mq.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/a8xudyesPoFALJ7l56MY27MJivu.jpg",
       "watch_providers": {}
     },
     {
@@ -1559,7 +1514,7 @@
       "original_language": "hi",
       "vote_average": 5.7,
       "vote_count": 21,
-      "popularity": 199.97,
+      "popularity": 200.08,
       "genres": [
         "Action",
         "Thriller"
@@ -1571,7 +1526,7 @@
         "Deepika Padukone",
         "Anil Kapoor",
         "Jackie Shroff",
-        "Kareena Kapoor Khan"
+        "Abhishek Bachchan"
       ],
       "keywords": [
         "mentor",
@@ -1599,12 +1554,13 @@
       "release_year": 2026,
       "runtime": 90,
       "original_language": "en",
-      "vote_average": 7.6,
-      "vote_count": 192,
-      "popularity": 192.75,
+      "vote_average": 7.5,
+      "vote_count": 207,
+      "popularity": 195.93,
       "genres": [
         "Action",
-        "Thriller"
+        "Thriller",
+        "War"
       ],
       "director": "William Eubank",
       "cast": [
@@ -1639,11 +1595,11 @@
       "overview": "An elderly miser embarks on a supernatural journey after visits from the ghost of his former business partner and the Spirits of Christmas Past, Present, and Yet to Come force him to confront his past and fight for a second chance at happiness.",
       "release_date": "2026-11-11",
       "release_year": 2026,
-      "runtime": 116,
+      "runtime": 120,
       "original_language": "en",
       "vote_average": 7.5,
-      "vote_count": 459,
-      "popularity": 166.97,
+      "vote_count": 466,
+      "popularity": 165.06,
       "genres": [
         "Fantasy",
         "Comedy"
@@ -1674,6 +1630,128 @@
       "watch_providers": {}
     },
     {
+      "id": 693134,
+      "title": "Dune: Part Two",
+      "original_title": "Dune: Part Two",
+      "tagline": "Long live the fighters.",
+      "overview": "Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a path of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the known universe, Paul endeavors to prevent a terrible future only he can foresee.",
+      "release_date": "2024-02-27",
+      "release_year": 2024,
+      "runtime": 167,
+      "original_language": "en",
+      "vote_average": 8.1,
+      "vote_count": 9566,
+      "popularity": 147.5,
+      "genres": [
+        "Science Fiction",
+        "Adventure"
+      ],
+      "director": "Denis Villeneuve",
+      "cast": [
+        "Timothée Chalamet",
+        "Zendaya",
+        "Rebecca Ferguson",
+        "Javier Bardem",
+        "Josh Brolin",
+        "Austin Butler"
+      ],
+      "keywords": [
+        "based on novel or book",
+        "sandstorm",
+        "chosen one",
+        "sequel",
+        "distant future",
+        "creature",
+        "planet",
+        "desert",
+        "destiny",
+        "giant worm"
+      ],
+      "poster_path": "https://image.tmdb.org/t/p/w500/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/24Ov8wnusgnzXwjV1eDm0Lzo5da.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1623160,
+      "title": "Proxies",
+      "original_title": "En nombre de otro",
+      "tagline": "",
+      "overview": "A man walks into a police station with a confession, but soon reveals a larger scheme that sets off a twisted game connected to an impossible murder.",
+      "release_date": "2026-12-11",
+      "release_year": 2026,
+      "runtime": 126,
+      "original_language": "es",
+      "vote_average": 7.8,
+      "vote_count": 476,
+      "popularity": 144.25,
+      "genres": [
+        "Mystery",
+        "Thriller",
+        "Crime"
+      ],
+      "director": "Oriol Paulo",
+      "cast": [
+        "Eduard Fernández",
+        "Mario Casas",
+        "Blanca Suárez",
+        "Nicolás Francella",
+        "Alexandra Jiménez",
+        "Blanca Parés"
+      ],
+      "keywords": [
+        "corruption",
+        "mind game",
+        "anxious",
+        "psychological",
+        "slow burn",
+        "admiring"
+      ],
+      "poster_path": "https://image.tmdb.org/t/p/w500/3WZXLIvgxsz2S9DcGEgsg4mYa5l.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/o8lwVSOsDpSrnxPi3C10lx1bPj3.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1421903,
+      "title": "Werwulf",
+      "original_title": "Werwulf",
+      "tagline": "Every nightmare has a beginning.",
+      "overview": "In medieval England, a mute peasant leads a quiet life raising a family on their farm, but he's cursed to transform into a murderous werewolf with each full moon. When a hunting party, charged by the king to cull the land of wolves, arrives and forces the man to join them, he struggles to conceal his transformations, all the while fighting to save his soul and his family's fate from the evil that lurks within.",
+      "release_date": "2026-12-24",
+      "release_year": 2026,
+      "runtime": 121,
+      "original_language": "en",
+      "vote_average": 7.7,
+      "vote_count": 53,
+      "popularity": 130.19,
+      "genres": [
+        "Horror"
+      ],
+      "director": "Robert Eggers",
+      "cast": [
+        "Aaron Taylor-Johnson",
+        "Willem Dafoe",
+        "Lily-Rose Depp",
+        "Vidal Arzoni",
+        "Ralph Ineson",
+        "Jack Morris"
+      ],
+      "keywords": [
+        "monster",
+        "england",
+        "superstition",
+        "religion and supernatural",
+        "peasant",
+        "village",
+        "satanism",
+        "mute",
+        "curse",
+        "werewolf"
+      ],
+      "poster_path": "https://image.tmdb.org/t/p/w500/imnkSt4PSQpxIuyiRpJCiLk3SZz.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/1FJ1T657TcQFqavlf4blZayajOr.jpg",
+      "watch_providers": {}
+    },
+    {
       "id": 940009,
       "title": "Ray Gunn",
       "original_title": "Ray Gunn",
@@ -1684,8 +1762,8 @@
       "runtime": 120,
       "original_language": "en",
       "vote_average": 7.9,
-      "vote_count": 521,
-      "popularity": 154.29,
+      "vote_count": 544,
+      "popularity": 129.19,
       "genres": [
         "Animation",
         "Science Fiction",
@@ -1718,128 +1796,6 @@
       "watch_providers": {}
     },
     {
-      "id": 693134,
-      "title": "Dune: Part Two",
-      "original_title": "Dune: Part Two",
-      "tagline": "Long live the fighters.",
-      "overview": "Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a path of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the known universe, Paul endeavors to prevent a terrible future only he can foresee.",
-      "release_date": "2024-02-27",
-      "release_year": 2024,
-      "runtime": 167,
-      "original_language": "en",
-      "vote_average": 8.1,
-      "vote_count": 9546,
-      "popularity": 137.59,
-      "genres": [
-        "Science Fiction",
-        "Adventure"
-      ],
-      "director": "Denis Villeneuve",
-      "cast": [
-        "Timothée Chalamet",
-        "Zendaya",
-        "Rebecca Ferguson",
-        "Javier Bardem",
-        "Josh Brolin",
-        "Austin Butler"
-      ],
-      "keywords": [
-        "based on novel or book",
-        "sandstorm",
-        "chosen one",
-        "sequel",
-        "distant future",
-        "creature",
-        "planet",
-        "desert",
-        "destiny",
-        "giant worm"
-      ],
-      "poster_path": "https://image.tmdb.org/t/p/w500/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/24Ov8wnusgnzXwjV1eDm0Lzo5da.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1421903,
-      "title": "Werwulf",
-      "original_title": "Werwulf",
-      "tagline": "Every nightmare has a beginning.",
-      "overview": "In medieval England, a mute peasant leads a quiet life raising a family on their farm, but he's cursed to transform into a murderous werewolf with each full moon. When a hunting party, charged by the king to cull the land of wolves, arrives and forces the man to join them, he struggles to conceal his transformations, all the while fighting to save his soul and his family's fate from the evil that lurks within.",
-      "release_date": "2026-12-24",
-      "release_year": 2026,
-      "runtime": 121,
-      "original_language": "en",
-      "vote_average": 7.6,
-      "vote_count": 46,
-      "popularity": 121.26,
-      "genres": [
-        "Horror"
-      ],
-      "director": "Robert Eggers",
-      "cast": [
-        "Aaron Taylor-Johnson",
-        "Willem Dafoe",
-        "Lily-Rose Depp",
-        "Vidal Arzoni",
-        "Ralph Ineson",
-        "Ned Dennehy"
-      ],
-      "keywords": [
-        "monster",
-        "england",
-        "superstition",
-        "religion and supernatural",
-        "peasant",
-        "village",
-        "satanism",
-        "mute",
-        "curse",
-        "werewolf"
-      ],
-      "poster_path": "https://image.tmdb.org/t/p/w500/imnkSt4PSQpxIuyiRpJCiLk3SZz.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/1FJ1T657TcQFqavlf4blZayajOr.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1623160,
-      "title": "Proxies",
-      "original_title": "En nombre de otro",
-      "tagline": "",
-      "overview": "A man walks into a police station with a confession, but soon reveals a larger scheme that sets off a twisted game connected to an impossible murder.",
-      "release_date": "2026-12-11",
-      "release_year": 2026,
-      "runtime": 126,
-      "original_language": "es",
-      "vote_average": 7.8,
-      "vote_count": 454,
-      "popularity": 120.76,
-      "genres": [
-        "Mystery",
-        "Thriller",
-        "Crime"
-      ],
-      "director": "Oriol Paulo",
-      "cast": [
-        "Eduard Fernández",
-        "Mario Casas",
-        "Blanca Suárez",
-        "Nicolás Francella",
-        "Alexandra Jiménez",
-        "Blanca Parés"
-      ],
-      "keywords": [
-        "corruption",
-        "mind game",
-        "anxious",
-        "psychological",
-        "slow burn",
-        "admiring"
-      ],
-      "poster_path": "https://image.tmdb.org/t/p/w500/3WZXLIvgxsz2S9DcGEgsg4mYa5l.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/o8lwVSOsDpSrnxPi3C10lx1bPj3.jpg",
-      "watch_providers": {}
-    },
-    {
       "id": 438631,
       "title": "Dune",
       "original_title": "Dune",
@@ -1850,8 +1806,8 @@
       "runtime": 155,
       "original_language": "en",
       "vote_average": 7.8,
-      "vote_count": 16531,
-      "popularity": 117.81,
+      "vote_count": 16548,
+      "popularity": 112.85,
       "genres": [
         "Science Fiction",
         "Adventure"
@@ -1892,8 +1848,8 @@
       "runtime": 157,
       "original_language": "en",
       "vote_average": 8.6,
-      "vote_count": 9521,
-      "popularity": 102.87,
+      "vote_count": 9541,
+      "popularity": 105.89,
       "genres": [
         "Science Fiction",
         "Adventure",
@@ -1921,38 +1877,50 @@
         "space"
       ],
       "poster_path": "https://image.tmdb.org/t/p/w500/kWZ7RkvFqxjgmSzveIF4NwOG9qW.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/xNJZ4LdQlKpkWFBaV4kEZhn9nJ6.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/o8d54pvtPMYQdR5uPSYaMzKZJdB.jpg",
       "watch_providers": {}
     },
     {
-      "id": 1322273,
-      "title": "Aakasamlo Oka Tara",
-      "original_title": "ఆకాశం లో ఒక తార",
+      "id": 1318314,
+      "title": "Irandu Vaanam",
+      "original_title": "இரண்டு வானம்",
       "tagline": "",
-      "overview": "A girl from a remote village dreams of becoming an astronaut and wishes to defy the odds and doubts from those around her.",
-      "release_date": "2026-11-20",
+      "overview": "In a quiet hill town, compassionate radio jockey Kayal uses her broadcasts to help strangers through their struggles. Her world changes when she crosses paths with Jeeva, a mysterious man concealing his true identity. As their unexpected bond deepens, hidden truths and past complications resurface to test their love.",
+      "release_date": "2026-12-25",
       "release_year": 2026,
       "runtime": 159,
-      "original_language": "te",
-      "vote_average": 8.1,
-      "vote_count": 14,
-      "popularity": 94.95,
+      "original_language": "ta",
+      "vote_average": 9.7,
+      "vote_count": 12,
+      "popularity": 100.25,
       "genres": [
+        "Romance",
         "Drama",
-        "Romance"
+        "Science Fiction"
       ],
-      "director": "Pavan Sadineni",
+      "director": "Ram Kumar",
       "cast": [
-        "Dulquer Salmaan",
-        "Satvika Veeravalli",
-        "Shruti Haasan",
-        "Ruhani Sharma",
-        "Swasika",
-        "Murali Sharma"
+        "Mamitha Baiju",
+        "Vishnu Vishal",
+        "Munishkanth",
+        "Vetri",
+        "Yazar Arafath",
+        "Nanjiyamma"
       ],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/tN7NLrqxwhDsAgXuJSMg3CPmtTj.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/7lprnGJoCmYKaD0Bk5ujodb6YDB.jpg",
+      "keywords": [
+        "time warp",
+        "radio transmission",
+        "school teacher",
+        "social activism",
+        "alternate timeline",
+        "ngo",
+        "radio jockey",
+        "kodaikanal",
+        "tense",
+        "community work"
+      ],
+      "poster_path": "https://image.tmdb.org/t/p/w500/3ltwyyeJIOW5TLSONFis2e7756F.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/6cXV9b5EMdu1tMBxmu1LuZTyaFK.jpg",
       "watch_providers": {}
     },
     {
@@ -1965,9 +1933,9 @@
       "release_year": 2026,
       "runtime": 195,
       "original_language": "hi",
-      "vote_average": 7.5,
-      "vote_count": 134,
-      "popularity": 85.06,
+      "vote_average": 7.4,
+      "vote_count": 135,
+      "popularity": 87.76,
       "genres": [
         "Action",
         "Adventure",
@@ -1999,46 +1967,45 @@
       "watch_providers": {}
     },
     {
-      "id": 1318314,
-      "title": "Irandu Vaanam",
-      "original_title": "இரண்டு வானம்",
-      "tagline": "",
-      "overview": "In a quiet hill town, compassionate radio jockey Kayal uses her broadcasts to help strangers through their struggles. Her world changes when she crosses paths with Jeeva, a mysterious man concealing his true identity. As their unexpected bond deepens, hidden truths and past complications resurface to test their love.",
-      "release_date": "2026-12-25",
+      "id": 1400336,
+      "title": "Focker In-Law",
+      "original_title": "Focker In-Law",
+      "tagline": "Every family has its traditions.",
+      "overview": "Henry, son of Greg and Pam Focker, aims to marry Olivia, a strong-willed former hostage negotiator who appears to be his complete mismatch. To Greg's shock, father-in-law Jack Byrnes takes a liking to Olivia, and her unprecedented rise into his Circle of Trust sparks chaos in the family before Jack's 80th birthday party.",
+      "release_date": "2026-11-21",
       "release_year": 2026,
-      "runtime": 159,
-      "original_language": "ta",
-      "vote_average": 10.0,
-      "vote_count": 8,
-      "popularity": 76.89,
+      "runtime": 105,
+      "original_language": "en",
+      "vote_average": 6.8,
+      "vote_count": 230,
+      "popularity": 80.52,
       "genres": [
-        "Romance",
-        "Drama",
-        "Science Fiction"
+        "Comedy",
+        "Romance"
       ],
-      "director": "Ram Kumar",
+      "director": "John Hamburg",
       "cast": [
-        "Vishnu Vishal",
-        "Mamitha Baiju",
-        "Munishkanth",
-        "Vetri",
-        "Yazar Arafath",
-        "Kaali Venkat"
+        "Ben Stiller",
+        "Ariana Grande",
+        "Robert De Niro",
+        "Skyler Gisondo",
+        "Teri Polo",
+        "Beanie Feldstein"
       ],
       "keywords": [
-        "time warp",
-        "radio transmission",
-        "school teacher",
-        "social activism",
-        "alternate timeline",
-        "ngo",
-        "radio jockey",
-        "kodaikanal",
-        "tense",
-        "community work"
+        "marriage",
+        "romcom",
+        "family relationships",
+        "sequel",
+        "overbearing father",
+        "daughter–in–law father–in–law relationship",
+        "grand",
+        "witty",
+        "amused",
+        "familiar"
       ],
-      "poster_path": "https://image.tmdb.org/t/p/w500/19F2dNaN0eE41OGT5h8eUtM528l.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/nk8aBmkVxE4ALlmM7uvh7GjNMAb.jpg",
+      "poster_path": "https://image.tmdb.org/t/p/w500/3WtMvpa21veH78hTvXATpuyA2N.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/nubnNXuMArUhiDW1nUevGsG65x9.jpg",
       "watch_providers": {}
     },
     {
@@ -2052,8 +2019,8 @@
       "runtime": 109,
       "original_language": "en",
       "vote_average": 7.7,
-      "vote_count": 1370,
-      "popularity": 73.03,
+      "vote_count": 1381,
+      "popularity": 72.21,
       "genres": [
         "Horror",
         "Thriller",
@@ -2095,8 +2062,8 @@
       "runtime": null,
       "original_language": "en",
       "vote_average": 8.2,
-      "vote_count": 687,
-      "popularity": 66.86,
+      "vote_count": 695,
+      "popularity": 70.58,
       "genres": [
         "Documentary"
       ],
@@ -2118,8 +2085,8 @@
       "runtime": 122,
       "original_language": "en",
       "vote_average": 7.7,
-      "vote_count": 176,
-      "popularity": 60.86,
+      "vote_count": 183,
+      "popularity": 57.75,
       "genres": [
         "Drama",
         "Comedy"
@@ -2146,74 +2113,7 @@
         "anger issues"
       ],
       "poster_path": "https://image.tmdb.org/t/p/w500/o1qMU0ZB5XDX8IXJFFu3AkhOqjh.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/m5zcXuV4qR9fBgXjPndLIPOcasF.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1400336,
-      "title": "Focker In-Law",
-      "original_title": "Focker In-Law",
-      "tagline": "Every family has its traditions.",
-      "overview": "Henry, son of Greg and Pam Focker, aims to marry Olivia, a strong-willed former hostage negotiator who appears to be his complete mismatch. To Greg's shock, father-in-law Jack Byrnes takes a liking to Olivia, and her unprecedented rise into his Circle of Trust sparks chaos in the family before Jack's 80th birthday party.",
-      "release_date": "2026-11-21",
-      "release_year": 2026,
-      "runtime": 106,
-      "original_language": "en",
-      "vote_average": 6.9,
-      "vote_count": 204,
-      "popularity": 42.81,
-      "genres": [
-        "Comedy",
-        "Romance"
-      ],
-      "director": "John Hamburg",
-      "cast": [
-        "Ben Stiller",
-        "Ariana Grande",
-        "Robert De Niro",
-        "Skyler Gisondo",
-        "Teri Polo",
-        "Beanie Feldstein"
-      ],
-      "keywords": [
-        "marriage",
-        "romcom",
-        "family relationships",
-        "sequel",
-        "overbearing father",
-        "daughter–in–law father–in–law relationship",
-        "grand",
-        "witty",
-        "amused",
-        "familiar"
-      ],
-      "poster_path": "https://image.tmdb.org/t/p/w500/bZhYdECsSuCrmbfYhKAc2bgsNz.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/nubnNXuMArUhiDW1nUevGsG65x9.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1381071,
-      "title": "Godzilla Minus Zero",
-      "original_title": "ゴジラ-0.0",
-      "tagline": "",
-      "overview": "War reduced Japan to zero, and Godzilla plunged it into minus. Two years have passed since then, and the country has faced agonizing struggles to achieve recovery and finally reclaim its daily life. Just as humanity managed to cling to a hard-won peace, a new threat strikes, crushing hope in an instant. There is no third time. Everything ends here.",
-      "release_date": "2026-11-20",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "ja",
-      "vote_average": 7.6,
-      "vote_count": 391,
-      "popularity": 39.83,
-      "genres": [
-        "Science Fiction",
-        "Horror",
-        "Action"
-      ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/hSmIJluOJmTWvJs4d7kHRxjc8s8.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/rV6aarXKIRU5Nk5RfJdbrOLw05a.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/1Dpk5rfOwzegr9UvpHYpBEMdXSm.jpg",
       "watch_providers": {}
     },
     {
@@ -2227,8 +2127,8 @@
       "runtime": null,
       "original_language": "en",
       "vote_average": 7.1,
-      "vote_count": 224,
-      "popularity": 36.34,
+      "vote_count": 225,
+      "popularity": 32.56,
       "genres": [
         "Crime",
         "Drama",
@@ -2253,7 +2153,7 @@
       "original_language": "te",
       "vote_average": 6.7,
       "vote_count": 6,
-      "popularity": 27.78,
+      "popularity": 28.05,
       "genres": [
         "Mystery",
         "Thriller",
@@ -2276,9 +2176,9 @@
       "release_year": 2026,
       "runtime": null,
       "original_language": "ta",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 26.41,
+      "vote_average": 6.0,
+      "vote_count": 1,
+      "popularity": 21.53,
       "genres": [
         "Action",
         "Drama",
@@ -2292,28 +2192,55 @@
       "watch_providers": {}
     },
     {
-      "id": 1384528,
-      "title": "O.M: Operation Mole",
-      "original_title": "ஓ.ம்: ஆபரேஷன் மோல்",
+      "id": 1619638,
+      "title": "Idupu Kayitham",
+      "original_title": "ఇడుపు కాయితం",
       "tagline": "",
-      "overview": "Set across the temple corridors of Tirupati and Tiruvannamalai, an elite undercover operative infiltrates a sprawling transnational red sanders syndicate. As criminal politics escalate, a covert task force launches Operation Mole to dismantle the cartel from within.",
-      "release_date": "2026-11-20",
+      "overview": "Seenu and Srilatha's arranged marriage in a Telangana village blossoms into love, until misunderstandings push them towards an Idupu Kayitham, the divorce paper.",
+      "release_date": "2026-12-11",
       "release_year": 2026,
       "runtime": null,
-      "original_language": "ta",
-      "vote_average": 7.5,
-      "vote_count": 20,
-      "popularity": 24.03,
+      "original_language": "te",
+      "vote_average": 6.5,
+      "vote_count": 2,
+      "popularity": 16.51,
       "genres": [
-        "Crime",
-        "Action",
-        "Thriller"
+        "Romance",
+        "Comedy",
+        "Drama",
+        "Family"
       ],
       "director": "",
       "cast": [],
       "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/gWWedXJXLrEaKCTrC4nMPPumDSb.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/j5jCctDZAN1uV0NJGnikQ9O38kr.jpg",
+      "poster_path": "https://image.tmdb.org/t/p/w500/obRjpzvsDQFgYrlOh9H1cpl5RKT.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/zFDQm0fgdYpTj4deSfBmdgQ5Mq8.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1704200,
+      "title": "Hail Mary",
+      "original_title": "ഹെയ്ൽ മേരി",
+      "tagline": "",
+      "overview": "Madhu, a school bus driver in Kochi, whose peaceful life takes an unexpected turn when the Kerala Police reopen a 23-year-old cold case involving a missing girl.",
+      "release_date": "2026-11-26",
+      "release_year": 2026,
+      "runtime": null,
+      "original_language": "ml",
+      "vote_average": 7.3,
+      "vote_count": 10,
+      "popularity": 16.26,
+      "genres": [
+        "Thriller",
+        "Crime",
+        "Mystery",
+        "Action"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/3AwDx1ltLo7ueIe625XyfBeVuu1.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/79U66ITUw5N0mbJ6v7s1BntJsv5.jpg",
       "watch_providers": {}
     },
     {
@@ -2328,7 +2255,7 @@
       "original_language": "ml",
       "vote_average": 7.0,
       "vote_count": 2,
-      "popularity": 15.66,
+      "popularity": 14.94,
       "genres": [
         "Drama",
         "Thriller",
@@ -2344,32 +2271,6 @@
       "watch_providers": {}
     },
     {
-      "id": 1704200,
-      "title": "Hail Mary",
-      "original_title": "ഹെയ്ൽ മേരി",
-      "tagline": "",
-      "overview": "Madhu, a school bus driver in Kochi, whose peaceful life takes an unexpected turn when the Kerala Police reopen a 23-year-old cold case involving a missing girl.",
-      "release_date": "2026-11-26",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "ml",
-      "vote_average": 7.3,
-      "vote_count": 10,
-      "popularity": 15.23,
-      "genres": [
-        "Thriller",
-        "Crime",
-        "Mystery",
-        "Action"
-      ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/3AwDx1ltLo7ueIe625XyfBeVuu1.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/79U66ITUw5N0mbJ6v7s1BntJsv5.jpg",
-      "watch_providers": {}
-    },
-    {
       "id": 1179380,
       "title": "Cosmic Samson",
       "original_title": "കോസ്മിക് സാംസൺ",
@@ -2381,7 +2282,7 @@
       "original_language": "ml",
       "vote_average": 6.4,
       "vote_count": 7,
-      "popularity": 12.26,
+      "popularity": 12.73,
       "genres": [
         "Science Fiction",
         "Fantasy",
@@ -2396,32 +2297,6 @@
       "watch_providers": {}
     },
     {
-      "id": 1619638,
-      "title": "Idupu Kayitham",
-      "original_title": "ఇడుపు కాయితం",
-      "tagline": "",
-      "overview": "Seenu and Srilatha's arranged marriage in a Telangana village blossoms into love, until misunderstandings push them towards an Idupu Kayitham, the divorce paper.",
-      "release_date": "2026-12-11",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "te",
-      "vote_average": 6.5,
-      "vote_count": 2,
-      "popularity": 11.7,
-      "genres": [
-        "Romance",
-        "Comedy",
-        "Drama",
-        "Family"
-      ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/obRjpzvsDQFgYrlOh9H1cpl5RKT.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/zFDQm0fgdYpTj4deSfBmdgQ5Mq8.jpg",
-      "watch_providers": {}
-    },
-    {
       "id": 1489396,
       "title": "Eetha",
       "original_title": "ईथा",
@@ -2433,7 +2308,7 @@
       "original_language": "hi",
       "vote_average": 6.5,
       "vote_count": 4,
-      "popularity": 10.46,
+      "popularity": 9.56,
       "genres": [
         "Drama"
       ],
@@ -2442,31 +2317,6 @@
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/fWyiD2s9bxwbpEv18FRDNNwStp4.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/oXPQa5s46wjo5kDRt2rQ5Pjev68.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1533928,
-      "title": "Bachelor Party D'eux",
-      "original_title": "ബാച്ച്‌ലർ Party D'eux",
-      "tagline": "",
-      "overview": "When urban chaos erupts around them, a band of honour-bound thieves must pull off a dangerous escape together, refusing to abandon each other despite deadly obstacles in their path.",
-      "release_date": "2026-11-19",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "ml",
-      "vote_average": 7.5,
-      "vote_count": 2,
-      "popularity": 10.22,
-      "genres": [
-        "Action",
-        "Comedy",
-        "Crime"
-      ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/l6vgYddcWa76ZnRmVBLEwXfbMiu.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/erBbnB0x1WeE9zZHo9h2kJww5ZU.jpg",
       "watch_providers": {}
     },
     {
@@ -2481,7 +2331,7 @@
       "original_language": "ml",
       "vote_average": 6.7,
       "vote_count": 3,
-      "popularity": 8.89,
+      "popularity": 9.24,
       "genres": [
         "Mystery",
         "Thriller",
@@ -2496,30 +2346,6 @@
       "watch_providers": {}
     },
     {
-      "id": 1505644,
-      "title": "ENE Repeat",
-      "original_title": "ఈNఈ Repeat",
-      "tagline": "",
-      "overview": "After their second film flops, four friends reunite to make another, but clashing egos and mounting responsibilities threaten their friendship and dreams.",
-      "release_date": "2026-11-19",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "te",
-      "vote_average": 7.2,
-      "vote_count": 5,
-      "popularity": 8.2,
-      "genres": [
-        "Comedy",
-        "Drama"
-      ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/qMBlRfQNusaUhhBAIcHmforVTW5.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/emoRIi1MdtinzkHBGxCZoQRmRh.jpg",
-      "watch_providers": {}
-    },
-    {
       "id": 1209723,
       "title": "Yeh Prem Mol Liya",
       "original_title": "ये प्रेम मोल लिया",
@@ -2531,7 +2357,7 @@
       "original_language": "hi",
       "vote_average": 6.2,
       "vote_count": 4,
-      "popularity": 7.46,
+      "popularity": 7.31,
       "genres": [
         "Romance",
         "Family",
@@ -2556,7 +2382,7 @@
       "original_language": "ta",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 7.43,
+      "popularity": 7.22,
       "genres": [
         "Comedy",
         "Drama"
@@ -2580,7 +2406,7 @@
       "original_language": "ta",
       "vote_average": 8.0,
       "vote_count": 1,
-      "popularity": 6.42,
+      "popularity": 6.14,
       "genres": [
         "Action",
         "Thriller",
@@ -2591,30 +2417,6 @@
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/kdR0jx7i8AmRn3UijWLb9j7osi2.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/fUoV7p1nzoajpGFsEMRfAPD4T8.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1494621,
-      "title": "Dada",
-      "original_title": "దాదా",
-      "tagline": "",
-      "overview": "A stylish and uncompromising underworld don aggressively conquers the lawless Mumbai streets, weaponizing his fierce trademark justice to systematically dismantle a lethal corporate criminal syndicate.",
-      "release_date": "2026-12-24",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "te",
-      "vote_average": 0.0,
-      "vote_count": 0,
-      "popularity": 6.03,
-      "genres": [
-        "Action",
-        "Drama"
-      ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/uE3exzMcZxMW4ExaeQH4sdUCLnO.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/exuq2mg08YKcQnYp8dslj6P4VnK.jpg",
       "watch_providers": {}
     },
     {
@@ -2629,7 +2431,7 @@
       "original_language": "ta",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 5.67,
+      "popularity": 5.56,
       "genres": [
         "Horror",
         "Comedy"
@@ -2642,27 +2444,27 @@
       "watch_providers": {}
     },
     {
-      "id": 1540824,
-      "title": "Sathyavan Savithiri",
-      "original_title": "சத்தியவான் சாவித்திரி",
+      "id": 1494621,
+      "title": "Dada",
+      "original_title": "దాదా",
       "tagline": "",
-      "overview": "A young lawyer fights to clear her husband's murder conviction — only to face her undefeated mentor in a high-stakes courtroom showdown.",
-      "release_date": "2026-11-20",
+      "overview": "A stylish and uncompromising underworld don aggressively conquers the lawless Mumbai streets, weaponizing his fierce trademark justice to systematically dismantle a lethal corporate criminal syndicate.",
+      "release_date": "2026-12-24",
       "release_year": 2026,
       "runtime": null,
-      "original_language": "ta",
-      "vote_average": 8.0,
-      "vote_count": 1,
-      "popularity": 5.45,
+      "original_language": "te",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 5.46,
       "genres": [
-        "Drama",
-        "Crime"
+        "Action",
+        "Drama"
       ],
       "director": "",
       "cast": [],
       "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/yOTduYXZmLaeUJbXNAaovnuMtyM.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/4bNoP82L9EX7aM78tJYj9T6PPoC.jpg",
+      "poster_path": "https://image.tmdb.org/t/p/w500/uE3exzMcZxMW4ExaeQH4sdUCLnO.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/exuq2mg08YKcQnYp8dslj6P4VnK.jpg",
       "watch_providers": {}
     },
     {
@@ -2677,7 +2479,7 @@
       "original_language": "te",
       "vote_average": 6.0,
       "vote_count": 3,
-      "popularity": 5.21,
+      "popularity": 5.01,
       "genres": [
         "Family",
         "Drama"
@@ -2701,7 +2503,7 @@
       "original_language": "hi",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 5.19,
+      "popularity": 4.67,
       "genres": [
         "Action",
         "Drama",
@@ -2726,38 +2528,13 @@
       "original_language": "gu",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 4.8,
+      "popularity": 4.66,
       "genres": [],
       "director": "",
       "cast": [],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/6jN7RmLf6j3BRD15mGGN2p9e3tW.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/3RUTpYF4JnmRRIKaSiKmsoYdMFa.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1680033,
-      "title": "Appa Kutty",
-      "original_title": "அப்பா குட்டி",
-      "tagline": "",
-      "overview": "A father battles through perilous circumstances to protect his daughter, with their deep emotional connection driving the action.",
-      "release_date": "2026-11-20",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "ta",
-      "vote_average": 10.0,
-      "vote_count": 5,
-      "popularity": 4.59,
-      "genres": [
-        "Crime",
-        "Thriller",
-        "Drama"
-      ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/r7cLAWG82my54sXZI2xJRMLCmng.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/aWARwH4nXTJ4ScaTitGjezD01nM.jpg",
       "watch_providers": {}
     },
     {
@@ -2772,7 +2549,7 @@
       "original_language": "ta",
       "vote_average": 7.4,
       "vote_count": 4,
-      "popularity": 4.51,
+      "popularity": 4.59,
       "genres": [
         "Drama",
         "Action",
@@ -2782,7 +2559,32 @@
       "cast": [],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/vlMckLoefoqzdeI6YqhcYyYS6Wz.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/meuHmUXsbONk6gYulml62RU9r0C.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/vmD0vaQOQ5nrphhrleB2s2KBppz.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1510775,
+      "title": "Gunmaaster G9",
+      "original_title": "Gunmaaster G9",
+      "tagline": "",
+      "overview": "A man in love takes extreme measures to be with the woman he desires, facing off against a dangerous adversary.",
+      "release_date": "2026-11-27",
+      "release_year": 2026,
+      "runtime": null,
+      "original_language": "hi",
+      "vote_average": 7.0,
+      "vote_count": 1,
+      "popularity": 4.5,
+      "genres": [
+        "Action",
+        "Romance",
+        "Thriller"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/pmJorxOA59nc6u5xiPhQm9QZOPs.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/8flf9C0icBIopZw6Un5NxvWeBAn.jpg",
       "watch_providers": {}
     },
     {
@@ -2797,7 +2599,7 @@
       "original_language": "ml",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 4.28,
+      "popularity": 4.41,
       "genres": [
         "Romance",
         "Comedy"
@@ -2819,9 +2621,9 @@
       "release_year": 2026,
       "runtime": null,
       "original_language": "te",
-      "vote_average": 6.0,
-      "vote_count": 1,
-      "popularity": 4.23,
+      "vote_average": 8.0,
+      "vote_count": 2,
+      "popularity": 3.79,
       "genres": [
         "Romance",
         "Drama"
@@ -2831,31 +2633,6 @@
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/sbm8Rcs9ba0jVO7eAB0efNq6qMi.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/zM8b3Zq2dAswk4kpGYvG9Y2A0Bb.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1510775,
-      "title": "Gunmaaster G9",
-      "original_title": "Gunmaaster G9",
-      "tagline": "",
-      "overview": "A man in love takes extreme measures to be with the woman he desires, facing off against a dangerous adversary.",
-      "release_date": "2026-11-27",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "hi",
-      "vote_average": 7.0,
-      "vote_count": 1,
-      "popularity": 4.09,
-      "genres": [
-        "Action",
-        "Romance",
-        "Thriller"
-      ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/pmJorxOA59nc6u5xiPhQm9QZOPs.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/8flf9C0icBIopZw6Un5NxvWeBAn.jpg",
       "watch_providers": {}
     },
     {
@@ -2870,7 +2647,7 @@
       "original_language": "ta",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 3.44,
+      "popularity": 3.22,
       "genres": [
         "Mystery",
         "Thriller"
@@ -2880,6 +2657,104 @@
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/czlaICKGbzAeGh9h9fD7xRIYrsK.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/2ez4UB9HxVmZxsCxxyAzMJ5dPPt.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1596658,
+      "title": "Hello Kadhal",
+      "original_title": "ஹலோ காதல்",
+      "tagline": "",
+      "overview": "Three strangers Jayanthan, Veena, and Shruthi cross paths in unexpected ways, setting  off a heartwarming journey filled with laughter, emotions, and surprising connections. As their  lives intertwine, they discover the beauty of human relationships and the power of  understanding, leading to a fresh perspective on life, love, and the bonds that bring people  together.",
+      "release_date": "2026-12-04",
+      "release_year": 2026,
+      "runtime": null,
+      "original_language": "ta",
+      "vote_average": 10.0,
+      "vote_count": 1,
+      "popularity": 3.21,
+      "genres": [
+        "Romance",
+        "Comedy",
+        "Drama"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/dtrEBOiDFwcdTb1gnxDzUsTq6q9.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/3opTYdoOqjJeofV2JIqPtpH2Dr0.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 718833,
+      "title": "Bokshi",
+      "original_title": "बोक्सी",
+      "tagline": "",
+      "overview": "Anahita, traumatised by the brutal disappearance of her mother, finds comfort in Shalini, her history teacher. On an unconventional school excursion to a mysterious prehistoric site, she confronts her terrifying destiny.",
+      "release_date": "2026-12-04",
+      "release_year": 2026,
+      "runtime": null,
+      "original_language": "hi",
+      "vote_average": 10.0,
+      "vote_count": 1,
+      "popularity": 3.03,
+      "genres": [
+        "Horror",
+        "Drama"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/iHYu4aCDIjnt6aa5WmKZvmDPJvh.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/x7WIdVKmWpablnx6TJcrUprosAK.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1450342,
+      "title": "Bhogi",
+      "original_title": "భోగి",
+      "tagline": "",
+      "overview": "In the fictional village of Boggula Gutta, labourer Kammari Ganga is taken away by landlords, prompting fierce warnings about the consequences and his own rebellious response to those who wronged him.",
+      "release_date": "2026-11-27",
+      "release_year": 2026,
+      "runtime": null,
+      "original_language": "te",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 3.02,
+      "genres": [
+        "Action",
+        "Drama"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/vxmMTSkoXSYlBWa7I43APetlnbX.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/4osberDmqjznGiwm6jjaw9AXejw.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1504630,
+      "title": "Mysaa",
+      "original_title": "మైసా",
+      "tagline": "",
+      "overview": "A fearless young police officer faces institutional corruption and political unrest in her pursuit of a serial killer with links to her own tragic past.",
+      "release_date": "2027-01-01",
+      "release_year": 2027,
+      "runtime": null,
+      "original_language": "te",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 3.01,
+      "genres": [
+        "Action",
+        "Drama",
+        "Thriller"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/rJa7VbffwJcGatv7bFISTlma5FQ.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/9izlbZYeFAciUgUFRY1hrXPEDc2.jpg",
       "watch_providers": {}
     },
     {
@@ -2894,7 +2769,7 @@
       "original_language": "ta",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 3.34,
+      "popularity": 2.79,
       "genres": [
         "Action",
         "Drama"
@@ -2907,18 +2782,66 @@
       "watch_providers": {}
     },
     {
-      "id": 1596658,
-      "title": "Hello Kadhal",
-      "original_title": "ஹலோ காதல்",
+      "id": 1752428,
+      "title": "Paathira Kurukkan",
+      "original_title": "പാതിരാ കുറുക്കൻ",
       "tagline": "",
-      "overview": "Three strangers Jayanthan, Veena, and Shruthi cross paths in unexpected ways, setting  off a heartwarming journey filled with laughter, emotions, and surprising connections. As their  lives intertwine, they discover the beauty of human relationships and the power of  understanding, leading to a fresh perspective on life, love, and the bonds that bring people  together.",
-      "release_date": "2026-12-04",
+      "overview": "When a bizarre crisis traps two police officers, a Hindu monk, and a traditional Muslim man together, their unlikely alliance sparks a chain of humorous misadventures as they try to escape.",
+      "release_date": "2026-12-11",
+      "release_year": 2026,
+      "runtime": null,
+      "original_language": "ml",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 2.51,
+      "genres": [
+        "Comedy",
+        "Drama"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/fOpLS4E2TguBY851n0Q63gBU77M.jpg",
+      "backdrop_path": "",
+      "watch_providers": {}
+    },
+    {
+      "id": 1404362,
+      "title": "Mr. Bhaarath",
+      "original_title": "மிஸ்டர் பாரத்",
+      "tagline": "",
+      "overview": "Two siblings share a unique bond where, according to their zodiac signs, any good fortune experienced by one is believed to be reflected in the other's life. Believing in this connection, they decide to get married at the same time. However, their plans take an unexpected turn when one sibling's childish behavior creates a series of complications, leading to emotional and family conflicts that put both weddings at risk.",
+      "release_date": "2026-12-11",
       "release_year": 2026,
       "runtime": null,
       "original_language": "ta",
+      "vote_average": 7.0,
+      "vote_count": 1,
+      "popularity": 2.5,
+      "genres": [
+        "Romance",
+        "Comedy"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/dtCv7ukIeiein6GKpIVjSzn6qA5.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/45Q19WqB1yRtOjKiyNibPDbRQKT.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1859873,
+      "title": "Modern Missamma",
+      "original_title": "Modern Missamma",
+      "tagline": "",
+      "overview": "Gowtham, a site engineer who is ready to settle down, meets Viha, a young woman who wants nothing to do with marriage. As he digs into the reason behind her stand, their clash of views turns into a playful romantic tug-of-war.",
+      "release_date": "2026-11-26",
+      "release_year": 2026,
+      "runtime": null,
+      "original_language": "te",
       "vote_average": 0.0,
       "vote_count": 0,
-      "popularity": 3.25,
+      "popularity": 2.43,
       "genres": [
         "Romance",
         "Comedy",
@@ -2927,8 +2850,32 @@
       "director": "",
       "cast": [],
       "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/dtrEBOiDFwcdTb1gnxDzUsTq6q9.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/3opTYdoOqjJeofV2JIqPtpH2Dr0.jpg",
+      "poster_path": "https://image.tmdb.org/t/p/w500/5iEEDrnelTsZUEyaZO9XBT8jvwS.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/1ADKeeDP3dJxEgSoNI9z55j45Nx.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1763356,
+      "title": "Cousin Isha",
+      "original_title": "Cousin Isha",
+      "tagline": "",
+      "overview": "After being publicly humiliated and heartbroken when his lover marries someone else, Ajit, the son of a small-town sweet shop owner, hits rock bottom-until Isha, his bold and fashionable distant cousin, unexpectedly enters his life, turning his pain into a potential new beginning.",
+      "release_date": "2026-12-04",
+      "release_year": 2026,
+      "runtime": null,
+      "original_language": "hi",
+      "vote_average": 0.0,
+      "vote_count": 0,
+      "popularity": 2.32,
+      "genres": [
+        "Romance",
+        "Drama"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/nld4WDfBFA2sAhkGhln2O5Vq2CM.jpg",
+      "backdrop_path": "",
       "watch_providers": {}
     },
     {
@@ -2942,8 +2889,8 @@
       "runtime": 129,
       "original_language": "en",
       "vote_average": 7.4,
-      "vote_count": 650,
-      "popularity": 118.48,
+      "vote_count": 679,
+      "popularity": 145.17,
       "genres": [
         "Comedy",
         "Drama"
@@ -2984,8 +2931,8 @@
       "runtime": 173,
       "original_language": "en",
       "vote_average": 8.0,
-      "vote_count": 6442,
-      "popularity": 163.51,
+      "vote_count": 6459,
+      "popularity": 166.16,
       "genres": [
         "Adventure",
         "Action",
@@ -3017,50 +2964,6 @@
       "watch_providers": {}
     },
     {
-      "id": 791523,
-      "title": "Wildwood",
-      "original_title": "Wildwood",
-      "tagline": "How far would you go for those you love?",
-      "overview": "Prue and her classmate Curtis are drawn into a magical forest filled with enchanted creatures, loyal allies, and formidable adversaries as they embark on a desperate quest to rescue Prue's abducted baby brother from a murder of crows led by a mysterious woman named Alexandra.",
-      "release_date": "2026-10-22",
-      "release_year": 2026,
-      "runtime": 132,
-      "original_language": "en",
-      "vote_average": 8.2,
-      "vote_count": 623,
-      "popularity": 69.43,
-      "genres": [
-        "Animation",
-        "Fantasy",
-        "Adventure",
-        "Family"
-      ],
-      "director": "Travis Knight",
-      "cast": [
-        "Peyton Elizabeth Lee",
-        "Jacob Tremblay",
-        "Carey Mulligan",
-        "Mahershala Ali",
-        "Richard E. Grant",
-        "Angela Bassett"
-      ],
-      "keywords": [
-        "based on novel or book",
-        "magic",
-        "portland, oregon",
-        "horse",
-        "satanism",
-        "rescue mission",
-        "forest",
-        "oregon, usa",
-        "stop motion",
-        "coyote"
-      ],
-      "poster_path": "https://image.tmdb.org/t/p/w500/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/cf7cL3raEGYTGa3qT8LOas7QWgN.jpg",
-      "watch_providers": {}
-    },
-    {
       "id": 1339713,
       "title": "Obsession",
       "original_title": "Obsession",
@@ -3071,8 +2974,8 @@
       "runtime": 109,
       "original_language": "en",
       "vote_average": 8.1,
-      "vote_count": 7185,
-      "popularity": 80.91,
+      "vote_count": 7199,
+      "popularity": 85.97,
       "genres": [
         "Horror",
         "Thriller"
@@ -3093,62 +2996,13 @@
         "wish",
         "unrequited love",
         "couple",
+        "disturbed",
         "absurdism",
         "self-harm",
-        "supernatural horror",
-        "psychological"
+        "supernatural horror"
       ],
       "poster_path": "https://image.tmdb.org/t/p/w500/bRwnj8WEKBCvmfeUNOukJPwB43K.jpg",
       "backdrop_path": "https://image.tmdb.org/t/p/original/5lTZyuBTNOfawsfPT8Q0cIg6qAF.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1579433,
-      "title": "Mission: Cross 2",
-      "original_title": "크로스 2",
-      "tagline": "",
-      "overview": "Just as life returns to normal, a secret mission hits a former agent-turned-househusband and his detective wife: recover a lost Joseon royal treasure.",
-      "release_date": "2026-12-25",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "ko",
-      "vote_average": 7.4,
-      "vote_count": 21,
-      "popularity": 60.15,
-      "genres": [
-        "Action",
-        "Comedy"
-      ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/hENLQClvW3STH0OFD4ZnnDnHaiy.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/2L9USMyzeNsSNY3wjyBhrpYZOPS.jpg",
-      "watch_providers": {}
-    },
-    {
-      "id": 1423191,
-      "title": "Resident Evil",
-      "original_title": "Resident Evil",
-      "tagline": "",
-      "overview": "Medical courier Bryan unwittingly finds himself fighting for survival as one fateful, horrifying night collapses around him in chaos.",
-      "release_date": "2026-09-16",
-      "release_year": 2026,
-      "runtime": null,
-      "original_language": "en",
-      "vote_average": 7.5,
-      "vote_count": 3181,
-      "popularity": 79.96,
-      "genres": [
-        "Horror",
-        "Science Fiction",
-        "Adventure"
-      ],
-      "director": "",
-      "cast": [],
-      "keywords": [],
-      "poster_path": "https://image.tmdb.org/t/p/w500/gAgWJhUSQWCgtKR8170nMkYlBda.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/3icyRAqgakNcQn6aDVz9libFmBA.jpg",
       "watch_providers": {}
     },
     {
@@ -3162,8 +3016,8 @@
       "runtime": null,
       "original_language": "en",
       "vote_average": 6.6,
-      "vote_count": 649,
-      "popularity": 30.81,
+      "vote_count": 659,
+      "popularity": 42.09,
       "genres": [
         "Thriller",
         "Drama",
@@ -3173,7 +3027,58 @@
       "cast": [],
       "keywords": [],
       "poster_path": "https://image.tmdb.org/t/p/w500/lmrulvLbmaejTix1YaMxo1oGhH1.jpg",
-      "backdrop_path": "https://image.tmdb.org/t/p/original/sEsMwSDUWGIx9EfNxzM6KzVSsSQ.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/4E5RVsSUG1A4Adwbqupu5w6kofZ.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 1423191,
+      "title": "Resident Evil",
+      "original_title": "Resident Evil",
+      "tagline": "",
+      "overview": "Medical courier Bryan unwittingly finds himself fighting for survival as one fateful, horrifying night collapses around him in chaos.",
+      "release_date": "2026-09-16",
+      "release_year": 2026,
+      "runtime": null,
+      "original_language": "en",
+      "vote_average": 7.5,
+      "vote_count": 3193,
+      "popularity": 80.88,
+      "genres": [
+        "Horror",
+        "Science Fiction",
+        "Adventure"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/gAgWJhUSQWCgtKR8170nMkYlBda.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/3icyRAqgakNcQn6aDVz9libFmBA.jpg",
+      "watch_providers": {}
+    },
+    {
+      "id": 791523,
+      "title": "Wildwood",
+      "original_title": "Wildwood",
+      "tagline": "",
+      "overview": "Prue and her classmate Curtis are drawn into a magical forest filled with enchanted creatures, loyal allies, and formidable adversaries as they embark on a desperate quest to rescue Prue's abducted baby brother from a murder of crows led by a mysterious woman named Alexandra.",
+      "release_date": "2026-10-22",
+      "release_year": 2026,
+      "runtime": null,
+      "original_language": "en",
+      "vote_average": 8.2,
+      "vote_count": 630,
+      "popularity": 70.21,
+      "genres": [
+        "Animation",
+        "Fantasy",
+        "Adventure",
+        "Family"
+      ],
+      "director": "",
+      "cast": [],
+      "keywords": [],
+      "poster_path": "https://image.tmdb.org/t/p/w500/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg",
+      "backdrop_path": "https://image.tmdb.org/t/p/original/cf7cL3raEGYTGa3qT8LOas7QWgN.jpg",
       "watch_providers": {}
     }
   ]
