@@ -225,14 +225,16 @@ class DiscoveryService:
             vote_cnt = _safe_float(m.get("vote_count"), 0.0)
             bayes_avg = (vote_cnt / (vote_cnt + 1000.0)) * vote_avg + (1000.0 / (vote_cnt + 1000.0)) * 6.8
             score += (bayes_avg / 10.0) * 0.22
-            # Softly penalize unrequested Horror / Romance hybrids when filtering for non-horror/non-romance genres
+            # Softly penalize unrequested Horror / Romance hybrids & ultra-low-vote (< 30 votes) outliers
+            if vote_cnt < 30:
+                score -= 0.12
             if genres:
                 req_low = {g.lower() for g in genres}
                 m_g_low = {str(g).lower() for g in (m.get("genres") or ())}
                 if "horror" not in req_low and "horror" in m_g_low:
-                    score -= 0.14
+                    score -= 0.24
                 if "romance" not in req_low and "romance" in m_g_low and ({"sci-fi", "science fiction"} & req_low):
-                    score -= 0.12
+                    score -= 0.24
             # Strongly favor poster-bearing real movies in discovery results so Page 1 & Page 2 look rich
             if m.get("poster_path"):
                 score += 0.28
