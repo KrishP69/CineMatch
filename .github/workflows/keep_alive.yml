@@ -1,10 +1,7 @@
-name: CineMatch 24x7 Keep-Alive Bot
+name: CineMatch Manual Health Check
 
 on:
-  schedule:
-    # Note: GitHub Actions cron can be delayed under load (often 1-6+ hours).
-    # For guaranteed <15 min pings on Render free tier, pair with cron-job.org or UptimeRobot.
-    - cron: '*/12 * * * *'
+  # Automatic keep-alive ping schedule disabled per user request (manual trigger only).
   workflow_dispatch: # Allows manual trigger from GitHub Actions tab
 
 jobs:
