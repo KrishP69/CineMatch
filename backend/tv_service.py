@@ -24,6 +24,34 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 analyzer = SentimentIntensityAnalyzer()
 
+_OVERVIEW_GENRE_RULES = (
+    ("Horror", ("horror", "slasher", "haunted", "demon", "ghost", "vampire", "zombie", "eerie")),
+    ("Documentary", ("documentary", "docuseries", "true story documentary", "real-life footage")),
+    ("Animation", ("animated", "anime", "stop-motion")),
+    ("Sci-Fi & Fantasy", ("sci-fi", "science fiction", "outer space", "time travel", "dystopian", "supernatural", "fantasy")),
+    ("Crime", ("detective", "murder", "cartel", "heist", "serial killer", "forensic", "police")),
+    ("Mystery", ("mystery", "conspiracy", "disappearance", "whodunit")),
+    ("Comedy", ("sitcom", "comedy", "stand-up", "hilarious", "mockumentary")),
+    ("Action & Adventure", ("martial arts", "spy", "mercenary", "battle", "survival")),
+    ("Reality", ("reality series", "competition show", "dating show")),
+    ("Drama", ("anthology", "family drama", "biographical")),
+)
+
+
+def _infer_genres_from_text(name: str, overview: str) -> List[str]:
+    """Conservative fallback ONLY when TMDB returns empty genres[] (e.g. Into the Dark #335646)."""
+    blob = f"{name or ''} {overview or ''}".lower()
+    if not blob.strip():
+        return []
+    inferred = []
+    for genre_name, keywords in _OVERVIEW_GENRE_RULES:
+        if any(kw in blob for kw in keywords):
+            inferred.append(genre_name)
+        if len(inferred) >= 2:
+            break
+    return inferred
+
+
 class TVService:
     def __init__(self):
         self.api_key = os.getenv("TMDB_API_KEY", "").strip()
@@ -151,7 +179,7 @@ class TVService:
             tmdb_vote_count = int(data.get("vote_count") or data.get("tmdb_vote_count") or 0)
             popularity = float(data.get("popularity") or 0.0)
 
-            # Genres
+            # Genres (fallback only when TMDB leaves genres[] completely empty)
             raw_genres = data.get("genres", [])
             if raw_genres and isinstance(raw_genres, list):
                 if isinstance(raw_genres[0], dict):
@@ -160,6 +188,8 @@ class TVService:
                     genres_list = [str(g) for g in raw_genres]
             else:
                 genres_list = []
+            if not genres_list:
+                genres_list = _infer_genres_from_text(name, overview)
             genres_json = json.dumps(genres_list)
 
             # Creators
@@ -343,6 +373,8 @@ class TVService:
                     d[key] = json.loads(d[key])
                 except Exception:
                     d[key] = []
+        if not d.get("genres"):
+            d["genres"] = _infer_genres_from_text(d.get("name", ""), d.get("overview", ""))
         return d
 
     def get_tv_by_tmdb_id(self, tmdb_id: int, auto_heal: bool = True) -> Optional[Dict[str, Any]]:
